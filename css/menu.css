@@ -1,0 +1,52 @@
+/* phone menu and Index, Figma 732:9139 (430 x 780) */
+.pburger, .pmenu { display: none; }
+.is-portrait .head-nav { display: none; }
+.is-portrait .site-head .logo, .is-portrait .site-head:not(.is-collapsed) .logo { position: static; opacity: 1; pointer-events: auto; }
+.is-portrait .pburger { display: grid; place-content: center; gap: 5.6px; position: absolute; right: -2px; top: 2px; width: 44px; height: 44px; padding: 0; border: 1px solid #4a2a2033; border-radius: 4px; background: #fdfbf9; cursor: pointer; }
+.pburger i { display: block; width: 22px; height: 2.4px; border-radius: 2px; background: #953d25; }
+.is-portrait .pmenu { display: block; position: absolute; inset: 0; z-index: 20; overflow: clip; pointer-events: none; color: #4a2a20; font-family: var(--serif); }
+.pm-panel { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fbf7f2; transform: translateX(100%); visibility: hidden; outline: 0; transition: transform .6s cubic-bezier(.32, .72, 0, 1), visibility 0s .6s; }
+.pmenu.open .pm-main, .pmenu.deep .pm-index { transform: none; visibility: visible; pointer-events: auto; transition: transform .85s cubic-bezier(.32, .72, 0, 1); }
+.pmenu.deep .pm-main { transform: translateX(-24%); pointer-events: none; }      /* the menu drifts back while the Index comes over it */
+.pm-index { box-shadow: -14px 0 30px #4a291f14; }
+/* what is on a panel follows it in, one line after another */
+.pm-link, .pm-title, .pm-list > * { opacity: 0; translate: 22px 0; transition: opacity .2s ease, translate .2s ease; }
+.pmenu.open .pm-link, .pmenu.deep .pm-title, .pmenu.deep .pm-list > * { opacity: 1; translate: 0; transition: opacity .65s ease, translate .85s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(160ms + var(--n, 0) * 70ms); }
+.pmenu.open .pm-list > .pm-ch, .pmenu.open .pm-list > h3 { transition-property: opacity, translate, background-color; }
+.pmenu button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pm-bar { flex: none; display: flex; align-items: center; justify-content: space-between; height: 70px; padding: 0 17px; }
+.pm-main .pm-bar { justify-content: flex-end; }
+.pm-x { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #78788029; display: grid; place-items: center; }
+.pm-x svg { color: #6c6c70; }
+.pm-back { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0; border: 0; background: none; font-size: 20px !important; font-weight: 500 !important; }
+.pm-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.pm-link { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 80px; padding: 0 28px; border: 0; border-bottom: 1px solid #4a2a201a; background: none; text-align: left; font-size: 36px !important; font-weight: 500 !important; }
+.pm-deco { position: absolute; left: calc(100% - 112px); top: calc(100% - 36.6px); width: 102.3px; height: 106.2px; opacity: .32; transform-origin: 0 0; transform: rotate(-49deg); pointer-events: none; }
+.pm-title { flex: none; height: 77px; padding: 20px 22px 0; border-bottom: 1px solid #4a2a2024; font-size: 34px; line-height: 44px; font-weight: 500; letter-spacing: -.02em; }
+/* Index list, Figma 726:8849: the open chapter is a full-width block, the others are single lines */
+.pm-list { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-anchor: none; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 22px 40px; }
+.pm-list > * { flex: none; }
+.pm-list h3 { margin: 0; padding: 20px 0 10px; font: 600 11px/15px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #953d25; }
+.pm-list h3:first-child { padding: 21px 0 7px; }
+.pm-ch { --t: .75s cubic-bezier(.4, 0, .2, 1); margin: 0 -22px; padding: 0 22px; transition: background-color var(--t); }
+.pm-ch.open { background: #e1d3ca59; }
+.pm-head { display: flex; align-items: flex-start; width: 100%; padding: 25px 8px; padding-left: 0; border: 0; border-bottom: 1px solid #4a2a201f; background: none; text-align: left; transition: padding var(--t), border-width var(--t); }
+.pm-ch.open .pm-head { padding: 20px 8px 0 0; border-bottom-color: transparent; border-bottom-width: 0; }
+.pm-head .n { flex: none; width: 35px; font-size: 22px; line-height: 25px; font-weight: 500; color: #953d25; opacity: .55; transition: opacity var(--t); }
+.pm-head .t { transition: color var(--t); flex: 1; font-size: 22px; line-height: 25px; font-weight: 500; }
+.pm-head small { flex: none; margin-left: 8px; padding-top: 8px; font: 500 12px/16px var(--sans); color: #6d6763; }
+.pm-ch.open .n { opacity: 1; }
+.pm-ch.open .n, .pm-ch.open .t, .pm-head[aria-current] .t, .pm-head[aria-current] .n { color: #953d25; }
+.pm-head[aria-current] .n { opacity: 1; }
+.pm-ch.open small { color: #373737; }
+.pm-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--t), visibility 0s .75s; }
+.pm-more > div { overflow: hidden; min-height: 0; padding: 0 8px 0 35px; }
+.pm-more p, .pm-go { opacity: 0; translate: 0 10px; transition: opacity .3s ease, translate .3s ease; }
+.pm-ch.open .pm-more p, .pm-ch.open .pm-go { opacity: 1; translate: 0; transition: opacity .55s ease .25s, translate .75s cubic-bezier(.22, 1, .36, 1) .25s; }
+.pm-ch.open .pm-go { transition-delay: .34s; }
+.pm-ch.open .pm-more { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.pm-more p { margin: 0; padding-top: 33px; font-size: 17px; line-height: 25.5px; color: #4d4845; }
+.pm-go { display: block; margin: 33px 0 20px; height: 44px; padding: 0 20px; border: 0; border-radius: 4px; background: #953d25; font-size: 18px !important; font-weight: 500 !important; color: #fcf8f5 !important; }
+.pm-panel :focus-visible { outline: 2px solid #953d25; outline-offset: -2px; }
+.pm-panel:focus-visible { outline: 0; }
+@media (prefers-reduced-motion: reduce) { .pm-panel, .pm-more, .pm-more p, .pm-go, .pm-ch, .pm-head, .pm-link, .pm-title, .pm-list > * { transition: none !important; } }

@@ -1,0 +1,405 @@
+:root { --paper: #fdfdfc; --line: rgba(74,42,32,.14); --muted: #6d6763; --bg: #efeeec; --primary: #953d25; --dark: #4a2a20; --ink: #2f2c2a; --serif: "EB Garamond", Georgia, serif; --sans: Manrope, system-ui, sans-serif; --u: 1px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+ul { list-style: none; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* one screen that never moves */
+.stage { position: fixed; inset: 0; overflow: hidden; background: var(--bg); touch-action: none; }
+#book { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.printed { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* the Figma frame, centred and scaled to the window; --x/--y/--w/--h are Figma pixels */
+.design { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform: translate(-50%, -50%) scale(var(--s, 1)); pointer-events: none; }
+.design a { pointer-events: auto; }
+.back img { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); object-fit: contain; opacity: var(--o); transform: rotate(var(--r, 0deg)) scaleX(var(--f, 1)); }
+[data-layer] { opacity: var(--a, 0); visibility: var(--v, hidden); }
+
+/* header: logo and three words across the top of the screen, on the design's own 70px margins. It has no
+   background of its own; it fades up and away when the story goes on, and comes back when it goes back. */
+.site-head { position: absolute; z-index: 5; left: calc(50% - 650px * var(--s, 1)); top: calc(29px * var(--s, 1)); width: 1300px; transform: scale(var(--s, 1)); transform-origin: left top; display: flex; align-items: center; justify-content: space-between; font-family: var(--serif); color: #1f1f1f; line-height: 1; transition: opacity .5s ease, translate .5s ease; }
+.site-head.is-away { opacity: 0; translate: 0 -18px; pointer-events: none; }
+.logo { display: flex; align-items: center; gap: 8px; text-transform: uppercase; color: inherit; text-decoration: none; }
+.logo img { width: 31px; height: 50px; }
+.logo span { display: grid; gap: 2px; }
+.logo b { font-size: 13px; font-weight: 700; }
+.logo i { font-style: normal; font-weight: 800; color: #a73a16; }
+.logo em { font-style: normal; font-weight: 500; font-size: 22px; letter-spacing: .9px; }
+/* the capsule: links, two icons that are not active yet, and a button that folds it to a square (and back) */
+.head-nav { margin-left: auto; --ease: cubic-bezier(.65, 0, .25, 1); display: flex; align-items: center; height: 62px; padding: 0 9px 0 24px; background: rgba(254,254,253,.5); border: 1px solid rgba(74,42,32,.2); border-radius: 4px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font: 500 20px/1 var(--serif); color: var(--dark); transition: padding .65s var(--ease); }
+.nav-body { display: grid; grid-template-columns: 1fr; margin-right: 18px; transition: grid-template-columns .65s var(--ease), margin .65s var(--ease); }
+.nav-row { display: flex; align-items: center; gap: 28px; min-width: 0; overflow: hidden; white-space: nowrap; transition: opacity .3s ease .25s; }
+.links { display: flex; align-items: center; gap: 36px; }
+.tools { display: flex; align-items: center; gap: 4px; }
+.sep { display: block; flex: none; width: 1px; background: #b9b9b5; }
+.tools .sep { height: 28px; }
+.lnk { position: relative; color: inherit; text-decoration: none; padding: 6px 0; }
+.lnk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--primary); transform: scaleX(0); transform-origin: left; transition: transform .28s ease; }
+a.lnk:hover, button.lnk:hover { color: var(--primary); }
+a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.lnk:focus-visible::after, .lnk[aria-expanded="true"]::after { transform: scaleX(1); }
+.ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; opacity: .38; cursor: default; }
+.ic svg { width: 30.8px; height: 30.8px; fill: none; stroke: #1f1f1f; stroke-width: 1.47; stroke-linecap: round; stroke-linejoin: round; }
+.menu-wrap { position: relative; flex: none; width: 44px; height: 44px; }
+.menu-label { position: absolute; right: calc(100% + 25px); top: 50%; translate: 12px -50%; font: 500 20px/1 var(--serif); color: var(--ink); opacity: 0; pointer-events: none; cursor: pointer; transition: opacity .25s ease, translate .5s var(--ease, ease); }
+.is-collapsed .menu-label { opacity: 1; translate: 0 -50%; pointer-events: auto; transition: opacity .4s ease .35s, translate .6s cubic-bezier(.2,.7,.2,1) .35s; }
+.menu-btn { position: absolute; inset: 0; border: 0; background: none; border-radius: 4px; cursor: pointer; }
+.menu-btn span { position: absolute; left: 10.35px; top: 20.77px; width: 23.3px; height: 2.47px; border-radius: 2px; background: var(--primary); transition: transform .5s var(--ease), width .5s var(--ease), left .5s var(--ease), opacity .25s ease; }
+.menu-btn span:nth-child(1) { transform: rotate(45deg); }
+.menu-btn span:nth-child(2) { transform: scaleX(0); opacity: 0; }
+.menu-btn span:nth-child(3) { transform: rotate(-45deg); }
+.is-collapsed .menu-btn span { left: 11px; width: 22px; }
+.is-collapsed .menu-btn span:nth-child(1) { transform: translateY(-8px); }
+.is-collapsed .menu-btn span:nth-child(2) { transform: none; opacity: 1; }
+.is-collapsed .menu-btn span:nth-child(3) { transform: translateY(8px); }
+.is-collapsed .head-nav { padding-left: 8px; padding-right: 8px; }
+.is-collapsed .nav-body { grid-template-columns: 0fr; margin-right: 0; }
+.is-collapsed .nav-row { opacity: 0; transition-delay: 0s; transition-duration: .2s; }
+.logo { transition: opacity .35s ease; }
+
+/* hero */
+.hero { position: absolute; left: 70px; top: 280px; width: 445px; transform: translateY(var(--lift, 0px)); filter: blur(var(--bl, 0px)); }
+.hero h1 { font: 400 76px/1.19 var(--serif); text-transform: uppercase; color: var(--dark); white-space: nowrap; }
+.hero p { margin-top: 20px; width: 435px; font-size: 20px; line-height: 1.6; color: #383838; }
+.btns { display: flex; gap: 32px; margin-top: 59px; }
+.btn { display: inline-flex; align-items: center; padding: 0 28px; height: 61px; border-radius: 4px; font: 500 22px var(--serif); text-decoration: none; transition: background-color .2s; }
+.btn.fill { background: var(--primary); color: #fcf8f5; box-shadow: 0 4px 5px rgba(0,0,0,.15); }
+.btn.fill:hover { background: #7f321d; }
+.btn.line { border: 2px solid var(--primary); color: var(--primary); }
+.btn.line:hover { background: rgba(149,61,37,.07); }
+
+/* the title that stands before the questions: it writes itself while the book keeps its place, a faint ? rises behind it */
+.intro h2 { position: absolute; left: 72px; top: 354px; width: 486px; font: 500 54px/1.42 var(--serif); color: var(--dark); }
+.qmark { position: absolute; left: 511px; top: 175px; width: 182px; text-align: center; font: 600 540px/594px var(--serif); color: var(--primary); opacity: calc(.06 * var(--qa, 0)); transform: translateY(var(--qy, 48px)) scale(var(--qs, .93)); transform-origin: 50% 60%; will-change: transform, opacity; }
+.intro.is-out .ch { transform: translateY(-.5em); transition: opacity .3s ease, transform .4s ease; transition-delay: calc(var(--d) * .5); }
+
+/* questions: letters fade and rise one after the other once the book has left */
+.questions li { position: absolute; top: 291px; left: calc(var(--x) * var(--u)); font-size: 24.87px; font-weight: 500; line-height: 1.45; white-space: nowrap; }
+.questions li.wide { white-space: normal; width: 470px; }
+.questions mark { color: var(--primary); font-weight: 600; background: linear-gradient(currentColor, currentColor) left 93% / 0 1px no-repeat; transition: background-size .2s; }
+.questions li.is-on mark { background-size: 100% 1px; transition: background-size .5s ease .45s; }
+.ch { display: inline-block; white-space: pre; opacity: 0; transform: translateY(.45em); transition: opacity .25s, transform .25s; }
+.wd { display: inline-block; white-space: nowrap; }
+.intro.is-on .ch, .written.is-on .ch, .questions li.is-on .ch { opacity: 1; transform: none; transition: opacity .45s ease-out, transform .5s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d); }
+
+/* readers' reviews: tilted cards that come up one by one and pile at the top of the stack */
+.reviews h2 { position: absolute; left: 690px; width: 620px; top: 62px; text-align: center; font: 500 40px/1.15 var(--serif); color: var(--dark); }
+/* one card design for every reader, as tall as its own words; --k scales its decorations on narrow screens */
+.card { --k: 1px; position: absolute; left: 690px; top: 250px; width: 620px; min-height: 256px; padding: 32px 40px; display: flex; flex-direction: column; gap: 20px; overflow: hidden; background: #fbfaf8; border: 1px solid rgba(74,42,32,.1); border-radius: 18px; box-shadow: 0 -2px 12px rgba(74,42,32,.05), 0 22px 44px -18px rgba(74,42,32,.3); transform-origin: 50% 0; will-change: transform; pointer-events: auto; z-index: 1; }
+/* the two washes of watercolour and the quote mark lie behind the words */
+.card::before, .card::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.card::before { left: calc(52.7 * var(--k)); top: calc(-26 * var(--k)); width: calc(570 * var(--k)); height: calc(278 * var(--k)); opacity: .175; transform-origin: 0 0; transform: rotate(2.4deg); background: url(../assets/img/review-wash.png) 0 0 / calc(417 * var(--k)) calc(236 * var(--k)) no-repeat, url(../assets/img/review-wash.png) calc(139 * var(--k)) calc(22 * var(--k)) / calc(430 * var(--k)) calc(250 * var(--k)) no-repeat; }
+.card::after { left: calc(496 * var(--k)); top: calc(22 * var(--k)); width: calc(145 * var(--k)); height: calc(114 * var(--k)); opacity: .06; background: url(../assets/img/review-quote.svg) 0 0 / 100% 100% no-repeat; }
+.card { isolation: isolate; }
+.card header { display: flex; align-items: center; gap: 16px; }
+.card img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(149,61,37,.25); }
+.card h3 { font: 600 26px/1.1 var(--serif); color: var(--dark); }
+.stars { margin-top: 4px; font-size: 16px; line-height: 21px; letter-spacing: 3px; color: var(--primary); }
+.card blockquote { font-size: 16px; line-height: 26.55px; color: #3d3d3d; }
+.source { position: absolute; left: 690px; width: 620px; top: 620px; text-align: center; font-size: 15px; color: #6f6862; }
+.source a { pointer-events: auto; color: var(--primary); }
+
+/* over the open book: 0,0 is the fold, half way down the page; units are the book's own */
+.spread { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; }
+.toc button { position: absolute; width: 232px; height: 48px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+.toc button:focus-visible { outline: 0; }   /* hover and keyboard focus colour the printed words instead */
+.read-chapter { position: absolute; left: 119px; top: 110px; width: 157px; height: 44px; border-bottom: 1px solid #4d4845; color: var(--primary); font: 700 18px/23px var(--serif); text-decoration: none; white-space: nowrap; }
+.read-chapter .t { position: absolute; left: 0; top: 10px; }
+/* the arrow's window: what leaves on the right comes back in from the left */
+.read-chapter .ar { position: absolute; left: 136.6px; top: 14.2px; width: 20px; height: 17px; overflow: hidden; }
+.read-chapter svg { position: absolute; left: 4px; top: 4px; fill: currentColor; }
+.read-chapter:focus-visible { outline: 0; border-bottom-width: 2px; }
+.read-chapter:focus-visible svg { animation: arrow-roll .5s cubic-bezier(.6,0,.2,1); }
+@media (hover: hover) { .read-chapter:hover svg { animation: arrow-roll .5s cubic-bezier(.6,0,.2,1); } }
+@keyframes arrow-roll { 0% { transform: translateX(0); } 45% { transform: translateX(18px); } 45.1% { transform: translateX(-20px); } 100% { transform: translateX(0); } }
+
+/* the leaves on the open pages: the same slow fall and sway as on the other screens, kept inside the paper */
+.pg { position: absolute; top: -377.7px; width: 576px; height: 755.4px; overflow: hidden; pointer-events: none; --u: 1px; --H: 755; --off: 0; }
+.pg-l { left: -576px; } .pg-r { left: 0; }
+.pg-sum { display: none; } .is-portrait .pg-sum { display: block; }
+.pg img { position: absolute; display: block; object-fit: contain; }
+.pg .leaf { left: calc(var(--x) * 1px); top: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); translate: 0 calc(var(--y) * 1px); opacity: var(--o); transform: scaleX(var(--f, 1));
+  --t: calc(var(--D) * (var(--y) + 130) / -955); animation: leaf-fall var(--D) linear var(--t) infinite both, leaf-fade var(--D) linear var(--t) infinite both, leaf-sway var(--sway) ease-in-out var(--sw, 0s) infinite alternate; }
+.pg .sprig-sway { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; animation: page-sprig 9s ease-in-out infinite alternate; }
+.pg .berries { left: 0; top: 0; width: 111.4px; height: 116.46px; opacity: .48; transform-origin: 0 0; transform: matrix(-.058, -.998, -.998, .058, 84.77, 108.76); max-width: none; }
+@keyframes page-sprig { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+@media (prefers-reduced-motion: reduce) { .pg .leaf, .pg .sprig-sway, .read-chapter svg { animation: none !important; } }
+.skip { position: absolute; right: 16px; bottom: 12px; font-size: 16px; color: #4a4440; padding: 8px 12px; border-radius: 999px; background: rgba(243,241,238,.94); }
+.written h2 { position: absolute; left: 72px; top: 331px; width: 640px; font: 500 54px/77px var(--serif); color: var(--dark); }
+.written .by, .written .nm { display: block; }
+.written .by { color: var(--primary); font-size: 39.2px; line-height: 56px; }
+.written .co { color: var(--dark); }
+
+/* phones and other tall screens: a 393 x 780 frame, book and words stacked */
+.is-portrait .design { width: 430px; height: 780px; }
+/* screens not rebuilt on the 430 frame yet stay centred, as they were drawn on 393 */
+.is-portrait .written, .is-portrait .reviews { translate: 18.5px 0; }
+.is-portrait .back img { display: none; }
+.is-portrait .back .hero-flowers { display: block; left: 34px; top: 97px; width: 326px; height: 329px; }
+.is-portrait .site-head { left: 16px; top: 14px; width: calc(100% - 32px); transform: none; }
+.is-portrait .site-head.at-summary { top: 21.5px; }
+.is-portrait .logo img { width: 24px; height: 39px; }
+.is-portrait .logo b { font-size: 10px; }
+.is-portrait .logo em { font-size: 17px; }
+.is-portrait .head-nav { font-size: 16px; height: 54px; }
+.is-portrait .links { gap: 16px; }
+.is-portrait .nav-row { gap: 12px; }
+.is-portrait .tools { display: none; }
+.is-portrait .site-head:not(.is-collapsed) .logo { position: absolute; opacity: 0; pointer-events: none; }
+.is-portrait .hero { left: 38px; top: 476px; width: 354px; text-align: center; }
+.is-portrait .hero h1 { font-size: 49px; white-space: normal; }
+.is-portrait .hero p { width: auto; margin-top: 10px; font-size: 17px; line-height: 1.5; }
+.is-portrait .btns { justify-content: center; gap: 15px; margin-top: 22px; flex-direction: row-reverse; }
+.is-portrait .btn { height: 58px; padding: 0; font-size: 20.3px; display: inline-flex; align-items: center; justify-content: center; }
+.is-portrait .btn.line { width: 173px; } .is-portrait .btn.fill { width: 166px; }
+.is-portrait .intro h2 { left: 24px; top: 96px; width: 345px; text-align: center; font-size: 38px; line-height: 1.2; }
+.is-portrait .qmark { display: none; }
+.is-portrait .questions ul { position: absolute; left: 28px; width: 337px; top: 372px; display: grid; gap: 14px; }
+.is-portrait .questions li, .is-portrait .questions li.wide { position: static; width: auto; white-space: normal; font-size: 16px; }
+.is-portrait .skip { text-decoration: none; right: 20px; }
+.is-portrait .written h2 { left: 24px; top: 96px; width: 345px; text-align: center; font-size: 36px; line-height: 1.4; }
+.is-portrait .written .by { font-size: 26px; line-height: 1.4; }
+
+.is-portrait .reviews h2 { left: 20px; width: 353px; top: 322px; font-size: 27px; }
+.is-portrait .card { --k: .576px; left: 18px; top: 392px; width: 357px; min-height: 0; padding: 18px 20px; gap: 12px; border-radius: 14px; }
+.is-portrait .card img { width: 44px; height: 44px; }
+.is-portrait .card h3 { font-size: 21px; }
+.is-portrait .card .stars { font-size: 13px; line-height: 17px; }
+.is-portrait .card blockquote { font-size: 13.5px; line-height: 1.6; }
+.is-portrait .source { left: 20px; width: 353px; top: 756px; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { .ch, .intro h2 .ch, .questions li .ch { transition: none; transform: none; } }
+
+/* no WebGL: a plain readable page */
+.no-webgl .stage { position: static; height: 100vh; }
+.no-webgl #book, .no-webgl .design, .no-webgl .spread { display: none; }
+.no-webgl .printed { position: static; width: auto; height: auto; clip-path: none; max-width: 640px; margin: 0 auto; padding: 48px 24px; line-height: 1.6; }
+.no-webgl .printed > * { margin-bottom: 16px; }
+.no-webgl .printed ol { padding-left: 24px; }
+html, body { overscroll-behavior: none; }
+
+/* leaves: a planned sequence. One comes down on the right, a moment later one on the left (another colour, turned the other way),
+   and when those two are half way a third starts from the middle, then a fourth just after it. Four are on screen at any time.
+   The fall is the `translate` property, the sway and tilt ride on `transform`; the run restarts whenever the section comes into view. */
+.back .leaf { opacity: 0; }
+.is-run .leaf { animation: leaf-fall var(--D) linear var(--t) infinite both, leaf-fade var(--D) linear var(--t) infinite both, leaf-sway var(--sway) ease-in-out var(--sw, 0s) infinite alternate; will-change: transform, translate; }
+.q-decor, .r-decor, .t-decor, .a-decor { --D: 44s; --t: 0s; }
+.r-decor .l2 { --t: 1.8s; } .r-decor .l3 { --t: 22s; } .r-decor .l4 { --t: 24.2s; }
+.leaf.l1 { --sway: 7s; --amp: 34; }
+.leaf.l2 { --sway: 6s; --amp: 28; --sw: -2s; filter: hue-rotate(42deg) saturate(1.5) brightness(.98); }
+.leaf.l3 { --sway: 8s; --amp: 40; --sw: -4s; filter: hue-rotate(-28deg) saturate(1.4); }
+.leaf.l5 { --sway: 7.4s; --amp: 30; --sw: -3s; filter: hue-rotate(-12deg) saturate(1.3); }
+.leaf.l6 { --sway: 6.8s; --amp: 36; --sw: -5s; filter: hue-rotate(24deg) saturate(1.3); }
+.leaf.l7 { --sway: 6.4s; --amp: 32; --sw: -2.5s; filter: hue-rotate(30deg) saturate(1.4); }
+.leaf.l8 { --sway: 7.8s; --amp: 38; --sw: -6s; filter: hue-rotate(-18deg) saturate(1.3); }
+.leaf.l4 { --sway: 6.6s; --amp: 30; --sw: -1s; filter: hue-rotate(18deg) saturate(1.2) brightness(1.02); }
+@keyframes leaf-fall { from { translate: 0 calc((var(--off) - 130) * var(--u)); } to { translate: 0 calc((var(--off) + var(--H) + 70) * var(--u)); } }
+@keyframes leaf-fade { 0% { opacity: 0; } 6% { opacity: var(--o); } 94% { opacity: var(--o); } 100% { opacity: 0; } }
+@keyframes leaf-sway {
+  from { transform: translateX(calc(var(--amp, 34) * -1px)) rotate(calc(var(--r, 0deg) - 22deg)) scaleX(var(--f, 1)); }
+  to { transform: translateX(calc(var(--amp, 34) * 1px)) rotate(calc(var(--r, 0deg) + 22deg)) scaleX(var(--f, 1)); }
+}
+/* the blue sprig sits in the bottom-left corner: part of it past the screen edge, part tucked behind the book, swaying a little */
+.back .sprig { top: calc((450 + var(--H, 900) / 2 - var(--h) + 70) * var(--u)); transform-origin: 50% 90%; animation: sprig 9s ease-in-out infinite alternate; }
+@keyframes sprig { from { transform: rotate(calc(var(--r, 0deg) - 2.2deg)) scaleX(var(--f, 1)); } to { transform: rotate(calc(var(--r, 0deg) + 2.2deg)) scaleX(var(--f, 1)); } }
+.back .sprig.fixed { top: calc(var(--y) * var(--u)); transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) { .back .leaf, .back .sprig { animation: none !important; translate: none; } .back .leaf { opacity: 0; } }
+
+/* the questions: placed against the real window, not the fixed frame, so the title keeps its distance from the top edge */
+.questions li.is-on .ch { transition-delay: calc(var(--d) + var(--qd, 0s) + var(--lag, 0s)); }
+.questions li.is-on mark { transition: background-size .5s ease calc(.45s + var(--qd, 0s)); }
+
+/* ===== hero layout previews, phone only (?hero=1..6) ===== */
+.hx, .hx-ghost, .hv-switch { display: none; }
+.is-portrait .hv-switch { display: flex; position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 30; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(254,254,253,.85); border: 1px solid rgba(74,42,32,.2); font: 500 11px/1 var(--sans); }
+.hv-switch a { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--dark); text-decoration: none; }
+.hv-switch a:hover { background: rgba(149,61,37,.12); }
+.is-portrait.hv1 .hv-switch a:nth-child(2), .is-portrait.hv2 .hv-switch a:nth-child(3), .is-portrait.hv3 .hv-switch a:nth-child(4),
+.is-portrait.hv4 .hv-switch a:nth-child(5), .is-portrait.hv5 .hv-switch a:nth-child(6), .is-portrait.hv6 .hv-switch a:nth-child(7) { background: var(--primary); color: #fcf8f5; }
+.is-portrait:not(.hv1):not(.hv2):not(.hv3):not(.hv4):not(.hv5):not(.hv6) .hv-switch a:nth-child(1) { background: var(--primary); color: #fcf8f5; }
+
+.is-portrait[class*="hv"] .hero { left: 0; top: 0; width: 393px; height: 780px; text-align: left; pointer-events: none; }
+.is-portrait[class*="hv"] .hero a { pointer-events: auto; }
+.is-portrait[class*="hv"] .hero h1, .is-portrait[class*="hv"] .hero p, .is-portrait[class*="hv"] .btns { position: absolute; margin: 0; }
+.is-portrait[class*="hv"] .back .hero-flowers { display: none; }
+
+/* 1 · giant cropped book */
+.is-portrait.hv1 .hero h1 { left: 24px; top: 84px; font-size: 55px; line-height: .98; text-align: left; white-space: nowrap; }
+.is-portrait.hv1 .hero p { left: 24px; top: 212px; width: 230px; font-size: 14.5px; line-height: 1.5; text-align: left; }
+.is-portrait.hv1 .btns { left: 24px; right: 24px; bottom: 44px; justify-content: flex-start; gap: 12px; }
+
+/* 2 · question first */
+.is-portrait.hv2 .hero h1 { left: 0; right: 0; top: 92px; text-align: center; font: 500 13px/1 var(--sans); letter-spacing: .26em; color: var(--primary); }
+.is-portrait.hv2 .hero p { display: none; }
+.is-portrait.hv2 .hx-rot { display: block; position: absolute; left: 28px; right: 28px; top: 132px; text-align: center; font: 500 40px/1.14 var(--serif); color: var(--dark); min-height: 138px; transition: opacity .45s ease, transform .45s ease; }
+.is-portrait.hv2 .hx-rot.out { opacity: 0; transform: translateY(-10px); }
+.is-portrait.hv2 .hx-mark { display: block; position: absolute; left: 0; right: 0; top: 70px; text-align: center; font: 600 420px/1 var(--serif); color: var(--primary); opacity: .06; }
+.is-portrait.hv2 .btns { left: 0; right: 0; bottom: 44px; justify-content: center; }
+.is-portrait.hv2 .btn.line { display: none; }
+.is-portrait.hv2 .btn.fill { padding: 0 44px; }
+
+/* 3 · the book opens in the hero */
+.is-portrait.hv3 .hero h1 { left: 0; right: 0; top: 86px; text-align: center; font-size: 42px; line-height: 1.05; }
+.is-portrait.hv3 .hero p { left: 24px; right: 24px; top: 184px; text-align: center; font-size: 14px; }
+.is-portrait.hv3 .hx-quote { display: block; position: absolute; left: 200px; top: 240px; width: 166px; height: 206px; padding: 22px 16px 0; box-sizing: border-box; background: #fcfcfb; text-align: left; }
+.is-portrait.hv3 .hx-quote i { display: block; font: 400 44px/.6 var(--serif); color: var(--primary); }
+.is-portrait.hv3 .hx-quote p { position: static; font: italic 500 16px/1.28 var(--serif); color: var(--dark); }
+.is-portrait.hv3 .hx-quote span { display: block; margin-top: 8px; font: 500 9px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+.is-portrait.hv3 .btns { left: 0; right: 0; bottom: 44px; justify-content: center; }
+
+/* 4 · the veil that lifts */
+.is-portrait.hv4 .hero h1 { left: 0; right: 0; top: 84px; text-align: center; font-size: 46px; position: absolute; z-index: 3; }
+.is-portrait.hv4 .hero p { left: 24px; right: 24px; top: 204px; text-align: center; font-size: 15px; z-index: 3; }
+.is-portrait.hv4 .btns { left: 0; right: 0; top: 262px; justify-content: center; z-index: 3; }
+.is-portrait.hv4 .hx-veil { display: block; position: absolute; left: -10px; top: 370px; width: 413px; height: 410px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%); mask-image: linear-gradient(to bottom, transparent, #000 22%); transform: translateY(calc(var(--g, 0) * -150px)); opacity: calc(1 - var(--g, 0) * 1.1); pointer-events: none; }
+.hx-veil b { position: absolute; top: 0; bottom: 0; width: 46%; transform-origin: 50% 0; }
+.hx-veil b:nth-child(1) { left: 0; background: linear-gradient(100deg, rgba(246,241,235,.92), rgba(250,246,241,.55) 60%, rgba(250,246,241,.15)); animation: veil 6s ease-in-out infinite alternate; }
+.hx-veil b:nth-child(2) { left: 27%; width: 46%; background: linear-gradient(90deg, rgba(240,232,224,.0), rgba(240,232,224,.7) 50%, rgba(240,232,224,0)); animation: veil 7.5s ease-in-out -2s infinite alternate; }
+.hx-veil b:nth-child(3) { right: 0; background: linear-gradient(260deg, rgba(246,241,235,.92), rgba(250,246,241,.55) 60%, rgba(250,246,241,.15)); animation: veil 6.5s ease-in-out -1s infinite alternate-reverse; }
+@keyframes veil { from { transform: skewX(-1.6deg) scaleY(1); } to { transform: skewX(1.6deg) scaleY(1.012); } }
+
+/* 5 · two doors */
+.is-portrait.hv5 .hero h1 { left: 0; right: 0; top: 330px; text-align: center; font-size: 44px; line-height: 1.05; }
+.is-portrait.hv5 .hero p { left: 28px; right: 28px; top: 436px; text-align: center; font-size: 14.5px; line-height: 1.5; }
+.is-portrait.hv5 .btns { display: none; }
+.is-portrait.hv5 .hx-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; position: absolute; left: 20px; right: 20px; bottom: 44px; }
+.hx-doors .door { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 8px 18px; border: 1px solid rgba(74,42,32,.22); border-radius: 6px; background: rgba(254,254,253,.7); color: var(--primary); text-decoration: none; transition: background-color .25s, border-color .25s; }
+.hx-doors .door:first-child { background: var(--primary); color: #fcf8f5; border-color: var(--primary); }
+.hx-doors .door b { margin-top: 6px; font: 500 26px/1 var(--serif); }
+.hx-doors .door em { font: 400 12.5px/1 var(--sans); font-style: normal; opacity: .75; }
+
+/* 6 · editorial poster */
+.is-portrait.hv6 .hero h1 { left: 24px; bottom: 168px; font-size: 72px; line-height: .92; text-align: left; letter-spacing: -.01em; }
+.is-portrait.hv6 .hero p { left: 24px; bottom: 104px; width: 270px; font-size: 14px; line-height: 1.45; text-align: left; }
+.is-portrait.hv6 .btns { left: 24px; right: 24px; bottom: 38px; justify-content: flex-start; gap: 12px; }
+.is-portrait.hv6 .hx-ghost { display: block !important; position: absolute; left: 150px; top: 120px; width: 210px; opacity: .3; transform: rotate(9deg); filter: blur(1.5px); }
+.is-portrait.hv6 .back .hero-decor img.hx-ghost { display: block; }
+
+
+/* ===================== phones: built from the Figma Section 4 frames (393 x 780) ===================== */
+/* header: logo and a plain burger; the capsule only appears when the burger is opened */
+.is-portrait .menu-label { display: none; }
+.is-portrait .head-nav.is-x, .is-portrait .is-collapsed .head-nav { background: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; height: 44px; }
+.is-portrait .site-head { align-items: flex-start; }
+.is-portrait .head-nav { margin-top: -2px; }
+
+/* the first screen: six soft washes and the flowers around the book (Figma M01, 430 wide) */
+.is-portrait .back .hero-decor img { display: none; }
+.is-portrait .back .hero-decor img.hero-flowers { display: block; left: 42.6px; top: 96.5px; width: 345.7px; height: 348.6px; }
+.is-portrait .back .hero-decor img[src$="deco-c.png"] { display: block; --o: .18 !important; --w: 289 !important; --h: 187 !important; }
+.is-portrait .back .hero-decor img:nth-child(2) { --x: -181 !important; --y: 337 !important; }
+.is-portrait .back .hero-decor img:nth-child(3) { --x: 167 !important; --y: 32 !important; }
+.is-portrait .back .hero-decor img:nth-child(4) { --x: -94 !important; --y: 593 !important; }
+.is-portrait .back .hero-decor img:nth-child(5) { --x: 176 !important; --y: 598 !important; }
+.is-portrait .back .hero-decor img:nth-child(6) { --x: 103 !important; --y: 382 !important; }
+.is-portrait .back .hero-decor img:nth-child(8) { --x: 147 !important; --y: 243 !important; }
+
+/* the falling leaves and the corner sprig, kept inside a 393 px screen */
+.is-portrait .t-decor img, .is-portrait .q-decor img, .is-portrait .a-decor img, .is-portrait .r-decor img { display: block; }
+.is-portrait .back .leaf { --w: 44 !important; --h: 70 !important; }
+.is-portrait .back .leaf.l2, .is-portrait .back .leaf.l4 { --w: 50 !important; --h: 57 !important; }
+.is-portrait .back .leaf.l1 { --x: 236 !important; } .is-portrait .back .leaf.l2 { --x: 324 !important; } .is-portrait .back .leaf.l3 { --x: 58 !important; }
+.is-portrait .back .leaf.l4 { --x: 290 !important; } .is-portrait .back .leaf.l5 { --x: 150 !important; } .is-portrait .back .leaf.l6 { --x: 14 !important; }
+.is-portrait .back .sprig, .is-portrait .back .sprig.fixed { --x: 296 !important; --y: 676 !important; --w: 147 !important; --h: 147 !important; --f: 1 !important; --r: -10deg !important; --o: .45 !important; }
+
+/* the title screen: four left-aligned lines, a faint ? behind them */
+.is-portrait .intro h2 { left: 16px; top: 86px; width: 232px; text-align: left; font: 500 39px/1.19 var(--serif); }
+.is-portrait .qmark { display: block; left: 266px; top: 8px; width: 114px; font: 600 291px/321px var(--serif); }
+
+/* the questions: four above the book, four below, each where the Figma frame puts it */
+.is-portrait .questions ul { position: absolute; inset: 0; display: block; width: auto; }
+.is-portrait .questions li, .is-portrait .questions li.wide { position: absolute; width: auto; white-space: nowrap; font-size: 17.9px; line-height: 24px; }
+.is-portrait .questions li[data-q="0"] { left: 28px; top: 86px; }
+.is-portrait .questions li[data-q="1"] { left: 127px; top: 125px; }
+.is-portrait .questions li[data-q="2"] { left: 26px; top: 170px; }
+.is-portrait .questions li[data-q="7"] { left: 127px; top: 216px; }
+.is-portrait .questions li[data-q="3"] { left: 26px; top: 577px; }
+.is-portrait .questions li[data-q="4"] { left: 125px; top: 618px; }
+.is-portrait .questions li[data-q="5"] { left: 27px; top: 669px; }
+.is-portrait .questions li[data-q="6"] { left: 69px; top: 720px; }
+
+/* skip, the chapter counter and the button that opens the index */
+.is-portrait .skip { right: 11px; bottom: 12px; font-size: 16px; padding: 8px 12px; background: rgba(243,241,238,.9); }
+.is-portrait .skip[data-layer="summary"] { right: 14px; }
+.pcount, .pselect { display: none; }
+.is-portrait .pcount { display: block; position: absolute; left: 0; width: 430px; top: 623px; text-align: center; font: 500 14px/18px var(--serif); color: #3b2a24; }
+.is-portrait .pselect { display: flex; align-items: center; gap: 5.75px; position: absolute; left: 50%; top: 684px; translate: -50% 0; height: 48px; padding: 0 18px; border: .3px solid #cbcbcb; border-radius: 3.5px; background: #fdfbf9; box-shadow: 0 1px 1.5px #00000012; font: 500 16px/1 var(--sans); letter-spacing: .3px; white-space: nowrap; color: #5e3d32; cursor: pointer; pointer-events: auto; transition: transform .2s; }
+.is-portrait .pselect svg { width: 23px; height: 23px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.is-portrait .pselect:active { transform: scale(.97); }
+.is-portrait .toc, .is-portrait .pg-l { display: none; }
+
+/* the back cover screen */
+.is-portrait .written h2 { left: 20px; top: 78px; width: 353px; font-size: 36px; line-height: 1.3; }
+.is-portrait .written .by { font-size: 26px; line-height: 1.3; }
+.is-portrait .written h2 { transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.is-portrait .written.is-close h2 { transform: translateY(-24px); }
+
+/* the readers: no book, one tilted card, the source line at the foot */
+.is-portrait .reviews h2 { left: 0; width: 393px; top: 146px; font-size: 32px; }
+.is-portrait .card { left: 18px; top: 298px; width: 366px; }
+.is-portrait .source { left: 0; width: 393px; top: 756px; }
+
+/* ---- the chapter index: a bottom sheet that opens half way and drags to full ---- */
+.cscrim { position: absolute; inset: 0; z-index: 7; background: rgba(74,42,32,.42); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.cscrim.on { opacity: 1; pointer-events: auto; }
+.csheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; height: 55.6%; display: flex; flex-direction: column; background: #fdfdfc; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 28px #4a291f38; transform: translateY(104%); visibility: hidden; transition: transform .5s cubic-bezier(.2,.8,.2,1), height .4s cubic-bezier(.2,.8,.2,1), visibility 0s .5s; outline: none; font-family: var(--sans); }
+.csheet.on { transform: none; visibility: visible; transition-delay: 0s; }
+.csheet.full { height: calc(100% - 16px); }
+.csheet.drag { transition: none; }
+.sgrab { flex: none; touch-action: none; cursor: grab; }
+.sgrab i { display: block; width: 40px; height: 5px; border-radius: 3px; background: rgba(74,42,32,.25); margin: 10px auto 0; }
+.sgrab header { display: flex; align-items: flex-start; justify-content: space-between; height: 42px; padding: 10px 17px 0 16px; }
+.sgrab h1 { font: 500 28px/30px var(--serif); color: #4a2a20; letter-spacing: -.02em; }
+/* the close button, the iOS way: a soft grey circle with a thin ×; the finger gets a 44 px target */
+.sgrab .x { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(120,120,128,.16); display: grid; place-items: center; color: #6c6c70; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, transform .2s; }
+.sgrab .x::before { content: ""; position: absolute; inset: -6px; }
+.sgrab .x svg { display: block; }
+.sgrab .x:active { background: rgba(120,120,128,.3); transform: scale(.94); }
+.tchips { flex: none; display: flex; gap: 8px; padding: 25px 17px 15px 17px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: 17px; touch-action: pan-x; background: linear-gradient(#4a2a2024, #4a2a2024) 0 100% / 100% 1px no-repeat; }
+.tchips::-webkit-scrollbar { display: none; }
+.tchip { flex: none; scroll-snap-align: start; height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 7px; border-radius: 19px; border: 1px solid #4a2a2024; background: #fefefdb3; color: #4d4845; font: 500 13px/13px var(--sans); white-space: nowrap; cursor: pointer; }
+.tchip small { font: 500 11px/11px var(--sans); color: #6d6763; }
+.tchip.on { background: #953d25; border-color: #953d25; color: #fcf8f5; }
+.tchip.on small { color: #fcf8f5cc; }
+.csc { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 7px 17px 24px; scrollbar-width: none; }
+.csc::-webkit-scrollbar { display: none; }
+/* our own bar: a phone's native one cannot be relied on to show */
+.cbar { position: absolute; right: 4px; top: 0; width: 4px; border-radius: 2px; background: rgba(74,42,32,.38); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.cbar.on { opacity: 1; transition-duration: .1s; }
+.clist { list-style: none; }
+.cgh { height: 52px; position: relative; }
+.cgh b { position: absolute; left: 0; top: 44px; font: 600 11px/11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #953d25; white-space: nowrap; }
+.crow { display: flex; align-items: center; width: 100%; height: 60px; padding: 0; border: 0; border-bottom: 1px solid #4a2a2024; background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cno { flex: none; width: 27px; font: 500 11px/11px var(--sans); color: #6d6763; }
+.ctt { flex: 1; font: 500 20px/23px var(--serif); color: #4d4845; }
+.cmn { font: 500 11px/11px var(--sans); color: #6d6763; white-space: nowrap; }
+/* the chapter being read, and the one the finger is on: only the words take the colour, nothing behind them */
+.clist li.on .ctt { color: #953d25; font-weight: 600; }
+.clist li.on .cno, .crow:focus-visible .cno { color: #953d25; }
+.crow:focus-visible { outline: 0; }
+.crow:focus-visible .ctt { color: #953d25; }
+@media (hover: hover) { .crow:hover .ctt { color: #953d25; } .crow:hover .cno { color: #953d25; } }
+.crow:active .ctt { color: #953d25; }
+@media (prefers-reduced-motion: reduce) { .csheet, .cscrim { transition: none; } }
+
+.back img.tw { display: none; } .is-portrait .back img.tw { display: block; }
+.is-portrait .read-chapter { left: 340px; width: 188px; font-weight: 600; font-size: 22.6px; line-height: 27px; }
+.is-portrait .read-chapter .t { top: 8.5px; }
+.is-portrait .read-chapter .ar { left: 164px; top: 14.5px; transform: scale(1.34); transform-origin: 0 50%; }
+
+/* phone: the link is printed on the page (pages.js); this one only takes the tap */
+.is-portrait .read-chapter { color: transparent; border-bottom-color: transparent; }
+.is-portrait .read-chapter:focus-visible { border-bottom-color: var(--primary); }
+/* the close-up's top edge */
+.cut-edge { position: absolute; left: 0; right: 0; height: 1px; background: rgba(62,42,30,.28); box-shadow: 0 -3px 9px rgba(62,42,30,.16); opacity: 0; pointer-events: none; }
+
+/* phone reviews, to the Figma frame M13 (652:660) */
+.is-portrait .reviews h2 { top: 131px; font-size: 37px; }
+.is-portrait .card { --k: .624px; left: 3px; top: 288px; width: 387px; min-height: 252px; padding: 20px 22px; }
+.is-portrait .card img { width: 48px; height: 48px; }
+.is-portrait .card h3 { font-size: 23px; }
+.is-portrait .card .stars { font-size: 15px; line-height: 21px; }
+.is-portrait .card blockquote { font-size: 14.8px; line-height: 23.6px; }
+.is-portrait .source { top: 745px; }
+.is-portrait .reviews::before { content: ""; position: absolute; left: 0; top: 0; width: 393px; height: 780px; opacity: .16; pointer-events: none; background: url(../assets/img/review-wash.png) -81.5px 0px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 84.5px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 121.5px 479px / 289px 187px no-repeat, url(../assets/img/review-wash.png) -22.5px 587px / 289px 187px no-repeat; }

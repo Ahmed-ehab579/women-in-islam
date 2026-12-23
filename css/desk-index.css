@@ -1,0 +1,36 @@
+/* Desktop Index panel, Figma 743:7702. Sizes are the 1440×800 design, scaled with the header by --s. */
+.head-nav button.lnk { padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.head-nav button.lnk[aria-expanded="true"] { color: #953d25; }
+.site-head.has-index, .site-head.has-index.is-away { z-index: 41; opacity: 1; translate: none; pointer-events: auto; }
+
+.dindex { position: absolute; inset: 0; z-index: 40; visibility: hidden; transition: visibility 0s .35s; font-family: var(--serif); color: #4a2a20; }
+.dindex.is-open { visibility: visible; transition: none; }
+.dx-scrim { position: absolute; inset: 0; background: rgba(74, 41, 31, .3); opacity: 0; transition: opacity .3s ease; }
+.dx-panel { position: absolute; left: calc(50% - 650px * var(--s, 1)); top: calc(103px * var(--s, 1)); width: 1300px; height: 504px; scale: var(--s, 1); transform-origin: left top; background: #fdfbf9; border-radius: 8px; box-shadow: 0 20px 50px rgba(74, 41, 31, .2); opacity: 0; transform: translateY(-14px); transition: opacity .25s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.dindex.is-open .dx-scrim, .dindex.is-open .dx-panel { opacity: 1; transform: none; }
+
+.dx-cols { position: absolute; left: 24px; top: 52px; display: grid; grid-template-columns: 234px 248px 234px 176px; column-gap: 16px; }
+.dx-cols h3 { height: 19px; margin: 0 0 12px; padding-left: 10px; font: 600 14px/19px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #953d25; }
+.dx-cols ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dx-row { transition: background-color .25s ease, color .25s ease; display: flex; align-items: center; width: 100%; height: 40px; padding: 0 0 0 10px; border: 0; border-radius: 6px; background: none; font: 500 20px/26px var(--serif); color: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.dx-row span { width: 30px; flex: none; font: 500 14px var(--sans); color: #6d6763; }
+.dx-row[aria-current], .dx-row.is-shown { background: rgba(149, 61, 37, .07); }
+.dx-row[aria-current], .dx-row[aria-current] span { color: #953d25; }
+.dx-row:focus-visible, .dx-read:focus-visible { outline: 2px solid #953d25; outline-offset: -2px; }
+
+.dx-card { position: absolute; left: 988px; top: 46px; width: 288px; height: 412px; overflow: hidden; background: #fbf5f0; box-shadow: inset 0 0 0 .5px #99999999, 0 0 26px rgba(0, 0, 0, .09); }
+.dx-card img { position: absolute; object-fit: cover; pointer-events: none; }
+.dx-card .w1 { left: 4px; top: -16px; width: 280px; height: 230px; opacity: .16; }
+.dx-card .w2 { left: 0; top: 182px; width: 288px; height: 230px; opacity: .24; }
+.dx-body { position: absolute; left: 24px; right: 25px; top: 24px; }
+.dx-body h2 { margin: 0; font-size: 28px; font-weight: 500; line-height: 32px; }
+.dx-body p { margin: 18px 0 0; font-size: 18px; line-height: 27.9px; color: #4d4845; }
+.dx-read { position: absolute; left: 24px; bottom: 24px; width: 163px; height: 44px; border: 0; border-radius: 4px; background: #953d25; font: 500 18px var(--serif); color: #fcf8f5; cursor: pointer; }
+.dx-read:focus-visible { outline-offset: 2px; }
+
+/* opening: the columns and the card arrive one after another */
+.dx-cols section, .dx-card { opacity: 0; translate: 0 10px; transition: opacity .2s ease, translate .2s ease; }
+.dindex.is-open .dx-cols section, .dindex.is-open .dx-card { opacity: 1; translate: 0; transition: opacity .45s ease, translate .6s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(80ms + var(--n) * 55ms); }
+
+.is-portrait .dindex { display: none; }
+@media (prefers-reduced-motion: reduce) { .dx-scrim, .dx-panel, .dx-cols section, .dx-card, .dx-row { transition: none !important; } }
