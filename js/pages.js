@@ -120,7 +120,7 @@ function contentsPage(x, a, selected, hover) {
   // the leaves and the berries are not printed: they are HTML over the page, so they can move
   x.fillStyle = HEAD; font(x, `500 32px ${SERIF}`, -.64); x.fillText('Contents', 41, base(91, 32, 32, GA));
   CHAPTERS.forEach(({ t }, i) => {
-    const { x: cx, y: top } = ENTRY(i), on = i === selected, lit = on || i === hover, n = String(i).padStart(2, '0');
+    const { x: cx, y: top } = ENTRY(i), on = i === selected, lit = on || i === hover, n = String(i + 1).padStart(2, '0');
     const title = base(top + (on ? .9 : 0), on ? 22 : 19, 20, GA);
     x.fillStyle = lit ? PRIMARY : INK; font(x, `${on ? 600 : 500} 20px ${SERIF}`);
     x.fillText(t, cx + 24, title);
@@ -163,7 +163,7 @@ export function drawChapterInk(canvas, k, i) {
   if (phone()) {
     const L = 61.5, RIGHT = 532.5;   // the same left edge as the summary: 61.5 page px = 43 design px
     // sizes and baselines from the Figma frame (Section 6), in page px
-    x.fillStyle = PRIMARY; font(x, `400 129.3px ${SERIF}`, -7); x.fillText(String(i).padStart(2, '0'), 51.5, 232.8);
+    x.fillStyle = PRIMARY; font(x, `400 129.3px ${SERIF}`, -7); x.fillText(String(i + 1).padStart(2, '0'), 51.5, 232.8);
     font(x, `500 19px ${SERIF}`);
     const time = c.m + ' min read', timeW = x.measureText(time).width;
     x.fillStyle = HEAD; font(x, `500 35.55px ${SERIF}`, -1.12);
@@ -176,7 +176,7 @@ export function drawChapterInk(canvas, k, i) {
     return;
   }
   const L = 118, RIGHT = 496;
-  x.fillStyle = PRIMARY; font(x, `400 120px ${SERIF}`, -7.2); x.fillText(String(i).padStart(2, '0'), 108, base(138, 96, 120, GA));
+  x.fillStyle = PRIMARY; font(x, `400 120px ${SERIF}`, -7.2); x.fillText(String(i + 1).padStart(2, '0'), 108, base(138, 96, 120, GA));
   // the reading time sits on the title's last line, flush right; a long title wraps before it reaches it
   font(x, `500 12.5px ${SANS}`);
   const time = c.m + ' min read', timeW = x.measureText(time).width;

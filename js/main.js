@@ -249,7 +249,7 @@ let chosen = 0, swapping = 0;
 CHAPTERS.forEach((c, i) => {
   const b = document.createElement('button'), e = ENTRY(i);
   b.type = 'button'; b.style.left = (e.x - PAGE_W - 8) + 'px'; b.style.top = (e.y - PAGE_H / 2 - 14) + 'px';
-  b.innerHTML = `<span class="sr">${String(i).padStart(2, '0')} ${c.t}</span>`;
+  b.innerHTML = `<span class="sr">${String(i + 1).padStart(2, '0')} ${c.t}</span>`;
   if (!i) b.setAttribute('aria-current', 'true');
   b.addEventListener('click', () => choose(i));
   const light = n => { if (book) { book.hover(n); redraw(); } };
@@ -278,7 +278,7 @@ async function show(i, instant) {
   const turn = ++swapping;
   chosen = i;
   [...toc.children].forEach((b, n) => b.toggleAttribute('aria-current', n === i));
-  read.href = '#chapter-' + String(i).padStart(2, '0');
+  read.href = 'read/' + CHAPTERS[i].p;
   pcur.textContent = i + 1;
   picked.textContent = `${CHAPTERS[i].t}. ${CHAPTERS[i].s}`;
   if (instant) { book.chapter(i); placeRead(); book.ink.a = 1; book.ink.dy = 0; redraw(); return; }
@@ -534,7 +534,7 @@ const THEMES = [['Origins', [0, 1, 2, 3, 4]], ['Law & witness', [5, 6, 7, 8]], [
 const csheet = document.getElementById('csheet'), cscrim = document.getElementById('cscrim'), tchips = document.getElementById('tchips'), clist = document.getElementById('clist'), csc = document.getElementById('csc'), psel = document.getElementById('psel');
 let sheetOpen = false, flt = -1;
 const themeOf = i => THEMES.findIndex(t => t[1].includes(i));
-const pad2 = i => String(i).padStart(2, '0');
+const pad2 = i => String(i + 1).padStart(2, '0');
 function drawList() {
   // the first group has no header (as in the design); every row shows its reading time
   clist.innerHTML = THEMES.map((t, ti) => (flt === -1 || flt === ti) ? (ti ? `<li class="cgh"><b>${t[0]}</b></li>` : '') + t[1].map(i => `<li data-i="${i}" class="${i === chosen ? 'on' : ''}"><button class="crow" type="button" data-i="${i}"${i === chosen ? ' aria-current="true"' : ''}><span class="cno">${pad2(i)}</span><span class="ctt">${CHAPTERS[i].t}</span><span class="cmn">${CHAPTERS[i].m} min</span></button></li>`).join('') : '').join('');
@@ -571,13 +571,15 @@ csc.addEventListener('scroll', () => {
   cbar.style.transform = `translateY(${csc.offsetTop + 4 + (track - size) * at01}px)`;
   cbar.classList.add('on'); clearTimeout(barTimer); barTimer = setTimeout(() => cbar.classList.remove('on'), 700);
 }, { passive: true });
+/* 'Read the chapter' in either Index opens that chapter's own page */
+const openPage = i => location.assign('read/' + CHAPTERS[i].p);
 /* the menu and its own Index (Figma 732:9139) */
 initPhoneMenu({
-  CHAPTERS, THEMES, current: () => chosen, openChapter, jump: jumpTo,
+  CHAPTERS, THEMES, current: () => chosen, openChapter: openPage, jump: jumpTo,
   onToggle: on => { sheetOpen = on; queued = 0; },                  // the story holds still behind it
 });
 initDeskIndex({                                                    // the same Index on a desktop (Figma 743:7702)
-  CHAPTERS, THEMES, current: () => chosen, openChapter,
+  CHAPTERS, THEMES, current: () => chosen, openChapter: openPage,
   onToggle: on => { sheetOpen = on; queued = 0; },
 });
 psel.addEventListener('click', openSheet);                          // two indexes on purpose: this button keeps its own sheet
@@ -712,5 +714,8 @@ createBook(canvas).then(b => {
     show(s) { if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
     get at() { return scenes[Math.round(now)][0]; },
   };
+  // a chapter page links back here: #author, #contact, #q1, #r1, or #chapter-4 for that chapter in the book
+  const to = location.hash.slice(1), ch = /^chapter-(\d+)$/.exec(to);
+  if (ch && CHAPTERS[ch[1]]) openChapter(+ch[1]); else if (at(to) > 0) window.story.show(to);
   wake();
 }).catch(err => { console.error(err); root.classList.add('no-webgl'); });

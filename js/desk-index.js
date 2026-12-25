@@ -3,7 +3,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
   const root = document.getElementById('dindex'), btn = document.getElementById('dindex-btn'), head = document.getElementById('head');
   if (!root || !btn) return null;
   const list = root.querySelector('.dx-cols'), title = root.querySelector('.dx-card h2'), text = root.querySelector('.dx-card p');
-  const pad = i => String(i).padStart(2, '0');
+  const pad = i => String(i + 1).padStart(2, '0');
   let isOpen = false, shown = 0;
 
   THEMES.forEach(([name, ids], n) => {

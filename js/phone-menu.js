@@ -6,7 +6,7 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
   const burger = document.getElementById('pburger'), list = box.querySelector('.pm-list');
   const main = box.querySelector('.pm-main'), index = box.querySelector('.pm-index');
   let level = 0, shown = -1;                       // 0 closed, 1 menu, 2 index
-  const pad = i => String(i).padStart(2, '0');
+  const pad = i => String(i + 1).padStart(2, '0');
 
   const row = i => `<article class="pm-ch${i === current() ? ' on' : ''}${i === shown ? ' open' : ''}">
     <button class="pm-head" type="button" data-peek="${i}" aria-expanded="${i === shown}"${i === current() ? ' aria-current="true"' : ''}><span class="n">${pad(i)}</span><span class="t">${CHAPTERS[i].t}</span><small>${CHAPTERS[i].m} min</small></button>
@@ -30,7 +30,7 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
     const box = list.getBoundingClientRect(), from = r.getBoundingClientRect().top;
     let to = from;
     if (r.classList.contains('open')) {
-      const full = 45 + r.querySelector('.pm-more > div').scrollHeight;     // 20 above the title, 25 for the title
+      const full = 20 + r.querySelector('.t').offsetHeight + r.querySelector('.pm-more > div').scrollHeight;     // 20 above the title
       to = Math.max(box.top, Math.min(from, box.bottom - full));
     }
     const t0 = performance.now(), ms = calm.matches ? 0 : 780;

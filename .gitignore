@@ -1,4 +1,12 @@
 .DS_Store
 # working notes and unfinished inner-page drafts, kept on this computer only
 HANDOFF.md
-read/
+read/*
+# the finished chapter pages are published
+!read/chapter-*.html
+!read/chapter.css
+!read/chapter.js
+!read/art/
+read/art/*
+!read/art/[0-9]-cut.webp
+!read/art/1[0-7]-cut.webp
