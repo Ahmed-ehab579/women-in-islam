@@ -81,7 +81,7 @@
 .f-logo p { text-transform: uppercase; line-height: 1; color: #efeeec; display: grid; gap: 5px; padding-bottom: 6px; white-space: nowrap; }
 .f-logo span { font-size: 33px; }
 .f-logo b { font-size: 33px; font-weight: 700; letter-spacing: -.4px; }
-.f-logo i { font-style: normal; font-weight: 800; font-size: 33px; color: #e1c0a8; }
+.f-logo i { font-style: normal; font-weight: 800; font-size: 33px; }
 .f-logo em { font-style: normal; font-weight: 500; font-size: 56px; letter-spacing: 5px; }
 .f-tag { margin-top: 20px; width: 270px; font-size: 23.4px; line-height: 30.4px; color: #cfcfcf; }
 .f-col { position: absolute; top: 92px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -197,7 +197,6 @@
 .is-portrait .f-logo img { width: 55px; height: 92px; }
 .is-portrait .f-logo p { gap: 2.8px; padding: 18px 0 0; }
 .is-portrait .f-logo span, .is-portrait .f-logo b, .is-portrait .f-logo i { font-size: 24px; line-height: 25px; }
-.is-portrait .f-logo i { color: inherit; }
 .is-portrait .f-logo em { font-size: 41px; line-height: 42px; }
 .is-portrait .f-tag { margin: 11.3px auto 0; width: 290px; font-size: 19.5px; line-height: 27px; }
 .is-portrait .f-col { top: 307.8px; align-items: flex-start; text-align: left; gap: 9px; }

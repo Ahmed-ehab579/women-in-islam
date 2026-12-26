@@ -4,7 +4,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
   if (!root || !btn) return null;
   const list = root.querySelector('.dx-cols'), title = root.querySelector('.dx-card h2'), text = root.querySelector('.dx-card p');
   const pad = i => String(i + 1).padStart(2, '0');
-  let isOpen = false, shown = 0;
+  let isOpen = false, shown = 0, fetched = false;
 
   THEMES.forEach(([name, ids], n) => {
     const col = document.createElement('section');
@@ -13,6 +13,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
     list.append(col);
   });
   const rows = [...list.querySelectorAll('.dx-row')];
+  const pic = root.querySelector('.dx-pic'), art = i => new URL(`../read/art/${i + 1}-small.webp`, import.meta.url).href;
   const card = root.querySelector('.dx-card'), body = root.querySelector('.dx-body');
   card.style.setProperty('--n', THEMES.length);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,6 +21,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
   function show(i) {
     if (isOpen && i !== shown && !calm.matches) body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     shown = i;
+    pic.src = art(i);
     title.textContent = CHAPTERS[i].t;
     text.textContent = CHAPTERS[i].s;
     rows.forEach(r => r.classList.toggle('is-shown', +r.dataset.i === i));
@@ -33,6 +35,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
     btn.setAttribute('aria-expanded', on);
     onToggle(on);
     if (on) {
+      if (!fetched) { fetched = true; CHAPTERS.forEach((c, i) => { new Image().src = art(i); }); }     // the pictures are ready before the pointer gets there
       const at = current();
       rows.forEach(r => r.toggleAttribute('aria-current', +r.dataset.i === at));
       shown = at;                                          // no swap animation on the way in

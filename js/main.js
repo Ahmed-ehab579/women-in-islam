@@ -5,6 +5,7 @@ import { initDeskIndex } from './desk-index.js';
 import { createBook } from './book.js';
 import { CHAPTERS, ENTRY, PAGE_W, PAGE_H, inkEnd } from './pages.js';
 import { sound } from './sound.js';
+import { THEMES } from './themes.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -502,25 +503,24 @@ function cues(p) {
   cueFlip = p.flip; cueOpen = p.open;
 }
 
-/* ---- the header: gone while the story moves on, back when it goes back or the pointer comes to the top ---- */
+/* ---- the header: gone while the story moves on, back when it goes back, when it comes to rest, or when the pointer comes to the top ---- */
 const head = document.getElementById('head');
-let headFrom = 0, headAway = false, headPeek = false;
+let headFrom = 0, headAway = false, headPeek = false, headRest = 0;
 function syncHead() {
-  if (target !== headFrom) { if (target > headFrom) headAway = true; else headAway = false; headFrom = target; }
+  if (target !== headFrom) { headAway = target > headFrom; headFrom = target; clearTimeout(headRest); headRest = 0; }
+  if (headAway && now === target && !headRest) headRest = setTimeout(() => { headRest = 0; headAway = false; syncHead(); }, 280);   // the same pause as on the chapter pages
   if (target < .5) headAway = false;                                // the first screen always has it
   if (portrait && target === at('summary')) headAway = false;       // and on a phone, the summary (Figma)
   head.classList.toggle('at-summary', target === at('summary'));    // it sits a little lower there on a phone
   head.classList.toggle('is-away', headAway && !headPeek && !head.querySelector(':focus-visible'));   // only keyboard focus holds it; a mouse click on the button must not
 }
-/* the capsule folds to a square and opens again; it remembers for the visit, and on a phone it starts folded */
+/* the capsule starts folded to a square, as on the chapter pages, and opens when asked */
 const menuBtn = document.getElementById('menu-btn'), navBody = document.getElementById('nav-body');
-let menuAsked = false;
-function setMenu(open, keep = true) {
+function setMenu(open) {
   head.classList.toggle('is-collapsed', !open);
   menuBtn.setAttribute('aria-expanded', open);
   menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   navBody.inert = !open;
-  if (keep) { menuAsked = true; try { sessionStorage.setItem('menu', open ? 'open' : 'closed'); } catch (e) {} }
 }
 menuBtn.addEventListener('click', () => setMenu(head.classList.contains('is-collapsed')));
 document.querySelector('.menu-label').addEventListener('click', () => setMenu(true));
@@ -530,7 +530,6 @@ head.addEventListener('focusin', syncHead); head.addEventListener('focusout', ()
 
 
 /* ---- phones: the index is a bottom sheet over the chapter page. Half open, drag it up for full, drag down to close. ---- */
-const THEMES = [['Origins', [0, 1, 2, 3, 4]], ['Law & witness', [5, 6, 7, 8]], ['Home & family', [9, 10, 11, 12, 13, 14]], ['Veil & end', [15, 16]]];
 const csheet = document.getElementById('csheet'), cscrim = document.getElementById('cscrim'), tchips = document.getElementById('tchips'), clist = document.getElementById('clist'), csc = document.getElementById('csc'), psel = document.getElementById('psel');
 let sheetOpen = false, flt = -1;
 const themeOf = i => THEMES.findIndex(t => t[1].includes(i));
@@ -572,7 +571,7 @@ csc.addEventListener('scroll', () => {
   cbar.classList.add('on'); clearTimeout(barTimer); barTimer = setTimeout(() => cbar.classList.remove('on'), 700);
 }, { passive: true });
 /* 'Read the chapter' in either Index opens that chapter's own page */
-const openPage = i => location.assign('read/' + CHAPTERS[i].p);
+const openPage = i => (window.openWith || (u => location.assign(u)))('read/' + CHAPTERS[i].p);
 /* the menu and its own Index (Figma 732:9139) */
 initPhoneMenu({
   CHAPTERS, THEMES, current: () => chosen, openChapter: openPage, jump: jumpTo,
@@ -638,7 +637,7 @@ function frame(t) {
   const still = !reduced.matches && p.open < .001 && now < at('contact') - .001;   // not while covered
   if (still) { p.y += Math.sin(t / 1300) * 4; p.ry += Math.sin(t / 2100) * .014; }
   draw(p);
-  if (now === target) glide = false;
+  if (now === target) { glide = false; syncHead(); }
   if (now !== target || still) requestAnimationFrame(frame); else { running = false; last = 0; }
 }
 /* a phone, on the author: the camera comes in close. The page above the name's foot is cut away with a clean edge,
@@ -696,7 +695,6 @@ function layout() {
   });
   view = { w, h, px: s };
   placeRead();
-  if (!menuAsked) { let saved = null; try { saved = sessionStorage.getItem('menu'); } catch (e) {} setMenu(saved ? saved === 'open' : !portrait, false); }
   const i = at(keep) >= 0 ? at(keep) : Math.max(0, at('contents'));
   now = target = i; syncCues();
   paintLayers(now);
@@ -713,6 +711,7 @@ createBook(canvas).then(b => {
   window.story = {
     show(s) { if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
     get at() { return scenes[Math.round(now)][0]; },
+    snap() { draw(poseAt(now)); return canvas.toDataURL('image/webp', .9); },   // a still picture of the book, for the page that turns (js/page-turn.js)
   };
   // a chapter page links back here: #author, #contact, #q1, #r1, or #chapter-4 for that chapter in the book
   const to = location.hash.slice(1), ch = /^chapter-(\d+)$/.exec(to);

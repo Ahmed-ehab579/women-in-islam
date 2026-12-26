@@ -10,3 +10,5 @@ read/*
 read/art/*
 !read/art/[0-9]-cut.webp
 !read/art/1[0-7]-cut.webp
+!read/art/[0-9]-small.webp
+!read/art/1[0-7]-small.webp

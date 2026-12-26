@@ -8,10 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
-  <link rel="stylesheet" href="../css/menu.css?v=2">
-  <link rel="stylesheet" href="../css/desk-index.css">
-  <link rel="stylesheet" href="../css/contact.css"><!-- the footer -->
-  <link rel="stylesheet" href="chapter.css?v=22">
+  <link rel="stylesheet" href="../css/menu.css?v=4">
+  <link rel="stylesheet" href="../css/desk-index.css?v=3">
+  <link rel="stylesheet" href="../css/transitions.css">
+  <script src="../js/transitions.js" data-page="4"></script>
+  <link rel="stylesheet" href="../css/contact.css?v=2"><!-- the footer -->
+  <link rel="stylesheet" href="chapter.css?v=25">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
 </head>
 <body data-chapter="4">
@@ -36,7 +38,7 @@
     </a>
     <button class="pburger" id="pburger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open menu"><i></i><i></i><i></i></button>
     <nav class="head-nav" aria-label="Site">
-      <div class="nav-body" id="nav-body">
+      <div class="nav-body" id="nav-body" inert>
         <div class="nav-row">
           <div class="links">
             <a class="lnk" href="../index.html">Home</a>
@@ -53,7 +55,7 @@
       </div>
       <div class="menu-wrap">
         <span class="menu-label" aria-hidden="true">Menu</span>
-        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="true" aria-controls="nav-body" aria-label="Close menu"><span></span><span></span><span></span></button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-body" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </nav>
   </header>
@@ -63,7 +65,7 @@
     <div class="hero">
       <img class="art" src="art/4-cut.webp" alt="">
       <div>
-        <p class="no" aria-hidden="true">4</p>
+        <p class="no" aria-hidden="true">04</p>
         <h1 class="long"><span class="sr">Chapter 4: </span>Shameful Daughters?</h1>
         <p class="meta">3 min read</p>
         <p class="intro">Is the birth of a daughter a loss or a gift?</p>
@@ -123,12 +125,12 @@
   <nav class="pn" id="pn" style="--len:17" aria-label="Previous and next chapter">
     <a class="pv" href="chapter-eves-legacy.html">
       <span class="ph"><img src="art/3-cut.webp" alt=""></span>
-      <span class="tx"><span class="sr">Previous chapter: </span><i>3</i> <b>Eve’s Legacy</b><em>How Eve’s story was used against all women, and what the Qur’an says.</em></span>
+      <span class="tx"><span class="sr">Previous chapter: </span><i>03</i> <b>Eve’s Legacy</b><em>How Eve’s story was used against all women, and what the Qur’an says.</em></span>
       <span class="arw"><svg class="ar" viewBox="0 0 50 40" aria-hidden="true"><path d="M2 20h45M29 2l18 18-18 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
     <a class="nx" href="chapter-female-education.html">
       <span class="ph"><img src="art/5-cut.webp" alt=""></span>
-      <span class="tx"><span class="sr">Next chapter: </span><i>5</i> <b>Female Education?</b><em>A woman argued with the Prophet, and the Qur’an accepted her plea.</em></span>
+      <span class="tx"><span class="sr">Next chapter: </span><i>05</i> <b>Female Education?</b><em>A woman argued with the Prophet, and the Qur’an accepted her plea.</em></span>
       <span class="arw"><svg class="ar" viewBox="0 0 50 40" aria-hidden="true"><path d="M2 20h45M29 2l18 18-18 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
   </nav>
@@ -174,11 +176,11 @@
       <nav class="dx-cols" aria-label="Chapters"></nav>
       <aside class="dx-card" aria-live="polite">
         <img class="w1" src="../assets/book/qb/deco-c.png" alt=""><img class="w2" src="../assets/book/qb/deco-c.png" alt="">
-        <div class="dx-body"><h2></h2><p></p></div>
+        <div class="dx-body"><img class="dx-pic" src="data:," alt=""><h2></h2><p></p></div>
         <button class="dx-read" type="button">Read the chapter</button>
       </aside>
     </div>
   </div>
-<script type="module" src="chapter.js?v=13"></script>
+<script type="module" src="chapter.js?v=16"></script>
 </body>
 </html>

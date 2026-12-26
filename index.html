@@ -15,10 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
-  <link rel="stylesheet" href="css/story.css">
-  <link rel="stylesheet" href="css/contact.css">
-  <link rel="stylesheet" href="css/menu.css">
-  <link rel="stylesheet" href="css/desk-index.css">
+  <link rel="stylesheet" href="css/story.css?v=2">
+  <link rel="stylesheet" href="css/contact.css?v=2">
+  <link rel="stylesheet" href="css/menu.css?v=4">
+  <link rel="stylesheet" href="css/desk-index.css?v=3">
+  <link rel="stylesheet" href="css/transitions.css">
+  <script src="js/transitions.js" data-page="0"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
@@ -82,14 +84,14 @@
 
   <!-- the header: logo and a glass capsule (links, two icons not active yet, and a button that folds it to a square).
        It steps aside when the story moves on and returns when it goes back. -->
-  <header class="site-head" id="head">
+  <header class="site-head is-collapsed" id="head">
     <a class="logo" href="#hero" data-jump="hero" aria-label="Woman in Islam, back to the start">
       <img src="assets/icons/logo-mark.svg" width="31" height="50" alt="">
       <span aria-hidden="true"><b>Woman <i>IN</i></b><em>Islam</em></span>
     </a>
     <button class="pburger" id="pburger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open menu"><i></i><i></i><i></i></button>
     <nav class="head-nav" aria-label="Site">
-      <div class="nav-body" id="nav-body">
+      <div class="nav-body" id="nav-body" inert>
         <div class="nav-row">
           <div class="links">
             <a class="lnk" href="#hero" data-jump="hero">Home</a>
@@ -106,7 +108,7 @@
       </div>
       <div class="menu-wrap">
         <span class="menu-label" aria-hidden="true">Menu</span>
-        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="true" aria-controls="nav-body" aria-label="Close menu"><span></span><span></span><span></span></button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-body" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </nav>
   </header>
@@ -131,8 +133,8 @@
       <h1 id="hero-title">Unveil<br>the truth</h1>
       <p>The book Versus Women in the Judaeo-Christian Tradition: The Myth &amp; the Reality</p>
       <div class="btns">
-        <a class="btn fill" href="#summary" data-go="summary">Read for free</a>
-        <a class="btn line" href="#audio">Audio Book</a>
+        <a class="btn fill" href="#summary" data-go="summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.8C9.6 5.2 6.700 4.700 3 5.200v13c3.700-.5 6.600 0 9 1.600 2.400-1.600 5.300-2.100 9-1.600v-13c-3.700-.5-6.600 0-9 1.600z"/><path d="M12 6.800v13"/></svg>Read for free</a>
+        <a class="btn line" href="assets/book/women-in-islam.pdf" download="Women in Islam.pdf" aria-label="Download PDF of the book, 0.4 MB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v11.500M7.300 10.500 12 15.200l4.700-4.700"/><path d="M4 16.500v2.500a1.500 1.500 0 0 0 1.500 1.500h13a1.500 1.500 0 0 0 1.500-1.500v-2.500"/></svg>Download PDF</a>
       </div>
       <p class="hx hx-kick" aria-hidden="true">Everyone asks</p>
       <p class="hx hx-rot" aria-live="off"></p>
@@ -235,7 +237,7 @@
       <nav class="dx-cols" aria-label="Chapters"></nav>
       <aside class="dx-card" aria-live="polite">
         <img class="w1" src="assets/book/qb/deco-c.png" alt=""><img class="w2" src="assets/book/qb/deco-c.png" alt="">
-        <div class="dx-body"><h2></h2><p></p></div>
+        <div class="dx-body"><img class="dx-pic" src="data:," alt=""><h2></h2><p></p></div>
         <button class="dx-read" type="button">Read the chapter</button>
       </aside>
     </div>

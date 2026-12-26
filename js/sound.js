@@ -1,26 +1,37 @@
-// Page-turn sound: soft paper when a leaf of the book turns, softer still when the cover opens or closes.
+// Page-turn sound: soft paper when a page or a leaf of the book turns, softer still when the cover opens or closes.
 // A browser keeps a page silent until the visitor has pressed, tapped or typed something, so the sound
-// starts working from that first touch. Nothing here is needed to read the site.
-const FLIPS = ['assets/audio/flip-a.m4a', 'assets/audio/flip-b.m4a', 'assets/audio/flip-c.m4a'];
+// starts working from that first touch. The recordings are made ready before it, because on a chapter page the first
+// touch is often the one that turns the page. Nothing here is needed to read the site.
+const FLIPS = ['a', 'b', 'c'].map(n => new URL(`../assets/audio/flip-${n}.m4a`, import.meta.url).href);
+const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
 
-let ctx = null, buffers = [], last = -1, ready = false;
-async function unlock() {
-  removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); removeEventListener('touchend', unlock);
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC();
-  try { await ctx.resume(); } catch (e) { return; }
+let ctx = null, buffers = [], last = -1, loading = null;
+const load = () => loading ||= (async () => {
+  if (!AC || !OAC) return;
+  const reader = new OAC(1, 1, 44100);
   buffers = await Promise.all(FLIPS.map(async u => {
-    try { return await ctx.decodeAudioData(await (await fetch(u)).arrayBuffer()); } catch (e) { return null; }
+    try { return await reader.decodeAudioData(await (await fetch(u)).arrayBuffer()); } catch (e) { return null; }
   }));
-  ready = true;
+})();
+document.readyState === 'complete' ? load() : addEventListener('load', load);
+
+const TOUCH = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];     // browsers differ in which of these they accept
+function unlock() {
+  if (!AC) return;
+  load(); ctx ||= new AC();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  else TOUCH.forEach(t => removeEventListener(t, unlock, true));
 }
-addEventListener('pointerdown', unlock); addEventListener('keydown', unlock); addEventListener('touchend', unlock);
+TOUCH.forEach(t => addEventListener(t, unlock, true));
 // silent while the tab is in the background
 document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
 
 /* a paper sound, rounded off: the sharp top is filtered away, it fades in and out, and it is played a little slow */
-function play(volume, rate) {
-  if (!ready || ctx.state !== 'running') return;
+async function play(volume, rate, most = 9) {
+  if (!ctx) return;
+  const asked = performance.now(), late = new Promise(r => setTimeout(r, 400));
+  await Promise.race([Promise.all([load(), ctx.state === 'running' || ctx.resume().catch(() => {})]), late]);
+  if (ctx.state !== 'running' || performance.now() - asked > 450) return;         // too late: better silent than out of step
   const ok = buffers.map((b, i) => b ? i : -1).filter(i => i >= 0);
   if (!ok.length) return;
   let i = ok[Math.floor(Math.random() * ok.length)]; if (ok.length > 1 && i === last) i = ok[(ok.indexOf(i) + 1) % ok.length];
@@ -28,12 +39,13 @@ function play(volume, rate) {
   const s = ctx.createBufferSource(), soft = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime;
   s.buffer = buffers[i]; s.playbackRate.value = rate * (.97 + Math.random() * .06);
   soft.type = 'lowpass'; soft.frequency.value = 2800; soft.Q.value = .4;
-  const len = buffers[i].duration / s.playbackRate.value;
+  const len = Math.min(most, buffers[i].duration / s.playbackRate.value);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(volume, t + .12); g.gain.setValueAtTime(volume, t + Math.max(.12, len - .35)); g.gain.linearRampToValueAtTime(0, t + len);
-  s.connect(soft); soft.connect(g); g.connect(ctx.destination); s.start(t);
+  s.connect(soft); soft.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t + len);
 }
 
 export const sound = {
-  flip() { play(.26, .9); },       // a leaf of the book turns
-  cover() { play(.15, .8); },      // the cover opens or closes: lower and quieter
+  flip() { play(.26, .9); },         // a leaf of the book turns
+  cover() { play(.15, .8); },        // the cover opens or closes: lower and quieter
+  turn() { play(.3, .95, 1.2); },    // a whole page is folded over (js/page-turn.js): it has faded out before the next page opens
 };

@@ -1,6 +1,7 @@
 // Chapter page: sections that open and close, progress, side menu / round button on the phone, the header, the last part with the footer, and the small reference window.
 // Without this file every section is open and references are ordinary links.
 import { CHAPTERS } from '../js/chapters.js';
+import { THEMES } from '../js/themes.js';
 import { initPhoneMenu } from '../js/phone-menu.js';
 import { initDeskIndex } from '../js/desk-index.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -69,7 +70,7 @@ function openRef(a) {
   from = a; a.classList.add('on'); $('#pop-t').textContent = 'Reference ' + a.textContent; $('#pop-b').innerHTML = $(a.hash + ' .nt').innerHTML;
   pop.hidden = false; $('#pop-b').scrollTop = 0;
   const r = a.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, mid = r.left + r.width / 2, W = document.documentElement.clientWidth;
-  const left = Math.min(W - w - 16, Math.max(16, mid - w / 2)), up = r.bottom + 14 + h > innerHeight && r.top - h - 14 > 60;
+  const left = Math.min(W - w - 16, Math.max(16, mid - w / 2)), up = r.bottom + 14 + h > innerHeight && r.top - h - 14 > 90;
   pop.classList.toggle('up', up); pop.style.left = left + scrollX + 'px'; pop.style.top = scrollY + (up ? r.top - h - 14 : r.bottom + 14) + 'px';
   pop.style.setProperty('--tip', Math.min(w - 20, Math.max(20, mid - left)) + 'px'); pop.focus({ preventScroll: true });
 }
@@ -98,14 +99,20 @@ function ending() {
 }
 $$('[data-social]').forEach(a => a.addEventListener('click', e => e.preventDefault()));   // no accounts given yet
 
-/* phone header: away while reading down, back on the way up. 8px of movement decides, so a resting thumb changes nothing */
-let lastY = scrollY;
+/* header: away while reading down, back on the way up, and back when the reader stops. 8px of movement decides, so a resting thumb changes nothing */
+let lastY = scrollY, still = 0;
+function away(v) {
+  if (v && head.querySelector(':focus-visible')) v = false;   // the keyboard is in the header
+  head.classList.toggle('away', v); document.documentElement.classList.toggle('head-on', !v && head.classList.contains('solid'));
+}
 function header() {
   const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
   head.classList.toggle('solid', y > 12);
-  if (y < 60) { head.classList.remove('away'); lastY = y; } else if (Math.abs(y - lastY) > 8) { head.classList.toggle('away', y > lastY); lastY = y; }
+  if (y < 60) { away(false); lastY = y; } else if (Math.abs(y - lastY) > 8) { away(y > lastY); lastY = y; }
+  clearTimeout(still); still = setTimeout(() => { away(false); lastY = scrollY; }, 280);
 }
-addEventListener('scroll', header, { passive: true }); head.addEventListener('focusin', () => head.classList.remove('away')); header();
+addEventListener('scroll', header, { passive: true }); head.addEventListener('focusin', () => away(false)); header();
+
 $$('.pn a').forEach(a => a.addEventListener('touchstart', () => {}, { passive: true })); // lets iPhones show the pressed look
 
 /* header: folds to a square like on the homepage. Every chapter page starts with it closed */
@@ -114,10 +121,10 @@ function setMenu(open) {
   head.classList.toggle('is-collapsed', !open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); $('#nav-body').inert = !open;
 }
 setMenu(false); menuBtn.onclick = () => setMenu(head.classList.contains('is-collapsed')); $('.menu-label').onclick = () => setMenu(true);
-const fitPanel = () => document.body.style.setProperty('--s', Math.min(1, (document.documentElement.clientWidth - 96) / 1300)); fitPanel(); addEventListener('resize', fitPanel);
-const HERE = document.body.dataset.chapter - 1, THEMES = [['Origins', [0, 1, 2, 3, 4]], ['Law & witness', [5, 6, 7, 8]], ['Home & family', [9, 10, 11, 12, 13, 14]], ['Veil & end', [15, 16]]];
-const openChapter = i => i === HERE ? scrollTo({ top: 0 }) : location.assign(CHAPTERS[i].p), menus = { CHAPTERS, THEMES, current: () => HERE, openChapter };
-initPhoneMenu({ ...menus, jump: to => location.assign('../index.html#' + to), onToggle: on => { document.documentElement.classList.toggle('menu-open', on); $('main').inert = foot.inert = on; closeRef(); } });
+const fitPanel = () => document.body.style.setProperty('--s', Math.min(1, (document.documentElement.clientWidth - 96) / 1300, innerHeight / 724)); fitPanel(); addEventListener('resize', fitPanel);
+const HERE = document.body.dataset.chapter - 1;
+const openChapter = i => i === HERE ? scrollTo({ top: 0 }) : (window.openWith || (u => location.assign(u)))(CHAPTERS[i].p), menus = { CHAPTERS, THEMES, current: () => HERE, openChapter };
+initPhoneMenu({ ...menus, jump: to => (window.openWith || (u => location.assign(u)))('../index.html#' + to), onToggle: on => { document.documentElement.classList.toggle('menu-open', on); $('main').inert = foot.inert = on; closeRef(); } });
 $('#pm-here').onclick = () => $('.pm-list .on').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
 initDeskIndex({ ...menus, onToggle: closeRef });
 
