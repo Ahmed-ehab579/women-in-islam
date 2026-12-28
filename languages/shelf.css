@@ -1,0 +1,96 @@
+:root { --bg:#efeeec; --primary:#953d25; --dark:#4a2a20; --serif:"EB Garamond",Amiri,"Noto Serif Bengali","Noto Serif SC","Noto Serif JP",Georgia,serif; --sans:Manrope,Amiri,system-ui,sans-serif; --s:1; --cloth:#f2eee9; --ink:#3a2a24; }
+:lang(ja) { --serif:"EB Garamond","Noto Serif JP",serif; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:#2f2c2a; font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+#app { position:fixed; inset:0; overflow:hidden; --u:calc(var(--s)*1px); }
+
+/* background */
+.bg img, .hshadow { position:absolute; transition:opacity .6s ease; }
+.wash { width:calc(443*var(--u)); opacity:.22; left:calc(50% + (var(--x) - 720)*var(--u)); top:calc(50% + (var(--y) - 400)*var(--u)); }
+.flowers { width:calc(581*var(--u)); height:calc(586*var(--u)); left:var(--hx); top:var(--hy); translate:-50% -50%; object-fit:contain; clip-path:inset(6% 0 11%); transition:opacity .7s ease, scale .9s cubic-bezier(.2,.7,.2,1); }
+.hshadow { left:var(--hx); top:var(--hy); width:calc(var(--hh)*.76); height:calc(var(--hh)*.95); translate:-48% -47%; background:#52302233; filter:blur(calc(30*var(--u))); border-radius:8px; }
+[data-mode=hero] .flowers, [data-mode=hero] .hshadow { transition-delay:.3s; }
+:is([data-mode=shelf],[data-mode=leaving]) :is(.flowers,.hshadow) { opacity:0; } [data-mode=shelf] .flowers { scale:.92; }
+[data-mode=shelf] .bg .hshadow { transition-duration:.2s; }
+
+/* the 3D scene: every book is a real box; the book on the homepage is the same object as the one on the shelf */
+.scene { position:absolute; inset:0; perspective:2000px; perspective-origin:50% 44%; pointer-events:none; }
+.bk { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; }
+.bk > .face { position:absolute; backface-visibility:hidden; width:var(--w); height:var(--h); left:calc(var(--w)/-2); top:calc(var(--h)/-2); }
+.sp, .co, .ba { --h:var(--H); }
+.sp { --w:var(--T); transform:translateZ(calc(var(--D)/2)); color:var(--ink);
+  background:linear-gradient(90deg,rgba(60,40,30,.32),rgba(60,40,30,.09) 15%,rgba(255,255,255,.3) 40%,rgba(255,255,255,.08) 60%,rgba(60,40,30,.11) 84%,rgba(60,40,30,.36)),var(--cloth);
+  display:flex; align-items:center; border-radius:calc(2*var(--u)); overflow:hidden; writing-mode:vertical-rl; text-orientation:sideways; white-space:nowrap; }
+.sp::after { content:""; position:absolute; left:0; right:0; top:3.2%; height:1.3%; border:solid currentColor; border-width:1px 0; opacity:.35; }
+.sp .foot { position:absolute; left:0; right:0; bottom:0; height:14%; background:linear-gradient(90deg,rgba(40,10,0,.38),rgba(40,10,0,.04) 18%,rgba(255,255,255,.14) 40%,rgba(40,10,0,.08) 80%,rgba(40,10,0,.4)),#a2533b; border-top:1px solid #f3dcc855; }
+/* standing book: ribbon, then the title, then the star on the terracotta foot */
+.sp .tt { position:absolute; left:0; right:0; top:calc(92*var(--u)); bottom:15%; display:flex; align-items:center; justify-content:center; opacity:.86; }
+.sp .tt b { font:500 calc(28*var(--u))/1 var(--serif); } [lang=ja] .sp .tt b { font-size:calc(22*var(--u)); }
+.sp svg { position:absolute; left:50%; bottom:7%; width:calc(18*var(--u)); height:calc(18*var(--u)); translate:-50% 50%; fill:none; stroke:#ffffffd9; stroke-width:1.3; }
+/* the ribbon: a 3D picture that hangs over the top edge of the spine (pictures: read-build/ribbons) */
+.bk > .rb { --r:var(--u); width:calc(72*var(--r)); height:calc(120*var(--r)); left:calc(-36*var(--r)); top:calc(var(--H)/-2 - 15*var(--r)); transform:translateZ(calc(var(--D)/2 + .6px)); }
+/* the homepage spine, as on the published book: thin, small title and author, a star on the foot. .in is drawn at the real thin
+   width and stretched to the box, so it is exact when the book has reached its thin shape */
+.bk > .hm { --w:var(--T); --h:var(--H); transform:translateZ(calc(var(--D)/2 + .3px)); visibility:hidden; opacity:0; border-radius:calc(2*var(--u)); overflow:hidden; color:var(--ink);
+  background:linear-gradient(90deg,rgba(60,40,30,.22),rgba(60,40,30,.08) 14%,rgba(255,255,255,.16) 42%,rgba(60,40,30,.02) 62%,rgba(60,40,30,.12) 86%,rgba(60,40,30,.2)),linear-gradient(var(--cloth) 86%,#a2533b 86%); }
+.hm .in { position:absolute; left:50%; top:0; height:100%; width:var(--thin); margin-left:calc(var(--thin)/-2); transform:scaleX(var(--sq)); }
+.hm span { position:absolute; top:4.3%; left:0; right:0; display:flex; align-items:center; gap:calc(var(--H)*.032); writing-mode:vertical-rl; text-orientation:sideways; white-space:nowrap; direction:ltr; line-height:1; font-family:var(--serif); }
+.hm span { width:100%; } .hm b { font-weight:600; font-size:calc(var(--H)*.0266); letter-spacing:.08em; text-transform:uppercase; } .hm b:is(:lang(ar),:lang(ur),:lang(bn)) { letter-spacing:0; } .hm i { font-style:normal; font-size:calc(var(--H)*.0213); color:#6a5a52; }
+.hm svg { position:absolute; left:50%; bottom:7%; width:calc(var(--H)*.028); height:calc(var(--H)*.028); translate:-50% 50%; fill:none; stroke:#ffffffe6; stroke-width:1.6; }
+
+.co, .ba { --w:var(--D); }
+.co { transform:rotateY(90deg) translateZ(calc(var(--T)/2)); background:#f4f3f1 0 0/100% 100%; }
+.ba { transform:rotateY(-90deg) translateZ(calc(var(--T)/2)); background:linear-gradient(#efebe5 86%,#a2533b 86%); }
+
+/* the hinge beside the spine */
+.co::before { content:""; position:absolute; z-index:1; top:0; height:100%; left:0; width:5.6%; background:linear-gradient(90deg,#3c281e14,#fff0 26%,#ffffff66 34%,#3c281e2e 52%,#3c281e12 72%,#0000); }
+/* on the shelf the sides are plain and in shadow (no cover art shows between the books); it fades away as a book leaves the shelf */
+:is(.co,.ba)::after { content:""; position:absolute; z-index:2; inset:0; background:linear-gradient(#0000 86%,#7d3b28 86%),linear-gradient(90deg,#d8cec2,#b9ac9e 60%); opacity:0; transition:opacity .3s; }
+.flat > :is(.co,.ba)::after { opacity:1; transition-duration:.01s; } .flat > :is(.tp,.bt,.fo) { visibility:hidden; }
+.key > .sp { outline:calc(3*var(--u)) solid var(--primary); outline-offset:calc(3*var(--u)); }
+.tp, .bt { --w:var(--T); --h:var(--D); background:repeating-linear-gradient(90deg,#efe8dc 0 1px,#d9cfbf 1px 2px); border:solid #cfc6ba; border-width:0 calc(2*var(--u)); }
+.tp { transform:rotateX(90deg) translateZ(calc(var(--H)/2)); } .bt { transform:rotateX(-90deg) translateZ(calc(var(--H)/2)); }
+.fo { --w:var(--T); --h:var(--H); transform:rotateY(180deg) translateZ(calc(var(--D)/2)); background:repeating-linear-gradient(90deg,#efe8dc 0 1px,#d9cfbf 1px 2px); }
+
+.board { position:absolute; left:50%; top:0; width:0; height:0; transform-style:preserve-3d; }
+.board i { position:absolute; left:calc(-1700*var(--u)); width:calc(3400*var(--u)); }
+.board .top { height:calc(440*var(--u)); top:calc(-220*var(--u)); transform:translateZ(calc(-175*var(--u))) rotateX(90deg); background:linear-gradient(#a99a8a,#c5b7a7 45%,#e3d9cc 90%); }
+.board .edge { height:calc(20*var(--u)); top:0; transform:translateZ(calc(45*var(--u))); background:linear-gradient(#f4ece1,#d8cab9 12%,#c6b5a2); }
+.board .under { height:calc(90*var(--u)); top:calc(20*var(--u)); transform:translateZ(calc(10*var(--u))); background:linear-gradient(#5230222e,transparent); }
+
+/* the shelf's words and its (invisible, steady) hit areas */
+.shelf { position:absolute; z-index:4; inset:0; visibility:hidden; opacity:0; transition:opacity .3s, visibility .3s; }
+[data-mode=shelf] .shelf { visibility:visible; opacity:1; transition:opacity .4s .62s, visibility 0s; }
+/* the big title is the search: the question (or the language picked out) is the placeholder, and you type over it */
+.say { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } @keyframes in { from { opacity:0; translate:0 8px; } }
+.find { position:absolute; z-index:5; left:50%; translate:-50% 0; top:calc(50% - 346*var(--u)); width:calc(780*var(--u)); height:calc(92*var(--u)); display:flex; align-items:center; border-bottom:2px solid #4a2a2038; transition:border-color .2s; }
+.find:hover { border-color:#4a2a2080; } .find:focus-within { border-color:var(--primary); }
+.find svg { fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.find label { position:absolute; inset-inline-start:calc(8*var(--u)); display:grid; color:var(--primary); cursor:text; } .find label svg { width:calc(30*var(--u)); }
+.find input { width:100%; height:100%; border:0; background:none; outline:none; text-align:center; padding:0 calc(56*var(--u)); font:500 calc(60*var(--u))/1.3 var(--serif); color:var(--dark); caret-color:var(--primary); cursor:text; }
+.find input::placeholder { color:var(--dark); opacity:1; font-size:calc(46*var(--u)); } .find input.named::placeholder { font-size:calc(64*var(--u)); } .find input.in { animation:in .28s cubic-bezier(.2,.7,.2,1); } .find.typed input { animation:none; }
+/* one line under it: how to search, then the language that Enter opens, or that nothing was found */
+#hint, #go, #none { position:absolute; top:calc(100% + 6*var(--u)); left:50%; translate:-50% 0; height:calc(34*var(--u)); display:flex; align-items:center; white-space:nowrap; font:500 max(14px,calc(16*var(--u)))/1 var(--sans); color:#6a5a52; }
+#go { gap:calc(8*var(--u)); padding:0 calc(14*var(--u)); color:var(--primary); font:600 max(16px,calc(20*var(--u)))/1 var(--serif); } #go b { font-weight:600; } #go svg { width:calc(22*var(--u)); } #none { color:var(--primary); }
+#go[hidden], .find:not(.empty) #none, .find.typed #hint { display:none; }
+.dim > .sp::before { content:""; position:absolute; z-index:2; inset:0; background:#f1ebe5d9; } .dim > .rb { filter:opacity(.22); } .dim > :is(.co,.ba) { filter:opacity(.2); }
+.slots button { position:absolute; border-radius:3px; } .slots button:focus-visible, .shelf:focus { outline:none; }
+.close { position:absolute; inset-inline-end:calc(50% - 650*var(--u)); top:calc(29*var(--u)); width:calc(62*var(--u)); height:calc(62*var(--u)); border:1px solid #4a2a2033; border-radius:4px; background:#fefefdcc; display:grid; place-items:center; }
+.close svg { width:calc(18*var(--u)); stroke:var(--primary); stroke-width:1.5; fill:none; stroke-linecap:round; } .close:hover { background:#fff; }
+
+/* phone */
+.phone .close { width:max(44px,calc(46*var(--u))); }
+.phone .flowers { width:calc(350*var(--u)); height:calc(355*var(--u)); }
+.phone .close { inset-inline-end:calc(16*var(--u)); top:calc(14*var(--u)); }
+/* phone: the question is small in the top row, the field shows the book in the middle */
+.phone .say { width:auto; height:max(44px,calc(46*var(--u))); overflow:visible; clip-path:none; inset-inline-start:calc(16*var(--u)); top:calc(14*var(--u)); display:grid; align-items:center; white-space:nowrap; } .phone .say h2 { font:500 calc(23*var(--u))/1.3 var(--serif); color:var(--primary); }
+.phone .find { top:calc(50% - 322*var(--u)); width:calc(398*var(--u)); height:calc(70*var(--u)); } .phone .find label { inset-inline-start:0; } .phone .find label svg { width:calc(26*var(--u)); }
+.phone .find input { padding:0 calc(36*var(--u)); font-size:calc(46*var(--u)); } .phone .find input.named::placeholder { font-size:calc(48*var(--u)); } .phone .find input:lang(id)::placeholder { font-size:calc(40*var(--u)); }
+/* phone: one shelf, books as large as on the desktop, swipe sideways */
+.slots { position:absolute; inset:0; } .track { position:relative; height:100%; } .dots { display:none; }
+.phone .slots { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x proximity; } .phone .slots::-webkit-scrollbar { display:none; } .phone .slots button { scroll-snap-align:center; }
+.phone .dots { position:absolute; left:0; right:0; top:calc(50% + (var(--fl) + 44)*var(--u)); display:flex; justify-content:center; gap:calc(8*var(--u)); } .dots i { width:calc(7*var(--u)); height:calc(7*var(--u)); border-radius:9px; background:#4a2a2038; transition:.25s; } .dots i.on { width:calc(22*var(--u)); background:var(--primary); }
+@media (prefers-reduced-motion:reduce) { * { transition-duration:.01s !important; transition-delay:0s !important; animation:none !important; } }

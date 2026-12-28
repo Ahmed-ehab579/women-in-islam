@@ -1,0 +1,128 @@
+/* The language of the site. A button in the header opens the bookshelf (languages/, laid over the page in a frame), a book is picked, and the site speaks that language.
+   Translated so far: the menu, the first screen and the cover. The chapters are English only, and the site says so (NOTE in languages/langs.js).
+   Remembered in this browser only ('wii-lang'). */
+const base = new URL('..', import.meta.url).href, KEY = 'wii-lang', root = document.documentElement;
+const home = !document.body.dataset.chapter, head = document.getElementById('head');
+const saved = () => { try { return localStorage.getItem(KEY) || 'en'; } catch { return 'en'; } };
+let cur = 'en', data = null;
+const words = () => data ||= import(base + 'languages/langs.js');
+
+/* ---------- the button: beside the menu button, so it is one tap away on every page ---------- */
+const btn = document.createElement('button');
+btn.type = 'button'; btn.className = 'lang-btn'; btn.id = 'lang-btn'; btn.setAttribute('aria-haspopup', 'dialog');
+btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg><b style="font-weight:600">EN</b>';
+btn.setAttribute('aria-label', 'Choose your language (English)');
+head.querySelector('.head-nav').before(btn);
+[...head.querySelectorAll('.tools .ic')].find(i => i.querySelector('path[d^="M4 5h7"]'))?.remove();       // the faded icon that kept its place in the menu
+
+/* ---------- the words ---------- */
+const own = new Map();                                    // the English words, to come back to
+/* only the words change: icons, counters and small lines inside the same button stay */
+function put(el, words, l) {
+  if (!el) return;
+  const rich = el.matches('h1, h1 + p'), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node = rich ? null : walk.nextNode();
+  while (node && !node.data.trim()) node = walk.nextNode();
+  if (!rich && !node) return;
+  if (!own.has(el)) own.set(el, rich ? el.innerHTML : node.data);
+  const text = l ? words : own.get(el); if (rich) el.innerHTML = text; else node.data = l && / $/.test(own.get(el)) ? text + ' ' : text;
+  if (l) { el.lang = l.id; el.dir = l.rtl ? 'rtl' : 'ltr'; el.dataset.langOn = ''; } else { el.removeAttribute('lang'); el.removeAttribute('dir'); delete el.dataset.langOn; }
+}
+const roomForMenu = () => { const m = head.querySelector('.menu-label'); if (m?.offsetWidth) head.style.setProperty('--menu-w', m.offsetWidth + 'px'); };
+const FONTS = { ar: 'Amiri:wght@400;700', ur: 'Amiri:wght@400;700', bn: 'Noto+Serif+Bengali:wght@400;500', zh: 'Noto+Serif+SC:wght@400;500', ja: 'Noto+Serif+JP:wght@400;500' };
+let note;
+async function apply(id) {
+  const { LANGS, SITE, NOTE } = await words(), l = LANGS.find(x => x.id === id && x.id !== 'en'), t = l?.t, w = l && SITE[id];
+  cur = l ? id : 'en'; const name = l || LANGS[0];
+  btn.querySelector('b').textContent = name.code; btn.lang = name.id; btn.setAttribute('aria-label', `${name.t[0]} (${name.name})`);
+  root.classList.toggle('lang-other', !!l);
+  if (FONTS[cur] && !document.getElementById('font-' + cur)) { const f = document.createElement('link'); f.id = 'font-' + cur; f.rel = 'stylesheet'; f.href = `https://fonts.googleapis.com/css2?family=${FONTS[cur]}&display=swap`; document.head.append(f); }
+  const say = (q, x) => put(typeof q === 'string' ? document.querySelector(q) : q, x, l), links = document.querySelectorAll('.links .lnk');
+  if (links.length === 4) [w?.[0], t?.[1], t?.[2], t?.[3]].forEach((x, i) => say(links[i], x));
+  say('.menu-label', w?.[5]); roomForMenu(); document.fonts.ready.then(roomForMenu);
+  const p = q => `.pm-main .pm-link${q}`, first = document.querySelector(p('')); say(first, w?.[0]); say(p('[data-index]'), t?.[1]); say(p('[data-bookmarks]'), w?.[4]);
+  [...document.querySelectorAll(p(''))].filter(b => b !== first).forEach(b => { const to = b.dataset.to || b.getAttribute('href')?.split('#')[1]; if (to === 'q1') say(b, w?.[2]); if (to === 'r1') say(b, w?.[3]); if (to === 'contact') say(b, t?.[3]); });
+  if (home) {
+    const h = document.querySelector('.hero'), btns = h.querySelector('.btns');
+    say(h.querySelector('h1'), t?.[4]); say(h.querySelector('h1 + p'), t?.[5]);
+    say(btns.querySelector('.btn.line'), w?.[1]); say(btns.querySelector('.btn.fill[data-go="summary"]'), t?.[6]);
+    btns.toggleAttribute('data-lang-on', !!l); btns.dir = l?.rtl ? 'rtl' : 'ltr';
+    if (l && !note) { note = document.createElement('p'); note.className = 'lang-note'; btns.after(note); }
+    if (note) { note.hidden = !l; if (l) { note.lang = id; note.dir = l.rtl ? 'rtl' : 'ltr'; note.textContent = NOTE[id]; } }
+    fit(); document.fonts.ready.then(fit); face();
+  }
+  root.classList.remove('lang-soon');
+}
+/* long words and long buttons get a little smaller instead of running out of their place */
+function fit() {
+  const h = document.querySelector('.hero h1'), btns = document.querySelector('.hero .btns'), port = root.classList.contains('is-portrait');
+  for (const e of [h, btns]) e.style.removeProperty('--fit');
+  const hero = h.parentElement; hero.classList.remove('lang-tight');
+  if (cur === 'en') return;
+  const r = document.createRange(); r.selectNodeContents(h); const k = r.getBoundingClientRect().width / (h.getBoundingClientRect().width / h.offsetWidth || 1), room = port ? 390 : 560;
+  if (k > room) h.style.setProperty('--fit', (room / k).toFixed(3));
+  if (port) { const b = [...btns.children].filter(x => x.offsetWidth), sum = b.reduce((a, x) => a + x.offsetWidth, 12 * (b.length - 1)); if (sum > 392) btns.style.setProperty('--fit', Math.max(.7, 392 / sum).toFixed(3)); }
+  if (port && note && note.getBoundingClientRect().bottom > innerHeight - 8) hero.classList.add('lang-tight');
+}
+if (home) addEventListener('resize', () => setTimeout(fit, 60));
+/* the page gets its real size together with the 3D book: measure once more then */
+if (home) { let n = 0; const wait = setInterval(() => { if (window.story || ++n > 80) { clearInterval(wait); requestAnimationFrame(fit); } }, 100); }
+/* the 3D book wears the cover of the language (js/book.js) */
+const face = () => { if (window.story) window.story.face?.(cur); };       // when the book is made later, it asks for the language itself
+
+/* ---------- the shelf ---------- */
+let view = null, state = '', wasInert = [];
+const post = m => view?.contentWindow?.postMessage(m, location.origin);
+function make() {                                         // loaded a little before the click, when the pointer or the finger is on the button
+  if (view) return;
+  const at = home && window.story?.at === 'hero', dialog = document.createElement('iframe');
+  dialog.className = 'lang-view'; dialog.title = 'Choose your language'; dialog.tabIndex = -1; dialog.setAttribute('aria-hidden', true);
+  dialog.src = `${base}languages/?lang=${cur}${home ? '&home=1' : ''}${at ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
+}
+let wanted = false, slow = 0;
+function show() {
+  if (wanted && state === 'open') return;
+  const hero = home && window.story?.at === 'hero';
+  if (view && home && state !== 'open' && /hero=1/.test(view.src) !== hero) { view.remove(); view = null; }   // the page moved on since it was prepared
+  make(); wanted = true; btn.classList.add('is-busy'); clearTimeout(slow); slow = setTimeout(() => { if (wanted && state === 'loading') location.assign(base + 'languages/?lang=' + cur); }, 9000);
+  if (state === 'ready') start();
+}
+function start() {
+  state = 'open'; clearTimeout(slow); btn.classList.remove('is-busy');
+  if (!history.state?.lang) history.pushState({ ...history.state, lang: 1 }, '');      // the phone's Back closes the shelf
+  wasInert = [...document.body.children].filter(e => e !== view && !e.inert && !/SCRIPT|STYLE/.test(e.tagName)); wasInert.forEach(e => { e.inert = true; });
+  root.classList.add('lang-lock'); view.removeAttribute('aria-hidden'); view.classList.add('on'); view.focus(); setTimeout(() => post('open'), 160);
+}
+function end() {
+  if (state !== 'open') return; state = ''; wanted = false; const v = view; view = null;
+  wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
+  if (history.state?.lang) history.back();
+  btn.focus({ preventScroll: true });
+  if (!home && picked) toast(); picked = false;
+}
+let picked = false;
+addEventListener('message', async e => {
+  if (!view || e.source !== view.contentWindow || e.origin !== location.origin || !e.data?.shelf) return;
+  const m = e.data.shelf;
+  if (m === 'ready') { state = 'ready'; if (wanted) start(); }
+  else if (m === 'done') end();
+  else if (m.choose && m.choose !== cur) {
+    picked = true; try { localStorage.setItem(KEY, m.choose); } catch {}
+    if (home) window.story?.show(0);                       // behind the shelf: the first screen, in the new language
+    await apply(m.choose);
+  }
+});
+addEventListener('popstate', () => { if (state === 'open' && !history.state?.lang) post('close'); });
+if (history.state?.lang) history.replaceState(null, '');
+btn.addEventListener('click', show);
+btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') make(); }); btn.addEventListener('pointerdown', make);
+
+/* on a chapter page the words of the book stay English, so the new language says it once */
+let note2;
+async function toast() {
+  const { NOTE, LANGS } = await words(); note2?.remove(); if (cur === 'en') return;
+  const n = note2 = document.createElement('p'); n.className = 'lang-toast off'; n.lang = cur; n.dir = LANGS.find(l => l.id === cur).rtl ? 'rtl' : 'ltr'; n.setAttribute('role', 'status'); document.body.append(n);
+  requestAnimationFrame(() => { n.textContent = NOTE[cur]; n.classList.remove('off'); }); setTimeout(() => { n.classList.add('off'); setTimeout(() => n.remove(), 400); }, 6000);
+}
+if (saved() !== 'en') apply(saved()); else root.classList.remove('lang-soon');
+/* another tab, or a page kept by the browser's Back, may have changed it */
+addEventListener('pageshow', e => { if (e.persisted && saved() !== cur) apply(saved()); });

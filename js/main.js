@@ -700,7 +700,19 @@ function layout() {
   paintLayers(now);
 }
 
-createBook(canvas).then(b => {
+/* the book in the language of the site: cover and spine (js/lang.js, pictures: languages/covers) */
+let faced = 'en';
+async function face(id, b = book) {
+  if (id === faced) return; faced = id;
+  if (id === 'en') { b.face(); return wake(); }
+  const { LANGS } = await import('../languages/langs.js'), l = LANGS.find(x => x.id === id); if (!l) return;
+  const pic = new Image(); pic.src = new URL(`../languages/covers/${id}.webp`, import.meta.url).href;
+  const title = l.title.replace('<br>', /zh|ja/.test(id) ? '' : ' ').toLocaleUpperCase(id); await Promise.all([pic.decode(), document.fonts.load('600 20px "EB Garamond"', title), l.rtl && document.fonts.load('700 20px Amiri', title)]).catch(() => {});
+  if (faced === id && pic.naturalWidth) { b.face(pic, title, !/^(ar|ur|bn|zh|ja)$/.test(id)); wake(); }
+}
+createBook(canvas).then(async b => {
+  let mine = 'en'; try { mine = localStorage.getItem('wii-lang') || 'en'; } catch {}
+  if (mine !== 'en') await Promise.race([face(mine, b), new Promise(r => setTimeout(r, 2500))]);     // it appears with the right cover at once
   book = b;
   layout();
   addEventListener('resize', () => { layout(); wake(); redraw(); });
@@ -711,6 +723,7 @@ createBook(canvas).then(b => {
   window.story = {
     show(s) { if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
     get at() { return scenes[Math.round(now)][0]; },
+    face,
     snap() { draw(poseAt(now)); return canvas.toDataURL('image/webp', .9); },   // a still picture of the book, for the page that turns (js/page-turn.js)
   };
   // a chapter page links back here: #author, #contact, #q1, #r1, or #chapter-4 for that chapter in the book

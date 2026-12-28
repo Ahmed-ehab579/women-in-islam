@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="css/menu.css?v=4">
   <link rel="stylesheet" href="css/desk-index.css?v=3">
   <link rel="stylesheet" href="css/transitions.css">
+  <link rel="stylesheet" href="css/lang.css">
+  <script>/* another language was chosen before: its words come first (js/lang.js) */ try { const l = localStorage.getItem('wii-lang'); if (l && l !== 'en') { const c = document.documentElement.classList; c.add('lang-soon', 'lang-other'); setTimeout(() => c.remove('lang-soon'), 2500); } } catch {}</script>
   <script src="js/transitions.js" data-page="0"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
@@ -303,5 +305,6 @@
 
 <script type="module" src="js/contact.js"></script>
 <script type="module" src="js/main.js"></script>
+<script type="module" src="js/lang.js"></script>
 </body>
 </html>

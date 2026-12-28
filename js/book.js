@@ -146,16 +146,17 @@ export async function createBook(canvas, opts = {}) {
   drawChapterInk(inkC, k, 0);
   const inkT = tex(inkC);
   const art2x = drawFront(assets, 2);
-  const front = cv(1180, Math.round(1180 * CH / CW), x => {
+  const paintFront = (x, picture) => {
     const w = x.canvas.width, h = x.canvas.height;
-    x.beginPath(); x.roundRect(0, 0, w, h, [0, 11, 11, 0]); x.clip();
-    x.imageSmoothingQuality = 'high'; x.drawImage(art2x, 0, 0, w, h);
+    x.save(); x.clearRect(0, 0, w, h); x.beginPath(); x.roundRect(0, 0, w, h, [0, 11, 11, 0]); x.clip();
+    x.imageSmoothingQuality = 'high'; x.drawImage(picture, 0, 0, w, h);
     // the joint, as on the reference hardback: one raised lip against the spine, then one soft slope down to the flat board
     const g = x.createLinearGradient(0, 0, w, 0);
     hingeStops(false).forEach(([o, c]) => g.addColorStop(o, c));
     g.addColorStop(.8, 'rgba(60,40,30,0)'); g.addColorStop(1, 'rgba(60,40,30,.06)');
-    x.fillStyle = g; x.fillRect(0, 0, w, h);
-  });
+    x.fillStyle = g; x.fillRect(0, 0, w, h); x.restore();
+  };
+  const front = cv(1180, Math.round(1180 * CH / CW), x => paintFront(x, art2x));
   /* the same wrap as the front, stretched sideways: it carries on round the spine and folds inside the boards */
   const wrapSkin = (x, w, h) => x.drawImage(art2x, 10, 0, 3, art2x.height, 0, 0, w, h);
   // u: 0 at the back board, 1 where the spine meets the front cover (no step in tone there)
@@ -165,7 +166,7 @@ export async function createBook(canvas, opts = {}) {
   let bandTop = .86;
   { const g = art2x.getContext('2d'); for (let y = Math.round(AH * .6); y < AH; y++) { const d = g.getImageData(AW / 2, y, 1, 1).data; if (d[0] - d[2] > 40) { bandTop = y / AH; break; } } }
   const bandCol = avgColor(art2x, 8, AH * (bandTop + .02), 4, AH * .06);
-  const spineSkin = cv(160, 1850, x => {
+  const paintSpine = (x, title = 'WOMAN IN ISLAM', latin = true) => {
     const W = 160, H = 1850, sc = H / 563;
     // cloth: the back's cream on the back side, the cover's on the front side
     const base = x.createLinearGradient(0, 0, W, 0); base.addColorStop(0, rgb(backCream)); base.addColorStop(1, rgb(coverCream));
@@ -178,15 +179,16 @@ export async function createBook(canvas, opts = {}) {
     x.fillStyle = sh; x.fillRect(0, 0, W, H);
     if (opts.spineText !== false) {
     x.save(); x.translate(W / 2, 24 * sc); x.rotate(Math.PI / 2); x.textBaseline = 'middle'; x.textAlign = 'left';
-    x.fillStyle = '#3a2a24'; x.font = `600 ${15 * sc}px "EB Garamond", Georgia, serif`; if ('letterSpacing' in x) x.letterSpacing = `${15 * sc * .08}px`;
-    const t = 'WOMAN IN ISLAM'; x.fillText(t, 0, 0); const tw = x.measureText(t).width;
+    x.fillStyle = '#3a2a24'; x.font = `600 ${15 * sc}px "EB Garamond", Amiri, "Noto Serif Bengali", "Noto Serif SC", "Noto Serif JP", Georgia, serif`; if ('letterSpacing' in x) x.letterSpacing = `${latin ? 15 * sc * .08 : 0}px`;
+    const t = title; x.fillText(t, 0, 0); const tw = x.measureText(t).width;
     x.fillStyle = '#6a5a52'; x.font = `400 ${12 * sc}px "EB Garamond", Georgia, serif`; if ('letterSpacing' in x) x.letterSpacing = '0px';
     x.fillText('Dr. Sherif Abdel Azeem', tw + 18 * sc, 0);
     x.restore();
     }
     x.save(); x.translate(W / 2, bandY + (H - bandY) / 2); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.6 * 16 / 30 * sc;
     const r = 8 * 16 / 30 * sc; x.strokeRect(-r, -r, r * 2, r * 2); x.rotate(Math.PI / 4); x.strokeRect(-r, -r, r * 2, r * 2); x.restore();
-  });
+  };
+  const spineSkin = cv(160, 1850, x => paintSpine(x));
   /* the inside of a board, seen from above: the wrap turned in round three edges, the endpaper pasted over it */
   const inside = hingeRight => cv(Math.round(BW * 1.6), Math.round(BHX * 1.6), x => {
     const k = 1.6, w = BW, h = BHX, t = TURN_IN;
@@ -528,5 +530,10 @@ export async function createBook(canvas, opts = {}) {
   /* the pointer over a title in the contents: its words take the red */
   function hover(i) { if (i !== over) { over = i; contents(); } }
   const inkState = { a: 1, dy: 0 };
-  return { render, chapter, hover, ink: inkState, turn, leafPage };
+  /* the closed book in another language: its cover (a picture, or nothing for the original) and the title on its spine */
+  function face(picture, title, latin) {
+    paintFront(front.getContext('2d'), picture || art2x); paintSpine(spineSkin.getContext('2d'), title, latin);
+    frontFace.material.map.needsUpdate = spine.material.map.needsUpdate = true;
+  }
+  return { render, chapter, hover, ink: inkState, turn, leafPage, face };
 }

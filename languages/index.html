@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choose your language — Women in Islam</title>
+<link rel="icon" type="image/svg+xml" href="../assets/icons/logo-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600&family=Amiri:wght@400;700&family=Noto+Serif+Bengali:wght@500&family=Noto+Serif+JP:wght@500&family=Noto+Serif+SC:wght@500&display=swap">
+<link rel="stylesheet" href="shelf.css">
+</head>
+<body>
+<!-- The language bookshelf. js/lang.js lays this page over the site; opened by its own address it works too. -->
+<main id="app" data-mode="hero">
+  <div class="bg" aria-hidden="true"><img class="wash" style="--x:324;--y:204" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:649;--y:49" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:997;--y:175" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:944;--y:390" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:-52;--y:56" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:-30;--y:415" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:670;--y:454" src="../assets/book/qb/deco-c.png" alt=""><img class="wash" style="--x:309;--y:454" src="../assets/book/qb/deco-c.png" alt=""><img class="flowers" src="../assets/img/hero-flowers.webp" alt=""><i class="hshadow"></i></div>
+  <div class="scene" id="scene" aria-hidden="true"></div>
+
+
+  <section class="shelf" id="shelf" role="dialog" aria-modal="true" aria-labelledby="ask" tabindex="-1" inert>
+    <div class="say"><h2 id="ask"></h2></div>
+    <form class="find" id="find" role="search" autocomplete="off"><label for="q" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></label>
+      <input id="q" type="text" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false"><span id="hint" aria-hidden="true"></span><span id="none" role="status"></span><button type="submit" id="go" hidden><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v8H5m5-5l-5 5 5 5"/></svg></button></form>
+    <div class="slots" id="slots" dir="ltr"></div>
+    <button class="close" id="close" type="button" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
+  </section>
+  <p class="sr" aria-live="polite" id="live"></p>
+</main>
+<script type="module" src="shelf.js"></script>
+</body></html>
