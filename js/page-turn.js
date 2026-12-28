@@ -1,6 +1,7 @@
-/* Turning a page by its corner. A still copy of the page on the screen is folded over, words and all, along a line that moves with the
-   corner; the print shows faintly through the back of the paper. The next page already lies under it, in a frame. When the fold is
-   over the browser really opens that page, which looks exactly the same, so nothing jumps. */
+/* Turning a page by its corner. Forwards, a still copy of the page on the screen is folded over, words and all, along a line that moves
+   with the corner, and the next page already lies under it, in a frame. Backwards, the frame itself is laid over this page.
+   When the fold is over the browser really opens that page, which looks exactly the same, so nothing jumps (js/transitions.js holds
+   the last picture until the new page is drawn). */
 import { CHAPTERS } from './chapters.js';
 import { sound } from './sound.js';
 const root = document.documentElement, base = new URL('..', import.meta.url).href;
@@ -15,9 +16,9 @@ function under(url) {
   if (waiting?.url === url) return waiting;
   waiting?.frame.remove();
   const frame = document.createElement('iframe'); frame.className = 'pt-under'; frame.tabIndex = -1; frame.setAttribute('aria-hidden', 'true'); frame.src = url;
-  frame.style.cssText = `width:${root.clientWidth}px;height:${innerHeight}px;left:-200vw`;
+  frame.style.cssText = `width:${innerWidth}px;height:${innerHeight}px;left:-200vw`;
   const ready = new Promise(ok => frame.addEventListener('load', async () => {
-    try { const d = frame.contentDocument; await Promise.race([Promise.all([d.fonts.ready, d.querySelector('.art')?.decode()]), frames(400)]); } catch {}
+    try { const d = frame.contentDocument; await Promise.race([Promise.all([d.fonts.ready, ...[...d.querySelectorAll('.art, .still img, .hero-flowers')].map(i => i.decode())]), frames(400)]); } catch {}
     ok(true);
   }, { once: true }));
   document.body.append(frame);
@@ -27,7 +28,7 @@ function under(url) {
 /* ---- a still copy of what is on the screen ---- */
 function copy(doc) {
   const win = doc.defaultView, W = doc.documentElement.clientWidth, H = win.innerHeight, sy = win.scrollY, skip = /^(SCRIPT|STYLE|IFRAME|NOSCRIPT|TEMPLATE)$/;
-  const shot = win === window && window.story?.snap?.(), fix = [];
+  const shot = win === window && window.story?.snap?.() || null, fix = [];   // the 3D book as a flat picture
   const view = document.createElement('div'); view.className = 'pt-view'; view.style.cssText = `width:${W}px;height:${H}px`;
   const flow = el('pt-flow', view, `top:${-sy}px;width:${W}px`);
   (function walk(from, to) {
@@ -35,7 +36,7 @@ function copy(doc) {
       if (n.nodeType === 3) { to.append(document.importNode(n)); continue; }
       if (n.nodeType !== 1 || skip.test(n.tagName) || n.classList.contains('pt')) continue;
       const cs = win.getComputedStyle(n), r = n.getBoundingClientRect(); if (cs.display === 'none') continue;
-      if (n.tagName === 'CANVAS' && shot) { const i = new Image(); i.src = shot; i.id = n.id; i.className = n.className; i.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;max-width:none`; to.append(i); continue; }
+      if (n.tagName === 'CANVAS' && shot) { shot.id = n.id; shot.className = n.className; shot.style.cssText = `position:absolute;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;max-width:none`; to.append(shot); continue; }
       if (cs.position === 'fixed' && (cs.visibility === 'hidden' || +cs.opacity === 0)) continue;
       const c = document.importNode(n, n.namespaceURI.endsWith('svg')); to.append(c);
       if (c.tagName === 'IMG') { c.loading = 'eager'; c.decoding = 'sync'; c.src = n.currentSrc || n.src; c.removeAttribute('srcset'); }
@@ -58,15 +59,13 @@ function copy(doc) {
 }
 const settle = box => box.querySelectorAll('[data-scroll]').forEach(n => n.scrollTop = n.dataset.scroll);
 
-/* the homepage cannot be shown while it turns (its book needs a moment), so plain paper stands in for it */
-const blank = (W, H) => { const v = el('pt-view pt-paper'); v.style.cssText = `width:${W}px;height:${H}px`; return v; };
 /* a slow computer makes the turn a little longer; it never jumps over a part of it */
 const play = (ms, draw) => new Promise(done => { let at = 0, was = 0; const tick = now => { at += was ? Math.min(34, now - was) : 0; was = now; const k = clamp(at / ms); draw(k); k < 1 ? requestAnimationFrame(tick) : done(); }; requestAnimationFrame(tick); });
 async function corner(c) {
   const { stage, W, H, on } = c, D = Math.hypot(W, H);
-  const cast = el('pt-fold', stage), flat = el('pt-flat', stage), back = el('pt-flat pt-over', stage);
-  flat.append(c.top); const ghost = c.top.cloneNode(true); back.append(ghost); el('pt-veil', back); const glow = el('pt-glow', back); settle(flat); settle(back);
-  [flat, back].forEach(d => { d.style.width = W + 'px'; d.style.height = H + 'px'; });
+  const cast = el('pt-fold', stage), flat = c.top || el('pt-flat', stage), back = el('pt-flat pt-over', stage), glow = el('pt-glow', back);
+  if (!c.top) { flat.append(c.view); settle(flat); flat.style.width = W + 'px'; flat.style.height = H + 'px'; }
+  back.style.width = W + 'px'; back.style.height = H + 'px';
   const box = [[0, 0], [W, 0], [W, H], [0, H]];
   const cut = (mx, my, nx, ny, side) => {                              // the part of the page on one side of the fold
     const out = [], at = p => ((p[0] - mx) * nx + (p[1] - my) * ny) * side;
@@ -90,26 +89,28 @@ async function corner(c) {
 /* ================= go ================= */
 const numberOf = url => { const f = new URL(url).pathname.split('/').pop(), i = CHAPTERS.findIndex(c => c.p === f); return i + 1; };   // 0 = the homepage
 const known = url => { const u = new URL(url); return u.origin === location.origin && (numberOf(url) > 0 || u.pathname === new URL(base).pathname || u.pathname === new URL(base).pathname + 'index.html'); };
-export function warm(url) { if (!busy && known(url) && numberOf(url)) under(url); }
+/* the homepage at its first screen can lie in a frame like any chapter; its later screens (the author, the contact form) belong to the story and cannot */
+const later = url => !numberOf(url) && new URL(url).hash.length > 1;
+export function warm(url) { url = new URL(url, location.href).href.replace(/#hero$/, ''); if (!busy && known(url) && !later(url) && url.split('#')[0] !== location.href.split('#')[0]) under(url); }
 export async function turnTo(url) {
-  url = new URL(url, location.href).href;
-  if (busy) return; if (!known(url)) return location.assign(url);
+  url = new URL(url, location.href).href.replace(/#hero$/, '');
+  if (busy) return; if (!known(url) || later(url)) return location.assign(url);
   busy = true;
   const W = root.clientWidth, H = innerHeight, from = numberOf(location.href), to = numberOf(url), on = to > from;
-  const next = to ? under(url) : null;
-  if (next && !await Promise.race([next.ready, frames(2500)])) { sessionStorage.setItem('turned', ''); return location.assign(url); }           // a slow line: the page simply opens
-  const stage = el('pt pt-stage', document.body); stage.setAttribute('aria-hidden', 'true'); stage.style.visibility = 'hidden';
-  const here = () => copy(document), there = () => next ? copy(next.frame.contentDocument) : blank(W, H);
-  const top = on ? here() : there();
+  const next = under(url), F = next.frame;                               // as wide as the window: a page with a scroll bar has its own in there, one without it uses all of it
+  if (!await Promise.race([next.ready, frames(2500)])) { sessionStorage.setItem('turned', ''); return location.assign(url); }           // a slow line: the page simply opens
+  const stage = el('pt pt-stage', document.body); stage.setAttribute('aria-hidden', 'true'); stage.style.opacity = '.001';   // not visibility: parts of the homepage set their own, and the flowers flashed over the book
+  F.style.cssText = `width:${innerWidth}px;height:${H}px;left:0;opacity:.001`;                                   // in its place but not to be seen: it gets drawn now, not in the middle of the turn
+  const view = on ? copy(document) : null;
   const show = async () => {
     await Promise.all([...stage.querySelectorAll('img')].map(i => i.complete ? 0 : i.decode().catch(() => {})));
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    stage.style.visibility = '';                                                                     // it looks just like the page behind it: time to get it drawn
-    if (on && next) next.frame.style.left = '0';                                       // under the leaf, above the old page
+    stage.style.opacity = '';                                                                        // it looks just like the page behind it: time to get it drawn
+    F.style.opacity = '1';                                                             // forwards: under the leaf, above the old page. Backwards: it is the leaf
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
   };
-  try { await corner({ stage, top, W, H, on, show }); } catch (e) { console.error(e); }
-  if (next) next.frame.style.cssText += ';left:0;z-index:9001'; else el('pt-blank', stage);
+  try { await corner({ stage, view, top: on ? null : F, W, H, on, show }); } catch (e) { console.error(e); }
+  F.style.cssText = `width:${innerWidth}px;height:${H}px;left:0;z-index:9002`;
   try { sessionStorage.setItem('turned', '1'); } catch {}
   location.assign(url);
 }

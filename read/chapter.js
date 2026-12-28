@@ -4,6 +4,7 @@ import { CHAPTERS } from '../js/chapters.js';
 import { THEMES } from '../js/themes.js';
 import { initPhoneMenu } from '../js/phone-menu.js';
 import { initDeskIndex } from '../js/desk-index.js';
+import { initMarks, store, toggle } from '../js/marks.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const toc = $('#toc'), btn = $('#toc-btn'), list = $('#toc-card'), all = $('#all'), pop = $('#pop');
 const sections = $$('article > section'), titles = sections.map(s => s.querySelector('.acc b').textContent), body = s => s.querySelector('.body');
@@ -16,9 +17,11 @@ function set(s, v) {
   s.querySelector('.acc').setAttribute('aria-expanded', v);
   all.textContent = sections.every(isOpen) ? 'Close all sections' : 'Open all sections'; closeRef(); ask();
 }
-const sectionOf = id => { const t = id && document.getElementById(id); return t && t.closest('article > section'); };
+const byId = id => { const k = /^at-(\d+)$/.exec(id); return k ? $(`[data-b="${k[1]}"]`) : document.getElementById(id); };   // at-12 = block 12, the place where the reader stopped
+const sectionOf = id => { const t = id && byId(id); return t && t.closest('article > section'); };
 function goTo(id) {
-  const t = document.getElementById(id), s = sectionOf(id); if (s) set(s, true); if (t.closest('#refs')) $('#refs').open = true;
+  const t = byId(id), s = sectionOf(id); if (!t) return; if (s) set(s, true); if (t.closest('#refs')) $('#refs').open = true;
+  if (t.dataset.b) return arrive(t, 'smooth');
   t.scrollIntoView(); history.replaceState(null, '', '#' + id);
   const f = t.matches('section') ? t.querySelector('.acc') : t; f.focus({ preventScroll: true });
 }
@@ -47,7 +50,7 @@ function update() {
   const now = cur < 0 ? 'Sections' : `Sections. You are in ${cur + 1} of ${sections.length}: ${titles[cur]}`; if ($('#toc-now').textContent !== now) $('#toc-now').textContent = now;
   // the name beside the button: from the moment a section starts until its beginning has gone off the top
   const at = cur < 0 || end ? 1e9 : sections[cur].getBoundingClientRect().top; nameTag(show && at > -innerHeight * .3 && at < 1e9 ? titles[cur] : '');
-  ending();
+  ending(); remember(cur);
 }
 const tag = $('#toc-tag'); let tagNow = '', tagWait = 0;
 function nameTag(t) {
@@ -85,7 +88,27 @@ document.addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; closeRef(true); if (toc.classList.contains('open')) { openList(false); btn.focus(); } });
 addEventListener('beforeprint', () => sections.forEach(s => set(s, true)));
 
-addEventListener('hashchange', () => { const i = location.hash.slice(1); if (document.getElementById(i)) goTo(i); });
+addEventListener('hashchange', () => { const i = location.hash.slice(1); if (byId(i)) goTo(i); });
+
+/* where the reader stopped: the first lines near the eye in an open section. Written down when the scrolling pauses, and when the page is left.
+   At the end of the chapter (with its last section open) the next chapter becomes the place. Never from the hidden frame that js/page-turn.js uses */
+const blocks = $$('article [data-b]'), top_ = self === top; let moved = false, spot = 0, keep = 0;
+if (top_) for (const t of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(t, () => { moved = true; }, { passive: true });
+function remember(cur) { if (moved && cur >= 0) { spot = 1; clearTimeout(keep); keep = setTimeout(note, 400); } }
+function note() {
+  if (!spot) return; spot = 0; clearTimeout(keep);
+  const line = innerHeight * .35, cur = sections.findLastIndex(s => s.getBoundingClientRect().top <= line), c = document.body.dataset.chapter * 1; if (cur < 0) return;
+  if (isOpen(sections.at(-1)) && pn.getBoundingClientRect().top < innerHeight * .75) return store.setPlace(c < CHAPTERS.length ? { c: c + 1, s: 0 } : null);
+  if (!isOpen(sections[cur])) return;                                   // only passing by a closed title
+  const b = blocks.find(b => sections[cur].contains(b) && b.getBoundingClientRect().bottom > line); store.setPlace({ c, s: cur + 1, ...(b ? { b: +b.dataset.b } : {}) });
+}
+addEventListener('pagehide', note);
+/* coming to a place. The window is moved, not the element: this page may be in a frame beside another one */
+function arrive(t, behavior) {
+  const at = t.dataset.b, gap = at ? innerHeight * .25 : parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  scrollTo({ top: t.getBoundingClientRect().top + scrollY - gap, behavior });
+  if (at && top_) { t.classList.add('mk-here'); t.addEventListener('animationend', () => t.classList.remove('mk-here'), { once: true }); history.replaceState(history.state, '', location.pathname + location.search); }
+}
 
 /* the end of the page. Each half of the previous / next part comes in when it is well on the screen, and goes out when it leaves at the bottom.
    Then the page lifts like a sheet: its lower corners get round and the footer shows under it (as paintEnd in js/main.js) */
@@ -101,19 +124,23 @@ $$('[data-social]').forEach(a => a.addEventListener('click', e => e.preventDefau
 
 /* header: away while reading down, back on the way up, and back when the reader stops. 8px of movement decides, so a resting thumb changes nothing */
 let lastY = scrollY, still = 0;
+let byTab = false;                                                     // only someone moving with the Tab key keeps it there. The browser's own :focus-visible also counts a tapped menu button, and held the header for good
+addEventListener('keydown', e => { if (e.key === 'Tab') byTab = true; }, true); for (const t of ['pointerdown', 'wheel', 'touchmove']) addEventListener(t, () => { byTab = false; }, { passive: true, capture: true });
 function away(v) {
-  if (v && head.querySelector(':focus-visible')) v = false;   // the keyboard is in the header
+  if (v && ((byTab && head.contains(document.activeElement)) || head.classList.contains('has-index'))) v = false;
   head.classList.toggle('away', v); document.documentElement.classList.toggle('head-on', !v && head.classList.contains('solid'));
 }
 function header() {
   const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
   head.classList.toggle('solid', y > 12);
   if (y < 60) { away(false); lastY = y; } else if (Math.abs(y - lastY) > 8) { away(y > lastY); lastY = y; }
-  clearTimeout(still); still = setTimeout(() => { away(false); lastY = scrollY; }, 280);
+  clearTimeout(still); still = setTimeout(() => { away(false); lastY = scrollY; }, 450);
 }
-addEventListener('scroll', header, { passive: true }); head.addEventListener('focusin', () => away(false)); header();
+addEventListener('scroll', header, { passive: true }); head.addEventListener('focusin', () => { if (byTab) away(false); }); header();
 
 $$('.pn a').forEach(a => a.addEventListener('touchstart', () => {}, { passive: true })); // lets iPhones show the pressed look
+/* near the end of the chapter the next one is made ready, so its page turns at once */
+if (self === top) { const near = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; near.disconnect(); const a = $('.pn .nx'); if (a) (window.requestIdleCallback || setTimeout)(() => window.warmUp?.(a.href)); }, { rootMargin: '0px 0px 60% 0px' }); near.observe(pn); }
 
 /* header: folds to a square like on the homepage. Every chapter page starts with it closed */
 const menuBtn = $('#menu-btn');
@@ -124,11 +151,20 @@ setMenu(false); menuBtn.onclick = () => setMenu(head.classList.contains('is-coll
 const fitPanel = () => document.body.style.setProperty('--s', Math.min(1, (document.documentElement.clientWidth - 96) / 1300, innerHeight / 724)); fitPanel(); addEventListener('resize', fitPanel);
 const HERE = document.body.dataset.chapter - 1;
 const openChapter = i => i === HERE ? scrollTo({ top: 0 }) : (window.openWith || (u => location.assign(u)))(CHAPTERS[i].p), menus = { CHAPTERS, THEMES, current: () => HERE, openChapter };
-initPhoneMenu({ ...menus, jump: to => (window.openWith || (u => location.assign(u)))('../index.html#' + to), onToggle: on => { document.documentElement.classList.toggle('menu-open', on); $('main').inert = foot.inert = on; closeRef(); } });
+const phoneMenu = initPhoneMenu({ ...menus, jump: to => (window.openWith || (u => location.assign(u)))('../index.html#' + to), onToggle: on => { document.documentElement.classList.toggle('menu-open', on); $('main').inert = foot.inert = on; closeRef(); } });
 $('#pm-here').onclick = () => $('.pm-list .on').scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
-initDeskIndex({ ...menus, onToggle: closeRef });
+const deskIndex = initDeskIndex({ ...menus, onToggle: closeRef });
+
+/* bookmarks: a ribbon on every section title (js/marks.js keeps the list) */
+initMarks({ CHAPTERS, here: HERE + 1, goHere: id => id ? goTo(id) : scrollTo({ top: 0 }), phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: closeRef });
+const ribbons = sections.map((s, i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mark'; b.setAttribute('aria-label', 'Bookmark this section: ' + titles[i]);
+  b.innerHTML = '<svg viewBox="0 0 20 44" aria-hidden="true"><path d="M.7 0h18.6v32l-9.3-7.500-9.300 7.500z"/></svg>'; b.onclick = () => toggle(HERE + 1, i + 1);
+  s.querySelector('h2').append(b); s.querySelector('.acc b').id = `t${i + 1}`; s.setAttribute('aria-labelledby', `t${i + 1}`); return b;
+});
+store.on(() => sections.forEach((s, i) => { const on = store.has(HERE + 1, i + 1); ribbons[i].setAttribute('aria-pressed', on); $$(`.side a[href="#s${i + 1}"], #toc-card a[href="#s${i + 1}"]`).forEach(a => a.classList.toggle('saved', on)); }));
 
 /* start: the first section open, plus the one named in the address */
 const id = location.hash.slice(1), named = sectionOf(id);
-all.hidden = false; sections.forEach((s, i) => set(s, !i || s === named)); if (named) document.fonts.ready.then(() => document.getElementById(id).scrollIntoView({ behavior: 'instant' }));
+all.hidden = false; sections.forEach((s, i) => set(s, !i || s === named)); if (named) document.fonts.ready.then(() => arrive(byId(id), 'instant'));
 update();

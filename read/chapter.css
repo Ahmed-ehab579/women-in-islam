@@ -52,7 +52,7 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 /* the header is held at the top. It goes away on the way down; it comes back on the way up, and when the reader stops (chapter.js) */
 .site-head { position: fixed; transition: top .45s ease, translate .6s cubic-bezier(.22, 1, .36, 1); }
 .site-head::before { content: ""; position: absolute; z-index: -1; left: 50%; width: 100vw; top: -40px; bottom: -12px; translate: -50% 0; background: var(--paper); box-shadow: 0 1px 0 var(--line); opacity: 0; transition: opacity .3s ease; }
-.site-head.solid { top: 12px; } .site-head.solid::before { opacity: 1; } .site-head.away { translate: 0 -110px; }
+.site-head.solid { top: 12px; } .site-head.solid::before { opacity: 1; } .site-head.away { translate: 0 -110px; transition-duration: .45s, .35s; }
 .dindex { position: fixed; }
 .is-portrait .site-head { position: fixed; top: 20px; width: calc(100% - 48px); }
 .is-portrait .site-head::before { bottom: -14px; }

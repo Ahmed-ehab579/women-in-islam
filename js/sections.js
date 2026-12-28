@@ -1,0 +1,20 @@
+// The names of the sections of chapters 1-17. Made by read-build/chapter.py.
+export const SECTIONS = [
+  ["An argument in Montreal", "How the West sees Islam", "The question behind this book", "Fair, and from the sources"],
+  ["The story in the Bible", "The story in the Qur’an", "What is different"],
+  ["Eve’s guilt, passed on", "In Jewish writings", "In Christian writings", "In the Qur’an"],
+  ["When a girl is born", "Daughters and shame", "What the Qur’an changed"],
+  ["In Judaism and Christianity", "The woman who argued with the Prophet"],
+  ["In the Bible and the Talmud", "In Islam"],
+  ["In the Qur’an", "In Jewish and Christian law", "When a husband accuses his wife"],
+  ["One sin, two definitions", "Why the rule was not equal", "Marriage in the Qur’an"],
+  ["In the Bible", "What followed in the West", "In Islam"],
+  ["Leading the family, or owning the wife?", "In Jewish law", "In the Christian West", "In Islam"],
+  ["Christianity and Judaism", "The chained wife", "How a Muslim marriage can end", "Divorce as a last resort", "When a marriage is in trouble"],
+  ["In the Old Testament", "In the New Testament", "In Islam"],
+  ["In the Bible", "What the Qur’an changed", "Why is her share often half?"],
+  ["In the Bible", "A custom the Qur’an ended", "Shame, or freedom?"],
+  ["In the Bible and the Church", "What the Qur’an allows", "When women outnumber men", "The debate in America", "Consent, and honesty"],
+  ["In Judaism", "In Christianity", "In Islam", "Is modesty still needed?"],
+  ["Theory and real life", "Reading the past fairly", "A call to Muslims", "To non-Muslim readers"],
+];

@@ -45,6 +45,7 @@ async function apply(id) {
     const h = document.querySelector('.hero'), btns = h.querySelector('.btns');
     say(h.querySelector('h1'), t?.[4]); say(h.querySelector('h1 + p'), t?.[5]);
     say(btns.querySelector('.btn.line'), w?.[1]); say(btns.querySelector('.btn.fill[data-go="summary"]'), t?.[6]);
+    say(btns.querySelector('.btn.fill:not([data-go])'), w?.[6]);                    // "Continue", for a returning reader (js/marks.js)
     btns.toggleAttribute('data-lang-on', !!l); btns.dir = l?.rtl ? 'rtl' : 'ltr';
     if (l && !note) { note = document.createElement('p'); note.className = 'lang-note'; btns.after(note); }
     if (note) { note.hidden = !l; if (l) { note.lang = id; note.dir = l.rtl ? 'rtl' : 'ltr'; note.textContent = NOTE[id]; } }
@@ -61,7 +62,7 @@ function fit() {
   const r = document.createRange(); r.selectNodeContents(h); const k = r.getBoundingClientRect().width / (h.getBoundingClientRect().width / h.offsetWidth || 1), room = port ? 390 : 560;
   if (k > room) h.style.setProperty('--fit', (room / k).toFixed(3));
   if (port) { const b = [...btns.children].filter(x => x.offsetWidth), sum = b.reduce((a, x) => a + x.offsetWidth, 12 * (b.length - 1)); if (sum > 392) btns.style.setProperty('--fit', Math.max(.7, 392 / sum).toFixed(3)); }
-  if (port && note && note.getBoundingClientRect().bottom > innerHeight - 8) hero.classList.add('lang-tight');
+  if (port && [note, hero.querySelector('.mk-stop')].some(e => e?.offsetWidth && e.getBoundingClientRect().bottom > innerHeight - 8)) hero.classList.add('lang-tight');
 }
 if (home) addEventListener('resize', () => setTimeout(fit, 60));
 /* the page gets its real size together with the 3D book: measure once more then */

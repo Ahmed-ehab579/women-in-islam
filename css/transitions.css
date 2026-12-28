@@ -5,25 +5,24 @@
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition { background: #f1ece8; }
 
-html:not(.turned)::view-transition-new(root) { animation: mv-in .3s ease both; }
-@keyframes mv-in { from { opacity: 0; } }
-
-/* back to the homepage: blank paper until the 3D book is drawn */
+/* the picture of the page before stays on top until the new page is completely drawn (js/transitions.js), then it lets go: no white moment in between */
+::view-transition-old(root) { z-index: 1; animation: mv-hold 6s both; }
+html.shown::view-transition-old(root) { animation: mv-out .35s ease both; }
+html.shown.turned::view-transition-old(root) { animation-duration: .16s; }
+@keyframes mv-hold { from, to { opacity: 1; } }
+@keyframes mv-out { from { opacity: 1; } to { opacity: 0; } }
 html:has(.stage) { background: #f1efed; }
-.stage { transition: opacity .5s ease; }
-.arriving .stage { opacity: 0; transition: none; }
 
 
 /* ---- the page that folds over ---- */
 .pt, .pt-under { position: fixed; top: 0; left: 0; border: 0; margin: 0; padding: 0; }
 .pt-under { z-index: 9000; background: #f1ece8; pointer-events: none; }
 .pt-stage { z-index: 9001; inset: 0; overflow: hidden; }
-.pt-test { visibility: hidden; z-index: -1; }
+.pt-test { opacity: 0; z-index: -1; }
 .pt * { animation-delay: -60s !important; transition: none !important; }
 .pt-view { position: absolute; top: 0; left: 0; overflow: hidden; contain: layout paint style; }
 .pt-flow { position: absolute; left: 0; }
-.pt-blank { position: absolute; inset: 0; background: #f1efed; } .pt-paper { background: #f6f1ec; }
 .pt-flat { position: absolute; top: 0; left: 0; will-change: clip-path, transform; transform-origin: 0 0; }
-.pt-veil { position: absolute; inset: 0; background: #f7f3eef0; }
-.pt-glow { position: absolute; background: linear-gradient(90deg, #32231b66, #32231b24 14%, #ffffffb0 38%, #32231b1c 72%, #32231b00); }
+.pt-over { background: #f5f0ea; overflow: hidden; }
+.pt-glow { position: absolute; background: linear-gradient(90deg, #32231b66, #32231b24 14%, #ffffff80 38%, #32231b1c 72%, #32231b00); }
 .pt-fold { position: absolute; background: linear-gradient(90deg, #32231b90, #32231b38 35%, #32231b00); }

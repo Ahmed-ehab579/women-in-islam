@@ -16,22 +16,29 @@ const load = () => loading ||= (async () => {
 document.readyState === 'complete' ? load() : addEventListener('load', load);
 
 const TOUCH = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];     // browsers differ in which of these they accept
-function unlock() {
-  if (!AC) return;
-  load(); ctx ||= new AC();
-  if (ctx.state !== 'running') ctx.resume().catch(() => {});
-  else TOUCH.forEach(t => removeEventListener(t, unlock, true));
+/* asked for on every touch, not only the first: a phone stops the sound after a call, a locked screen or another app, and it has to be started again */
+let tries = 0;
+function unlock(e) {
+  if (!AC || self !== top) return;
+  load();
+  if (ctx && (ctx.state === 'closed' || (ctx.state !== 'running' && e && ++tries > 6))) { ctx.close?.().catch?.(() => {}); ctx = null; }   // it does not come back: a new one
+  ctx ||= new AC();
+  if (ctx.state === 'running') { tries = 0; return; }
+  ctx.resume().catch(() => {});
 }
-TOUCH.forEach(t => addEventListener(t, unlock, true));
+TOUCH.forEach(t => addEventListener(t, unlock, { capture: true, passive: true }));
+/* coming from another page of the site, where something was pressed, most browsers let the sound go on without a new touch: so it is ready before the first scroll */
+if (navigator.userActivation?.hasBeenActive || document.referrer.startsWith(location.origin)) document.readyState === 'complete' ? unlock() : addEventListener('load', () => unlock());
+addEventListener('pageshow', e => { if (e.persisted && ctx) ctx.resume().catch(() => {}); });
 // silent while the tab is in the background
-document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
 
 /* a paper sound, rounded off: the sharp top is filtered away, it fades in and out, and it is played a little slow */
 async function play(volume, rate, most = 9) {
   if (!ctx) return;
-  const asked = performance.now(), late = new Promise(r => setTimeout(r, 400));
+  const asked = performance.now(), late = new Promise(r => setTimeout(r, 700));
   await Promise.race([Promise.all([load(), ctx.state === 'running' || ctx.resume().catch(() => {})]), late]);
-  if (ctx.state !== 'running' || performance.now() - asked > 450) return;         // too late: better silent than out of step
+  if (ctx.state !== 'running' || performance.now() - asked > 750) return;         // too late: better silent than out of step
   const ok = buffers.map((b, i) => b ? i : -1).filter(i => i >= 0);
   if (!ok.length) return;
   let i = ok[Math.floor(Math.random() * ok.length)]; if (ok.length > 1 && i === last) i = ok[(ok.indexOf(i) + 1) % ok.length];

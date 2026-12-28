@@ -2,6 +2,7 @@
 // so a hard flick cannot make the book jump, and going back takes the same path in reverse.
 import { initPhoneMenu } from './phone-menu.js';
 import { initDeskIndex } from './desk-index.js';
+import { initMarks } from './marks.js';
 import { createBook } from './book.js';
 import { CHAPTERS, ENTRY, PAGE_W, PAGE_H, inkEnd } from './pages.js';
 import { sound } from './sound.js';
@@ -297,6 +298,8 @@ let target = 0, now = 0;
 const reader = () => at(portrait ? 'chapter' : 'contents');
 const atReader = () => Math.round(target) === reader();
 function move(dir) {
+  const stop = Math.round(target) + dir;
+  if (stop > 0 && stop < scenes.length || atReader() && CHAPTERS[chosen + dir]) headGo(dir);   // turning a chapter counts too, also where the open book is the last stop
   if (turnBusy) { queued = dir; return; }
   if (glide) return;                                               // the way to the author plays through
   const here = Math.round(target);
@@ -505,14 +508,18 @@ function cues(p) {
 
 /* ---- the header: gone while the story moves on, back when it goes back, when it comes to rest, or when the pointer comes to the top ---- */
 const head = document.getElementById('head');
-let headFrom = 0, headAway = false, headPeek = false, headRest = 0;
+let headFrom = 0, headAway = false, headPeek = false, headRest = 0, byTab = false;
+/* every scroll says it, also one that only turns a chapter or that asks for more than there is */
+function headGo(dir) {
+  headAway = dir > 0; headPeek = false; clearTimeout(headRest);     // a mouse resting at the top does not hold it: it has to move there again
+  const rest = (ms = 450) => { headRest = setTimeout(() => { if (now !== target || turnBusy || performance.now() - lastWheel < 430) return rest(80); headAway = false; syncHead(); }, ms); };   // the same pause as on the chapter pages, counted from the last bit of scrolling
+  if (headAway) rest(); syncHead();
+}
 function syncHead() {
-  if (target !== headFrom) { headAway = target > headFrom; headFrom = target; clearTimeout(headRest); headRest = 0; }
-  if (headAway && now === target && !headRest) headRest = setTimeout(() => { headRest = 0; headAway = false; syncHead(); }, 280);   // the same pause as on the chapter pages
+  if (target !== headFrom) { const dir = target - headFrom; headFrom = target; return headGo(dir); }
   if (target < .5) headAway = false;                                // the first screen always has it
-  if (portrait && target === at('summary')) headAway = false;       // and on a phone, the summary (Figma)
   head.classList.toggle('at-summary', target === at('summary'));    // it sits a little lower there on a phone
-  head.classList.toggle('is-away', headAway && !headPeek && !head.querySelector(':focus-visible'));   // only keyboard focus holds it; a mouse click on the button must not
+  head.classList.toggle('is-away', headAway && !headPeek && !(byTab && head.contains(document.activeElement)));   // only the Tab key holds it; a click or a tap on the button must not
 }
 /* the capsule starts folded to a square, as on the chapter pages, and opens when asked */
 const menuBtn = document.getElementById('menu-btn'), navBody = document.getElementById('nav-body');
@@ -525,7 +532,8 @@ function setMenu(open) {
 menuBtn.addEventListener('click', () => setMenu(head.classList.contains('is-collapsed')));
 document.querySelector('.menu-label').addEventListener('click', () => setMenu(true));
 addEventListener('keydown', e => { if (e.key === 'Escape' && !head.classList.contains('is-collapsed') && head.contains(document.activeElement)) { setMenu(false); menuBtn.focus(); } });
-addEventListener('pointermove', e => { const peek = e.clientY < 96; if (peek !== headPeek) { headPeek = peek; syncHead(); } }, { passive: true });
+addEventListener('keydown', e => { if (e.key === 'Tab') byTab = true; }, true); for (const t of ['pointerdown', 'wheel', 'touchmove']) addEventListener(t, () => { byTab = false; }, { passive: true, capture: true });
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; const peek = e.clientY < 96; if (peek !== headPeek) { headPeek = peek; syncHead(); } }, { passive: true });
 head.addEventListener('focusin', syncHead); head.addEventListener('focusout', () => setTimeout(syncHead));
 
 
@@ -573,14 +581,15 @@ csc.addEventListener('scroll', () => {
 /* 'Read the chapter' in either Index opens that chapter's own page */
 const openPage = i => (window.openWith || (u => location.assign(u)))('read/' + CHAPTERS[i].p);
 /* the menu and its own Index (Figma 732:9139) */
-initPhoneMenu({
+const phoneMenu = initPhoneMenu({
   CHAPTERS, THEMES, current: () => chosen, openChapter: openPage, jump: jumpTo,
   onToggle: on => { sheetOpen = on; queued = 0; },                  // the story holds still behind it
 });
-initDeskIndex({                                                    // the same Index on a desktop (Figma 743:7702)
+const deskIndex = initDeskIndex({                                                    // the same Index on a desktop (Figma 743:7702)
   CHAPTERS, THEMES, current: () => chosen, openChapter: openPage,
   onToggle: on => { sheetOpen = on; queued = 0; },
 });
+initMarks({ CHAPTERS, phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: on => { sheetOpen = on; queued = 0; } });   // My bookmarks (Continue is in js/home-start.js)
 psel.addEventListener('click', openSheet);                          // two indexes on purpose: this button keeps its own sheet
 /* from another screen: fade, cut to the chapter page, then leaf to the one asked for */
 function openChapter(i) {
@@ -609,8 +618,20 @@ const gend = e => {
 };
 grab.addEventListener('pointerup', gend); grab.addEventListener('pointercancel', gend);
 
+/* the first screen on a computer: the book leans a little towards the mouse, and the flowers behind it slide the other way */
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, flowers = document.querySelector('.hero-flowers');
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.tx = clamp((e.clientX - view.w * .7) / (view.w * .5), -1, 1); mouse.ty = clamp((e.clientY / view.h - .5) * 2, -1, 1); } }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { mouse.tx = mouse.ty = 0; });
+function lean(p, dt) {
+  const near = portrait ? 0 : 1 - smooth(clamp(now / .8)), k = 1 - Math.exp(-dt / 190);
+  mouse.x += (mouse.tx * near - mouse.x) * k; mouse.y += (mouse.ty * near - mouse.y) * k;
+  if (Math.abs(mouse.x) + Math.abs(mouse.y) < .0005 && !near) return;
+  p.ry += mouse.x * .15; p.rx += mouse.y * .085; p.x += mouse.x * 7; p.y -= mouse.y * 5;
+  flowers.style.translate = `${(-mouse.x * 9).toFixed(2)}px ${(-mouse.y * 6).toFixed(2)}px`;
+}
+
 /* ---- the clock ---- */
-let book = null, running = false, last = 0;
+let book = null, running = false, last = 0, born = 0, drawnAt = null;
 function frame(t) {
   syncHead();
   const dt = Math.min(100, t - (last || t)); last = t;
@@ -635,7 +656,9 @@ function frame(t) {
   cues(p);
   // a closed book standing still breathes a little
   const still = !reduced.matches && p.open < .001 && now < at('contact') - .001;   // not while covered
-  if (still) { p.y += Math.sin(t / 1300) * 4; p.ry += Math.sin(t / 2100) * .014; }
+  born ||= t; const rise = smooth(clamp((t - born) / 2400));          // from complete rest: the still picture that stood here before is in that pose
+  if (still) { p.y += Math.sin(t / 1300) * 4 * rise; p.ry += Math.sin(t / 2100) * .014 * rise; }
+  if (still) lean(p, dt);
   draw(p);
   if (now === target) { glide = false; syncHead(); }
   if (now !== target || still) requestAnimationFrame(frame); else { running = false; last = 0; }
@@ -663,7 +686,7 @@ function nearness(p) {
   bookCanvas.style.clipPath = cut ? `inset(${cut.toFixed(1)}px 0 0 0)` : '';
   cutEdge.style.opacity = close.toFixed(2); cutEdge.style.top = cut.toFixed(1) + 'px';
 }
-function draw(p) { nearness(p); book.render(p, view); placeSpread(p); }
+function draw(p) { drawnAt = p; nearness(p); book.render(p, view); placeSpread(p); }
 function redraw() { if (!running) draw(poseAt(now)); }
 function wake() { if (book && !running) { running = true; requestAnimationFrame(frame); } }
 
@@ -724,10 +747,11 @@ createBook(canvas).then(async b => {
     show(s) { if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
     get at() { return scenes[Math.round(now)][0]; },
     face,
-    snap() { draw(poseAt(now)); return canvas.toDataURL('image/webp', .9); },   // a still picture of the book, for the page that turns (js/page-turn.js)
+    snap() { draw(drawnAt || poseAt(now)); const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; },   // a still picture of the book, for the page that turns (js/page-turn.js)
   };
   // a chapter page links back here: #author, #contact, #q1, #r1, or #chapter-4 for that chapter in the book
   const to = location.hash.slice(1), ch = /^chapter-(\d+)$/.exec(to);
   if (ch && CHAPTERS[ch[1]]) openChapter(+ch[1]); else if (at(to) > 0) window.story.show(to);
   wake();
+  setTimeout(() => requestAnimationFrame(() => stage.classList.add('is-live')), 180);   // the 3D book is drawn: the picture that stood in for it goes
 }).catch(err => { console.error(err); root.classList.add('no-webgl'); });

@@ -23,21 +23,21 @@ export const LANGS = [
 // words of the search: placeholder, nothing found (drafts, like every text here)
 export const FIND = { en:['Type your language','No language found'], fr:['Tapez votre langue','Aucune langue trouvée'], es:['Escribe tu idioma','No se encontró el idioma'], de:['Sprache eingeben','Keine Sprache gefunden'], it:['Scrivi la tua lingua','Nessuna lingua trovata'], pt:['Digite o seu idioma','Idioma não encontrado'], ru:['Введите ваш язык','Язык не найден'], tr:['Dilinizi yazın','Dil bulunamadı'], ar:['اكتب لغتك','لم نجد هذه اللغة'], ur:['اپنی زبان لکھیں','زبان نہیں ملی'], id:['Ketik bahasa Anda','Bahasa tidak ditemukan'], bn:['আপনার ভাষা লিখুন','ভাষা পাওয়া যায়নি'], zh:['输入您的语言','未找到该语言'], ja:['言語を入力','言語が見つかりません'] };
 
-// the other words of the site: home, download PDF, questions, reviews, my bookmarks, menu
+// the other words of the site: home, download PDF, questions, reviews, my bookmarks, menu, continue
 export const SITE = {
-  fr:['Accueil','Télécharger le PDF','Questions','Avis','Mes signets','Menu'],
-  es:['Inicio','Descargar PDF','Preguntas','Reseñas','Mis marcadores','Menú'],
-  de:['Startseite','PDF laden','Fragen','Rezensionen','Meine Lesezeichen','Menü'],
-  it:['Home','Scarica il PDF','Domande','Recensioni','I miei segnalibri','Menu'],
-  pt:['Início','Baixar PDF','Perguntas','Avaliações','Meus marcadores','Menu'],
-  ru:['Главная','Скачать PDF','Вопросы','Отзывы','Мои закладки','Меню'],
-  tr:['Ana sayfa','PDF indir','Sorular','Yorumlar','Yer imlerim','Menü'],
-  ar:['الرئيسية','تحميل PDF','أسئلة','آراء القراء','إشاراتي المرجعية','القائمة'],
-  ur:['سرورق','PDF ڈاؤن لوڈ','سوالات','تبصرے','میرے بک مارکس','مینو'],
-  id:['Beranda','Unduh PDF','Pertanyaan','Ulasan','Markah saya','Menu'],
-  bn:['হোম','PDF ডাউনলোড','প্রশ্ন','পর্যালোচনা','আমার বুকমার্ক','মেনু'],
-  zh:['首页','下载 PDF','问题','读者评价','我的书签','菜单'],
-  ja:['ホーム','PDFをダウンロード','質問','レビュー','ブックマーク','メニュー'],
+  fr:['Accueil','Télécharger le PDF','Questions','Avis','Mes signets','Menu','Continuer'],
+  es:['Inicio','Descargar PDF','Preguntas','Reseñas','Mis marcadores','Menú','Continuar'],
+  de:['Startseite','PDF laden','Fragen','Rezensionen','Meine Lesezeichen','Menü','Weiterlesen'],
+  it:['Home','Scarica il PDF','Domande','Recensioni','I miei segnalibri','Menu','Continua'],
+  pt:['Início','Baixar PDF','Perguntas','Avaliações','Meus marcadores','Menu','Continuar'],
+  ru:['Главная','Скачать PDF','Вопросы','Отзывы','Мои закладки','Меню','Продолжить'],
+  tr:['Ana sayfa','PDF indir','Sorular','Yorumlar','Yer imlerim','Menü','Devam et'],
+  ar:['الرئيسية','تحميل PDF','أسئلة','آراء القراء','إشاراتي المرجعية','القائمة','متابعة القراءة'],
+  ur:['سرورق','PDF ڈاؤن لوڈ','سوالات','تبصرے','میرے بک مارکس','مینو','پڑھنا جاری رکھیں'],
+  id:['Beranda','Unduh PDF','Pertanyaan','Ulasan','Markah saya','Menu','Lanjutkan'],
+  bn:['হোম','PDF ডাউনলোড','প্রশ্ন','পর্যালোচনা','আমার বুকমার্ক','মেনু','পড়া চালিয়ে যান'],
+  zh:['首页','下载 PDF','问题','读者评价','我的书签','菜单','继续阅读'],
+  ja:['ホーム','PDFをダウンロード','質問','レビュー','ブックマーク','メニュー','続きを読む'],
 };
 // said wherever a translation is not there yet, so nobody expects a translated chapter
 export const NOTE = {

@@ -1,0 +1,8 @@
+/* The homepage, first step: small and quick. The first screen already stands there (a picture of the book in the exact place of the 3D one), "Continue" is put in,
+   and then the story itself is loaded. In the frame that js/page-turn.js lays over a chapter page the picture is all that is needed. */
+import { CHAPTERS } from './chapters.js';
+import { initContinue } from './marks.js';
+initContinue({ CHAPTERS });
+const go = () => { import('./contact.js'); import('./main.js'); };
+/* the 3D book takes the whole computer for a moment, so it waits until the page has landed (js/transitions.js). A later screen needs it at once */
+if (self === top) document.documentElement.classList.contains('deep') || !window.landed ? go() : Promise.race([window.landed, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(go, 60));

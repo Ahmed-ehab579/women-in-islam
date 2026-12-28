@@ -16,11 +16,19 @@ a { color: inherit; }
 .design a { pointer-events: auto; }
 .back img { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); object-fit: contain; opacity: var(--o); transform: rotate(var(--r, 0deg)) scaleX(var(--f, 1)); }
 [data-layer] { opacity: var(--a, 0); visibility: var(--v, hidden); }
+/* the first screen shows before the story is loaded: its words, and a picture of the book where the 3D one will be (js/home-start.js) */
+html:not(.deep) [data-layer="hero"] { --a: 1; --v: visible; }
+.still { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.still img { position: absolute; left: calc(39px * var(--s, 1)); top: calc(-294px * var(--s, 1)); width: calc(505px * var(--s, 1)); height: calc(683px * var(--s, 1)); max-width: none; }
+.is-portrait .still img { left: calc(-151px * var(--s, 1)); top: calc(-298px * var(--s, 1)); width: calc(302px * var(--s, 1)); height: calc(405px * var(--s, 1)); }
+/* the 3D canvas is seen only after its first frames: in Safari the very first one darkens the whole page */
+.stage:not(.is-live) #book { opacity: .001; }
+.is-live .still, .deep .still, .no-webgl .still { display: none; }
 
 /* header: logo and three words across the top of the screen, on the design's own 70px margins. It has no
    background of its own; it fades up and away when the story goes on, and comes back when it goes back. */
 .site-head { position: absolute; z-index: 5; left: calc(50% - 650px * var(--s, 1)); top: calc(29px * var(--s, 1)); width: 1300px; transform: scale(var(--s, 1)); transform-origin: left top; display: flex; align-items: center; justify-content: space-between; font-family: var(--serif); color: #1f1f1f; line-height: 1; transition: opacity .5s ease, translate .5s ease; }
-.site-head.is-away { opacity: 0; translate: 0 -18px; pointer-events: none; }
+.site-head.is-away { transition-duration: .3s; opacity: 0; translate: 0 -18px; pointer-events: none; }
 .logo { display: flex; align-items: center; gap: 8px; text-transform: uppercase; color: inherit; text-decoration: none; }
 .logo img { width: 31px; height: 50px; }
 .logo span { display: grid; gap: 2px; }

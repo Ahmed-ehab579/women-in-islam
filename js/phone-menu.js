@@ -4,8 +4,8 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
   const box = document.getElementById('pmenu');
   if (!box) return null;
   const burger = document.getElementById('pburger'), list = box.querySelector('.pm-list');
-  const main = box.querySelector('.pm-main'), index = box.querySelector('.pm-index');
-  let level = 0, shown = -1;                       // 0 closed, 1 menu, 2 index
+  const main = box.querySelector('.pm-main'), index = box.querySelector('.pm-index'), marks = box.querySelector('.pm-marks');
+  let level = 0, shown = -1, saved = false;        // 0 closed, 1 menu, 2 index (or, when saved, My bookmarks)
   const pad = i => String(i + 1).padStart(2, '0');
 
   const row = i => `<article class="pm-ch${i === current() ? ' on' : ''}${i === shown ? ' open' : ''}">
@@ -46,13 +46,14 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
 
   function set(n) {
     if (n === level) return;
-    if (n === 2 && level < 2) { draw(); list.scrollTop = 0; const on = list.querySelector('.open'); if (on && current() > 1) list.scrollTop += on.getBoundingClientRect().top - list.getBoundingClientRect().top - 60; stagger(); }
+    if (n === 2 && level < 2) box.classList.toggle('marks', saved);
+    if (n === 2 && level < 2 && !saved) { draw(); list.scrollTop = 0; const on = list.querySelector('.open'); if (on && current() > 1) list.scrollTop += on.getBoundingClientRect().top - list.getBoundingClientRect().top - 60; stagger(); }
     const was = level; level = n;
     box.classList.toggle('open', n > 0); box.classList.toggle('deep', n > 1);
-    main.inert = n !== 1; index.inert = n !== 2;
+    main.inert = n !== 1; index.inert = n !== 2 || saved; marks.inert = n !== 2 || !saved;
     burger.setAttribute('aria-expanded', n > 0);
     onToggle(n > 0);
-    if (n) (n === 2 ? index : main).focus({ preventScroll: true });
+    if (n) (n === 2 ? (saved ? marks : index) : main).focus({ preventScroll: true });
     else if (was) burger.focus({ preventScroll: true });
   }
   const go = n => { for (let i = level + 1; i <= n; i++) history.pushState({ pm: i }, ''); set(n); };
@@ -67,15 +68,16 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
     const d = b.dataset;
     if ('close' in d) back(0);
     else if ('back' in d) back(1);
-    else if ('index' in d) go(2);
+    else if ('index' in d) { saved = false; go(2); }
+    else if ('bookmarks' in d) { saved = true; go(2); }
     else if (d.to) { back(0); setTimeout(() => jump(d.to), 60); }
     else if (d.ch) { back(0); setTimeout(() => openChapter(+d.ch), 320); }     // the pages turn as the panel leaves
     else if (d.peek) {
       shown = shown === +d.peek ? -1 : +d.peek;
       list.querySelectorAll('.pm-list > *').forEach(el => el.style.setProperty('--n', 0));
       list.querySelectorAll('.pm-ch').forEach(r => { const h = r.querySelector('.pm-head'), o = +h.dataset.peek === shown; r.classList.toggle('open', o); h.setAttribute('aria-expanded', o); });
-      follow(b.closest('.pm-ch'));
+      follow(b.closest('.pm-ch')); if (shown >= 0) setTimeout(() => window.warmUp?.(new URL(`../read/${CHAPTERS[shown]?.p}`, import.meta.url).href), 850);   // after the line has opened
     }
   });
-  return { openIndex: () => go(2), close: () => back(0) };
+  return { openIndex: () => { saved = false; go(2); }, openMarks: () => { saved = true; go(2); }, close: () => back(0), isOpen: () => level > 0 };
 }

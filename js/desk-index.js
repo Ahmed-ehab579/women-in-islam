@@ -5,6 +5,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
   const list = root.querySelector('.dx-cols'), title = root.querySelector('.dx-card h2'), text = root.querySelector('.dx-card p');
   const pad = i => String(i + 1).padStart(2, '0');
   let isOpen = false, shown = 0, fetched = false;
+  let coming = 0, going = 0, held = false;             // held: opened (or kept) with a click, so it does not close by itself
 
   THEMES.forEach(([name, ids], n) => {
     const col = document.createElement('section');
@@ -18,7 +19,9 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
   card.style.setProperty('--n', THEMES.length);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+  let soon = 0;
   function show(i) {
+    clearTimeout(soon); if (isOpen) soon = setTimeout(() => window.warmUp?.(new URL(`../read/${CHAPTERS[i].p}`, import.meta.url).href), 180);
     if (isOpen && i !== shown && !calm.matches) body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     shown = i;
     pic.src = art(i);
@@ -27,7 +30,9 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
     rows.forEach(r => r.classList.toggle('is-shown', +r.dataset.i === i));
   }
   function set(on, back) {
+    if (!on) { clearTimeout(coming); clearTimeout(going); held = false; }
     if (on === isOpen) return;
+    if (on) dispatchEvent(new Event('index-opens'));                  // My bookmarks makes room (js/marks.js)
     isOpen = on;
     root.classList.toggle('is-open', on);
     root.inert = !on;
@@ -44,12 +49,18 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
     else document.activeElement?.blur();
   }
   function open(e) {
-    set(true);
+    held = true; set(true);
     if (e && !e.detail) rows.find(r => r.hasAttribute('aria-current'))?.focus({ preventScroll: true });   // opened from the keyboard
   }
   function go(i) { set(false); openChapter(i); }
 
-  btn.addEventListener('click', e => isOpen ? set(false) : open(e));
+  btn.addEventListener('click', e => { clearTimeout(coming); if (!isOpen) open(e); else if (held) set(false); else held = true; });
+  /* a mouse only has to rest on the word for a moment. It closes again when the mouse has left both the header and the panel; the short wait lets it cross the gap */
+  const mouse = f => e => { if (e.pointerType === 'mouse') f(e); };
+  const stay = mouse(() => clearTimeout(going)), leave = mouse(() => { clearTimeout(coming); if (isOpen && !held) { clearTimeout(going); going = setTimeout(() => set(false), 320); } });
+  btn.addEventListener('pointerenter', mouse(() => { clearTimeout(going); if (!isOpen) coming = setTimeout(() => set(true), 130); }));
+  btn.addEventListener('pointerleave', leave);
+  const panel = root.querySelector('.dx-panel'); panel.addEventListener('pointerenter', stay); panel.addEventListener('pointerleave', leave);
   const see = e => { const r = e.target.closest('.dx-row'); if (r && +r.dataset.i !== shown) show(+r.dataset.i); };
   list.addEventListener('pointerover', see);
   list.addEventListener('focusin', see);

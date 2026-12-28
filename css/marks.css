@@ -1,0 +1,50 @@
+/* Bookmarks (js/marks.js): the ribbon on a section title, the My bookmarks panel, the short message, and "Continue" on the homepage */
+.rb { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the ribbon hangs from the line above a section title. Saved: it drops a little and takes the colour of the book */
+article > section > h2 { position: relative; } .acc > span { padding-right: 34px; }
+.mark { position: absolute; top: -1px; right: 22px; width: 48px; height: 64px; -webkit-tap-highlight-color: transparent; color: #a8958b; }
+.mark svg { position: absolute; left: 14px; top: 0; width: 20px; height: 44px; overflow: visible; fill: var(--paper); stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.mark path { transition: fill .3s ease, stroke .3s ease, d .45s cubic-bezier(.34, 1.5, .5, 1); }
+.mark[aria-pressed="true"] { color: var(--primary); } .mark[aria-pressed="true"] path { fill: var(--primary); d: path("M.7 0h18.600v40l-9.300-7.500-9.300 7.500z"); }
+.mark:focus-visible { outline-offset: -2px; } @media (hover: hover) { .mark:hover { color: var(--primary); } .mark:not([aria-pressed="true"]):hover path { fill: #f3e2da; } }
+/* the same sign in the lists of sections */
+.side a.saved::after, .toc-card a.saved::after { content: ""; flex: none; width: 10px; height: 15px; margin-left: auto; background: var(--primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); } .side a.saved { gap: 14px; }
+/* back again: the lines where the reader stopped light up for a moment */
+@keyframes mk-here { 0%, 45% { background-color: #f3dfd5; box-shadow: 0 0 0 10px #f3dfd5; } } .mk-here { animation: mk-here 3s ease-out; border-radius: 2px; }
+
+/* header button */
+button.ic { position: relative; padding: 0; border: 0; background: none; opacity: 1; cursor: pointer; color: inherit; } button.ic svg { transition: stroke .25s ease, fill .25s ease; }
+button.ic:hover svg, button.ic[aria-expanded="true"] svg { stroke: #953d25; } button.ic.has svg { fill: #953d25; stroke: #953d25; } button.ic:focus-visible { outline: 2px solid #953d25; outline-offset: -3px; }
+
+/* the panel: desktop */
+.mk-panel { position: absolute; left: calc(50% + 210px * var(--s, 1)); top: calc(103px * var(--s, 1)); display: flex; flex-direction: column; width: 440px; max-height: 610px; scale: var(--s, 1); transform-origin: left top; background: #fdfbf9; border-radius: 8px; box-shadow: 0 20px 50px rgba(74, 41, 31, .2); outline: 0; opacity: 0; transform: translateY(-14px); transition: opacity .25s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.dindex.is-open .mk-panel { opacity: 1; transform: none; } .mk-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 6px 28px; } .mk-top h2 { margin: 0; font: 500 28px/1.3 var(--serif); }
+.mk-top button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; color: #6d6763; cursor: pointer; } .mk-top button:hover { color: #953d25; } .mk-panel .mk-body { padding: 0 28px 22px; overflow-y: auto; overscroll-behavior: contain; }
+/* the panel: phone, over the menu like the Index */
+.pmenu.marks .pm-index { transform: translateX(100%); visibility: hidden; } .pmenu .pm-marks { transform: translateX(100%); visibility: hidden; }
+.pmenu.deep.marks .pm-marks { transform: none; visibility: visible; pointer-events: auto; transition: transform .85s cubic-bezier(.32, .72, 0, 1); box-shadow: -14px 0 30px #4a291f14; }
+.pm-marks .pm-title { height: 66px; border-bottom: 1px solid #4a2a2024; } .pm-marks .mk-body { flex: 1; min-height: 0; padding: 0 22px 40px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.pm-link [data-mark-count] { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; background: #953d25; font: 600 14px/1 var(--sans); color: #fcf8f5; } .pm-link [data-mark-count][hidden] { display: none; }
+/* what is in it */
+.mk-body { color: #4a2a20; font-family: var(--serif); } .mk-body h3 { margin: 0; padding: 22px 0 10px; font: 600 12px/16px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #953d25; }
+.mk-go { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 16px; padding: 10px 16px 10px 10px; border-radius: 6px; background: #f5ebe4; color: inherit; text-decoration: none; transition: background-color .25s ease; } .mk-go img { display: block; width: 72px; height: 72px; object-fit: contain; }
+.mk-go b { display: block; font: 500 23px/1.2 var(--serif); } .mk-go small { display: block; margin-top: 4px; font: 500 14px/1.4 var(--sans); color: #6d6763; }
+.mk-body h4 { display: flex; gap: 10px; margin: 0; padding: 14px 0 2px; font: 500 14px/20px var(--sans); color: #6d6763; } .mk-body h3 + h4 { padding-top: 4px; } .mk-body ul { margin: 0; padding: 0; list-style: none; }
+.mk-body li { display: flex; align-items: center; border-bottom: 1px solid #4a2a201f; } .mk-body li a { flex: 1; min-width: 0; padding: 13px 8px 13px 0; font: 500 20px/1.25 var(--serif); color: inherit; text-decoration: none; text-wrap: balance; }
+.mk-body li button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #6d6763; cursor: pointer; } .mk-body li button:last-child { margin-right: -10px; } .mk-body li svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .mk-body li .on { color: #953d25; } .mk-body li .on svg { fill: currentColor; } .mk-body .done { color: #953d25 !important; }
+@media (hover: hover) { .mk-go:hover { background: #efdfd5; } .mk-body li a:hover, .mk-body li button:hover { color: #953d25; } } .mk-body :focus-visible { outline: 2px solid #953d25; outline-offset: -2px; }
+.mk-none { display: grid; grid-template-columns: 30px 1fr; gap: 12px; margin: 0; padding: 8px 0 6px; font: 400 18px/1.45 var(--serif); color: #4d4845; } .mk-none svg { width: 30px; height: 30px; color: #953d25; } .mk-note { margin: 18px 0 0; font: 400 13px/1.5 var(--sans); color: #6d6763; }
+
+/* the short message */
+.mk-toast { position: fixed; z-index: 60; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100vw - 40px); min-height: 56px; padding: 0 8px 0 22px; border-radius: 6px; background: #4a2a20; color: #fcf8f5; font: 500 16px/1.3 var(--sans); box-shadow: 0 14px 34px -8px #4a291f80; translate: -50% 24px; opacity: 0; visibility: hidden; transition: opacity .2s ease, translate .3s ease, visibility 0s .3s; }
+.mk-toast.on { opacity: 1; translate: -50% 0; visibility: visible; transition: opacity .3s ease, translate .5s cubic-bezier(.22, 1, .36, 1); } .mk-toast p { margin: 0; padding-right: 14px; } .mk-toast button { min-height: 44px; padding: 0 14px; border: 0; background: none; font: inherit; font-weight: 600; color: #f6cdb9; cursor: pointer; } .mk-toast p button { padding: 0; color: inherit; text-decoration: underline; text-underline-offset: 4px; } .mk-toast button[hidden] { display: none; } .mk-toast :focus-visible { outline: 2px solid #f6cdb9; outline-offset: -4px; }
+@media (max-width: 999px) { .toc.on ~ .mk-toast { left: 20px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 116px); padding-left: 16px; font-size: 14px; translate: 0 24px; } .toc.on ~ .mk-toast.on { translate: 0 0; } .toc.on ~ .mk-toast p { padding-right: 0; } .toc.on ~ .mk-toast button { padding-inline: 10px; } .toc.on ~ .mk-toast p button { padding: 0; } }   /* beside the round button, not over it */
+
+.toc:has(~ .mk-toast.on) .toc-tag { opacity: 0; visibility: hidden; }   /* the section's name makes room for the message */
+
+/* homepage */
+.btn[hidden] { display: none !important; } .hero .btn .rb { fill: currentColor; } .hero .mk-stop { width: auto; margin-top: 20px; font: 400 17px/1.5 var(--sans); color: #4d4845; } .mk-stop[hidden] { display: none; } .mk-stop b { font-weight: 600; color: #4a2a20; } .mk-stop button { min-height: 44px; margin: -12px 0; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 500; color: #953d25; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.is-portrait .hero .mk-stop { margin-top: 14px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .mark path, .mk-panel, .mk-toast, .pm-marks { transition: none !important; } .mk-here { animation-timing-function: step-end; } }
+@media print { .mark, .mk-toast { display: none !important; } }
