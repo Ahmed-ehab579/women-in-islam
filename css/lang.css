@@ -28,3 +28,5 @@ html.lang-soon .hero { opacity: 0 !important; }      /* the saved language is on
 html.lang-other .still { visibility: hidden; }       /* that picture shows the English cover */
 @media (prefers-reduced-motion: reduce) { .lang-view, .lang-toast, .lang-btn svg { transition: none !important; animation: none !important; } }
 @media print { .lang-view, .lang-btn, .lang-toast { display: none !important; } }
+/* German words are long: on a phone they may be split at the end of a line, by the browser's own German rules */
+@media (max-width: 767px) { :lang(de) :is(p, li, b, h2, h3, blockquote, q) { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 9 4 4; } }

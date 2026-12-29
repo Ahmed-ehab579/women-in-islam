@@ -39,10 +39,11 @@ function wrong(a, b, max) {
 }
 
 export function reader({ stem, same: SAME, sayings: SAYINGS, small: SMALL, hadith, show } = EN) {
+  const seen = new Map();                                                 // how the book writes a word, with its accents and capitals
   const book = new Map();                                                 // every word of the book, and how often it stands there
   /* the words of a text: [from, to, the word, its family] */
   function words(t, own) {
-    return [...t.matchAll(/[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}'’‘`:]*[\p{L}\p{N}\p{M}])?/gu)].map(m => { const w = flat(m[0]); if (own) book.set(w, (book.get(w) || 0) + 1); return [m.index, m.index + m[0].length, w, stem(w)]; });
+    return [...t.matchAll(/[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}'’‘`:]*[\p{L}\p{N}\p{M}])?/gu)].map(m => { const w = flat(m[0]); if (own) { book.set(w, (book.get(w) || 0) + 1); if (!seen.has(w)) seen.set(w, m[0]); } return [m.index, m.index + m[0].length, w, stem(w)]; });
   }
   let families = null;
   /* a word that is being typed ("divo") finds what starts with it; a whole word finds its family ("man" does not find "many") */
@@ -52,7 +53,7 @@ export function reader({ stem, same: SAME, sayings: SAYINGS, small: SMALL, hadit
     const same = SAME[w] || SAME[w.replace(/s$/, '')], kin = new Set([...(known ? [stem(w)] : []), ...(same ? same[0].map(stem) : [])]);
     if (SAYINGS.includes(w)) return { kind: 'h', fits: x => x[3] === hadith, note: tr('Showing the sayings of the Prophet Muhammad (hadith).') };
     if (!kin.size && !begins) return null;
-    return { fits: x => kin.has(x[3]) || (begins || known && w.length > 4) && x[2].startsWith(w), note: same?.[1] && !known ? tr('The book’s word for “{q}” is <b>“{word}”</b>.', { q: show(w), word: show(same[0][0]) }) : '' };
+    return { fits: x => kin.has(x[3]) || (begins || known && w.length > 4) && x[2].startsWith(w), note: same?.[1] && !known ? tr('The book’s word for “{q}” is <b>“{word}”</b>.', { q: show(w), word: show(same[0][0], seen) }) : '' };
   }
   function guess(w) {
     if (w.length > 2) { const k = [...Object.keys(SAME), ...SAYINGS].find(k => k.startsWith(w)); if (k) return [k, false]; }     // "hija" on the way to "hijab"
@@ -68,7 +69,7 @@ export function reader({ stem, same: SAME, sayings: SAYINGS, small: SMALL, hadit
     let list = [...new Set(words(q).map(x => x[2]))]; const main = list.filter(w => !SMALL.has(w)); list = main;
     const notes = [], terms = list.map(w => {
       let t = term(w);
-      if (!t) { const g = guess(w); if (g) { t = term(g[0]); if (t && g[1]) t = { ...t, note: tr('Showing results for <b>“{word}”</b>.', { word: g[0] }) + (t.note ? ' ' + t.note : '') }; } }
+      if (!t) { const g = guess(w); if (g) { t = term(g[0]); if (t && g[1]) t = { ...t, note: tr('Showing results for <b>“{word}”</b>.', { word: show(g[0], seen) }) + (t.note ? ' ' + t.note : '') }; } }
       t ||= { fits: () => false }; if (t.note) notes.push(t.note);
       return { ...t, in: ws => ws.some(t.fits) };
     });
