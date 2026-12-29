@@ -84,7 +84,7 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
       return `<h3><span>${pad(g.c.n)}</span>${g.c.t}</h3>${parts}${top.map(row).join('')}${short ? `<button type="button" class="sr-all" data-all="${g.c.n}">Show all ${g.hits.length} in this chapter</button>` : ''}`
         + (!g.hits.length && !parts ? `<a class="sr-name" href="${link(g.c)}" data-c="${g.c.n}"><b>${mark(g.c.t, read.spots(g.c.w, terms))}</b><small>Chapter</small></a>` : '');
     }).join('');
-    const card = best ? `<a class="sr-best" href="${link(best.c)}" data-c="${best.c.n}"><small>Best place to start</small><b><span>${pad(best.c.n)}</span>${best.c.t}</b>${best.hits.length ? `<em>${count(best.hits.length, 'place')} in this chapter</em>` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6l6 6-6 6"/></svg></a>` : '';
+    const card = best ? `<a class="sr-best" href="${link(best.c)}" data-c="${best.c.n}"><img src="${base}read/art/${best.c.n}-small.webp" alt="" decoding="sync"><span class="sr-txt"><small>Best place to start</small><b><span>${pad(best.c.n)}</span>${best.c.t}</b>${best.hits.length ? `<em>${count(best.hits.length, 'place')} in this chapter</em>` : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6l6 6-6 6"/></svg></a>` : '';
     const tell = [...ask.notes, ...(full || !groups.length ? [] : ['No paragraph has all of these words. These are the closest.'])].map(t => `<p class="sr-note">${t}</p>`).join('');
     if (groups.length) good = q;
     out.innerHTML = groups.length ? tell + card + body : `<div class="sr-none">${PIC.none}<p>Nothing found for “${esc(q)}”. Try another word, or fewer words.</p></div>`;

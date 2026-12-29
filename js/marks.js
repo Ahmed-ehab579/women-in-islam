@@ -46,6 +46,7 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
   const pad = n => String(n).padStart(2, '0'), url = (c, hash) => `${base}read/${CHAPTERS[c - 1].p}${hash}`;
   const placeUrl = p => placeOf(CHAPTERS, p), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const bodies = [...document.querySelectorAll('[data-marks]')], btn = document.getElementById('marks-btn'), root = document.getElementById('dmarks'), head = document.getElementById('head');
+  bodies.forEach(b => b.insertAdjacentHTML('afterend', '<p class="mk-note"><b aria-hidden="true">*</b>Kept in this browser only, on this device.</p>'));      // always at the foot, the list moves above it (Figma 1009:6906)
   function draw() {
     const all = store.list(), p = store.place();
     btn?.classList.toggle('has', all.length > 0);
@@ -54,7 +55,7 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
     const go = p ? `<h3>Continue reading</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${base}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span>${all.length ? '' : GO}</a>` : '';
     let last = 0;
     const rows = all.map(({ c, s }) => { const t = SECTIONS[c - 1][s - 1], first = c !== last; last = c; return `${first ? `${s && c !== all[0].c ? '</ul>' : ''}<h4><span>${pad(c)}</span>${CHAPTERS[c - 1].t}</h4><ul>` : ''}<li><a href="${url(c, '#s' + s)}">${t}</a><button type="button" class="on" data-off="${c}-${s}" aria-label="Remove the bookmark: ${t}">${RIBBON}</button></li>`; }).join('') + (all.length ? '</ul>' : '');
-    const html = '<h3>Saved sections</h3>' + (rows || `<p class="mk-none">${NONE}Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.</p>`) + '<p class="mk-note">Kept in this browser only, on this device.</p>';
+    const html = '<h3>Saved sections</h3>' + (rows || `<p class="mk-none">${NONE}Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.</p>`);
     bodies.forEach(b => {
       // two parts, each drawn again only when it has changed: the picture of the chapter is not touched when a bookmark goes
       if (!b.firstChild) b.append(document.createElement('div'), document.createElement('div'));

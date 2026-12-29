@@ -4,6 +4,8 @@
 import { LANGS, FIND } from './langs.js';
 import { find } from './search.js';
 const $ = s => document.querySelector(s), app = $('#app'), scene = $('#scene'), slots = $('#slots');
+// Safari may run this before the styles are there; the shelf could not be swiped to its place then, and it opened at the first book instead of the current language
+{ const css = $('link[href^="shelf.css"]'); if (!css.sheet) await new Promise(r => { css.addEventListener('load', r); css.addEventListener('error', r); setTimeout(r, 6000); }); }
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q = new URLSearchParams(location.search), want = q.get('lang');
 const inside = parent !== self, tell = m => parent.postMessage({ shelf: m, n: q.get('n') }, location.origin);
@@ -157,6 +159,9 @@ function appear() {
   mode = 'shelf'; app.dataset.mode = 'shelf'; hov = near = -1; field.value = ''; layout(); search();
   slots.scrollLeft = sc = Math.round(books[cur].sx - W / 2); sc = slots.scrollLeft; books.forEach(b => { b.p = slot(b); draw(b); b.el.style.setProperty('--d', Math.abs(b.pos - books[cur].pos) * 55 + 'ms'); });
   $('#shelf').inert = false; $('#shelf').focus({ preventScroll: true }); say(cur);
+  // until the visitor touches it, the current language stays in the middle
+  const till = performance.now() + 1500, stop = new AbortController(); let mine = true; for (const t of ['pointerdown', 'touchstart', 'wheel', 'keydown']) addEventListener(t, () => { mine = false; }, { passive: true, capture: true, signal: stop.signal });
+  const keep = () => { if (!mine || !swipe || mode !== 'shelf' || match >= 0 || performance.now() > till) return stop.abort(); const to = Math.round(books[cur].sx - W / 2); if (Math.abs(slots.scrollLeft - to) > 2) slots.scrollLeft = to; requestAnimationFrame(keep); }; requestAnimationFrame(keep);
   scene.classList.remove('soon'); scene.classList.add('come');
   setTimeout(() => { if (mode === 'shelf' && hov < 0) { near = cur; stack(); lift(cur, 620); } }, calm ? 0 : 420);
   setTimeout(() => { scene.classList.remove('come'); books.forEach(pic); }, 1300);
