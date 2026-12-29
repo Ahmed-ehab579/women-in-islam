@@ -38,12 +38,13 @@ function wrong(a, b, max) {
   return row[b.length];
 }
 
-export function reader({ stem, same: SAME, sayings: SAYINGS, small: SMALL, hadith, show } = EN) {
+/* cut: takes a joined article off a word, where a language has them (js/search-it.js: "l’Islam" is "Islam") */
+export function reader({ stem, same: SAME, sayings: SAYINGS, small: SMALL, hadith, show, cut = w => w } = EN) {
   const seen = new Map();                                                 // how the book writes a word, with its accents and capitals
   const book = new Map();                                                 // every word of the book, and how often it stands there
   /* the words of a text: [from, to, the word, its family] */
   function words(t, own) {
-    return [...t.matchAll(/[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}'’‘`:]*[\p{L}\p{N}\p{M}])?/gu)].map(m => { const w = flat(m[0]); if (own) { book.set(w, (book.get(w) || 0) + 1); if (!seen.has(w)) seen.set(w, m[0]); } return [m.index, m.index + m[0].length, w, stem(w)]; });
+    return [...t.matchAll(/[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}'’‘`:]*[\p{L}\p{N}\p{M}])?/gu)].map(m => { const w = flat(cut(m[0])); if (own) { book.set(w, (book.get(w) || 0) + 1); if (!seen.has(w)) seen.set(w, m[0]); } return [m.index, m.index + m[0].length, w, stem(w)]; });
   }
   let families = null;
   /* a word that is being typed ("divo") finds what starts with it; a whole word finds its family ("man" does not find "many") */
