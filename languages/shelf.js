@@ -6,7 +6,7 @@ import { find } from './search.js';
 const $ = s => document.querySelector(s), app = $('#app'), scene = $('#scene'), slots = $('#slots');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q = new URLSearchParams(location.search), want = q.get('lang');
-const inside = parent !== self, tell = m => parent.postMessage({ shelf: m }, location.origin);
+const inside = parent !== self, tell = m => parent.postMessage({ shelf: m, n: q.get('n') }, location.origin);
 let hero = q.has('hero'), air = !inside || hero;       // the book travels between the homepage and the shelf; otherwise it stays with the others
 const cover = l => `covers/${l.id}.webp`;
 const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', true); dots.innerHTML = LANGS.map(() => '<i></i>').join(''); $('#shelf').append(dots);
@@ -212,7 +212,7 @@ books.forEach(b => b.el.classList.toggle('flat', b.i !== cur)); if (!air) app.da
 { const odd = ['ar', 'ur', 'bn', 'zh', 'ja'], used = LANGS.filter(l => odd.includes(l.id)).map(l => l.title.replace('<br>', '') + l.name + l.t[0] + FIND[l.id].join('')).join('');
   const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Bengali:wght@500&family=Noto+Serif+JP:wght@500&family=Noto+Serif+SC:wght@500&display=swap&text=' + encodeURIComponent([...new Set(used)].sort().join('')); document.head.append(f); }
 addEventListener('resize', () => { if (document.activeElement === field && innerWidth === W) return; layout(); }); /* a phone keyboard is not a new screen size */
-addEventListener('message', e => { if (e.source === parent && e.origin === location.origin) { if (e.data === 'wait' && mode !== 'shelf') { app.dataset.mode = 'wait'; $('#shelf').inert = false; say(phone ? cur : -1); }
+addEventListener('message', e => { if (inside && e.origin === location.origin) { if (e.data === 'wait' && mode !== 'shelf') { app.dataset.mode = 'wait'; $('#shelf').inert = false; say(phone ? cur : -1); }
   if (e.data === 'open' || e.data === 'open-hero') { const h = e.data === 'open-hero'; if (h !== hero) { hero = air = h; app.dataset.mode = h ? 'hero' : 'leaving'; layout(); } open(); }
   if (e.data === 'close') leave(); } });
 if (inside) tell('hello');
@@ -221,4 +221,4 @@ function leave() { if (mode === 'shelf') busy ? setTimeout(leave, 60) : choose(c
 // Wide screens: the words in their own letters, the book that flies and the ribbons, but not longer than a moment
 const latin = $('#latin'), letters = () => Promise.race([latin.media === 'all' ? Promise.resolve() : new Promise(r => latin.addEventListener('load', () => setTimeout(r))), new Promise(r => setTimeout(r, 1200))]).then(() => document.fonts.load('500 30px "EB Garamond"')).catch(() => {});
 const pics = () => [...books.map(b => b.rb.src), cover(LANGS[cur])].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); });
-(phone ? Promise.resolve() : Promise.race([Promise.all([letters(), ...pics()]), new Promise(r => setTimeout(r, 2500))])).then(() => inside ? tell('ready') : open());
+(phone ? Promise.resolve() : Promise.race([Promise.all([letters(), ...pics()]), new Promise(r => setTimeout(r, 2500))])).then(() => { window.shelfReady = true; inside ? tell('ready') : open(); });

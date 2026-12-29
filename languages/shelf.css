@@ -73,6 +73,8 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer;
 .find label { position:absolute; inset-inline-start:calc(8*var(--u)); display:grid; color:var(--primary); cursor:text; } .find label svg { width:calc(30*var(--u)); }
 .find input { width:100%; height:100%; border:0; background:none; outline:none; text-align:center; padding:0 calc(56*var(--u)); font:500 calc(60*var(--u))/1.3 var(--serif); color:var(--dark); caret-color:var(--primary); cursor:text; }
 .find input::placeholder { color:var(--dark); opacity:1; font-size:calc(46*var(--u)); } .find input.named::placeholder { font-size:calc(64*var(--u)); } .find input.in { animation:in .28s cubic-bezier(.2,.7,.2,1); } .find.typed input { animation:none; }
+/* wide screens (Figma 913:7357): a larger glass, the line always terracotta, a quieter hint */
+#app:not(.phone) .find { border-color:var(--primary); } #app:not(.phone) .find label { inset-inline-start:calc(3*var(--u)); } #app:not(.phone) .find label svg { width:calc(40*var(--u)); } #app:not(.phone) #hint { color:#938c88; }
 /* one line under it: how to search, then the language that Enter opens, or that nothing was found */
 #hint, #go, #none { position:absolute; top:calc(100% + 6*var(--u)); left:50%; translate:-50% 0; height:calc(34*var(--u)); display:flex; align-items:center; white-space:nowrap; font:500 max(14px,calc(16*var(--u)))/1 var(--sans); color:#6a5a52; }
 #go { gap:calc(8*var(--u)); padding:0 calc(14*var(--u)); color:var(--primary); font:600 max(16px,calc(20*var(--u)))/1 var(--serif); } #go b { font-weight:600; } #go svg { width:calc(22*var(--u)); } #none { color:var(--primary); }

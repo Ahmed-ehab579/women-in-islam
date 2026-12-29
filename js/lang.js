@@ -71,21 +71,22 @@ if (home) { let n = 0; const wait = setInterval(() => { if (window.story || ++n 
 const face = () => { if (window.story) window.story.face?.(cur); };       // when the book is made later, it asks for the language itself
 
 /* ---------- the shelf ---------- */
-let view = null, state = '', wasInert = [];
+let view = null, state = '', wasInert = [], turn = 0;
 const post = m => view?.contentWindow?.postMessage(m, location.origin);
 const port = () => root.classList.contains('is-portrait'), atHero = () => home && window.story?.at === 'hero';
 function make() {                                         // prepared before the click: when the phone's menu opens, or the pointer comes over the button
   if (view) return;
   const dialog = document.createElement('iframe');
   dialog.className = 'lang-view'; dialog.title = 'Choose your language'; dialog.tabIndex = -1; dialog.setAttribute('aria-hidden', true);
-  dialog.src = `${base}languages/?lang=${cur}${home ? '&home=1' : ''}${atHero() && !port() ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
+  dialog.src = `${base}languages/?n=${++turn}&lang=${cur}${home ? '&home=1' : ''}${atHero() && !port() ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
 }
-let wanted = false, shown = false, slow = 0;
+let wanted = false, shown = false, slow = 0, ask = 0;
+const ready = () => { if (state !== 'loading') return; state = 'ready'; if (wanted) start(); };
 function show() {
   if (wanted) return;
   make(); wanted = true; btn.classList.add('is-busy'); clearTimeout(slow); slow = setTimeout(() => { if (wanted && state === 'loading') location.assign(base + 'languages/?lang=' + cur); }, port() ? 20000 : 9000);
   if (port()) { reveal(); post('wait'); }                 // a phone answers the tap at once: the page and its title first, the books as soon as they are there
-  if (state === 'ready') start();
+  if (state === 'ready') start(); else ask = setInterval(() => { if (state !== 'loading') return clearInterval(ask); try { if (view.contentWindow.shelfReady) ready(); } catch {} }, 120);      // does not depend on the message alone
 }
 function reveal() {
   if (shown) return; shown = true;
@@ -102,15 +103,16 @@ function end() {
   wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
   if (picked) history.state?.lang ? addEventListener('popstate', () => dispatchEvent(new Event('lang-picked')), { once: true }) : dispatchEvent(new Event('lang-picked'));
   if (history.state?.lang) history.back();
-  btn.focus({ preventScroll: true });
+  (btn.closest('[inert]') ? document.getElementById('menu-btn') : btn).focus({ preventScroll: true });      // the menu may have folded meanwhile
   if (!home && picked) toast(); picked = false;
 }
 let picked = false;
 addEventListener('message', async e => {
-  if (!view || e.source !== view.contentWindow || e.origin !== location.origin || !e.data?.shelf) return;
+  // the shelf is known by its number, not by e.source: Safari gives another e.source for a message sent after a promise, and the books never came
+  if (!view || e.origin !== location.origin || !e.data?.shelf || e.data.n && +e.data.n !== turn) return;
   const m = e.data.shelf;
   if (m === 'hello') { if (shown && state === 'loading') post('wait'); }
-  else if (m === 'ready') { state = 'ready'; if (wanted) start(); }
+  else if (m === 'ready') ready();
   else if (m === 'done') end();
   else if (m.choose && m.choose !== cur) {
     picked = true; try { localStorage.setItem(KEY, m.choose); } catch {}

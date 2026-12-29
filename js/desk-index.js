@@ -76,5 +76,14 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
   }, true);
   addEventListener('resize', () => { if (isOpen && document.documentElement.classList.contains('is-portrait')) set(false); });
   addEventListener('search-opens', () => set(false));
+  /* the open menu folds back when the mouse has left the header. It waits while a panel (Index, search, bookmarks) is open, and for someone moving with the Tab key */
+  const nav = head.querySelector('.head-nav'), menu = head.querySelector('#menu-btn'); let fold = 0, keys = false;
+  addEventListener('keydown', e => { if (e.key === 'Tab') keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true);
+  const foldSoon = () => { clearTimeout(fold); fold = setTimeout(() => {
+    if (document.documentElement.classList.contains('is-portrait') || head.matches('.is-collapsed, .has-index') || nav.matches(':hover') || keys && nav.contains(document.activeElement)) return;
+    menu.click();
+  }, 450); };
+  nav.addEventListener('pointerleave', mouse(foldSoon)); nav.addEventListener('pointerenter', () => clearTimeout(fold));
+  let had = false; new MutationObserver(() => { const has = head.classList.contains('has-index'); if (had && !has) foldSoon(); had = has; }).observe(head, { attributes: true, attributeFilter: ['class'] });      // a panel has just closed
   return { close: () => set(false) };
 }
