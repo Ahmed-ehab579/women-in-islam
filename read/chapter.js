@@ -6,6 +6,7 @@ import { initPhoneMenu } from '../js/phone-menu.js';
 import { initDeskIndex } from '../js/desk-index.js';
 import { initMarks, store, toggle } from '../js/marks.js';
 import { initSearch } from '../js/search.js';
+import { t } from '../js/words.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const toc = $('#toc'), btn = $('#toc-btn'), list = $('#toc-card'), pop = $('#pop');
 const sections = $$('article > section'), titles = sections.map(s => s.querySelector('.acc b').textContent), body = s => s.querySelector('.body');
@@ -42,12 +43,12 @@ function update() {
     const s = sections[cur], r = s.getBoundingClientRect(), rest = cur === sections.length - 1 ? innerHeight * .9 - line : 0;
     p = (cur + (isOpen(s) ? Math.min(1, Math.max(0, (line - r.top) / Math.max(1, r.height - rest))) : 0)) / sections.length;
   }
-  const ring = $('#prog'); ring.style.strokeDashoffset = 1 - p; ring.style.opacity = p > .004 ? 1 : 0; $('#side-prog').style.transform = `scaleX(${p})`; $('#side-of').textContent = cur < 0 ? `${sections.length} sections` : `Section ${cur + 1} of ${sections.length}`;
+  const ring = $('#prog'); ring.style.strokeDashoffset = 1 - p; ring.style.opacity = p > .004 ? 1 : 0; $('#side-prog').style.transform = `scaleX(${p})`; $('#side-of').textContent = cur < 0 ? t('{n} sections', { n: sections.length }) : t('Section {n} of {all}', { n: cur + 1, all: sections.length });
   // the round button: from the end of the banner until the next chapter comes up, so it never covers that arrow
   const show = $('.banner').getBoundingClientRect().bottom < innerHeight * .5 && pn.getBoundingClientRect().top > innerHeight - 40;
   if (show !== toc.classList.contains('on')) { toc.classList.toggle('on', show); toc.inert = !show; if (!show) openList(false); }
   $$('.side a, #toc-card a').forEach(a => { const k = +a.hash.slice(2) - 1, on = k === cur; a.classList.toggle('read', k < cur); a.classList.toggle('now', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
-  const now = cur < 0 ? 'Sections' : `Sections. You are in ${cur + 1} of ${sections.length}: ${titles[cur]}`; if ($('#toc-now').textContent !== now) $('#toc-now').textContent = now;
+  const now = cur < 0 ? t('Sections') : t('Sections. You are in {n} of {all}: {name}', { n: cur + 1, all: sections.length, name: titles[cur] }); if ($('#toc-now').textContent !== now) $('#toc-now').textContent = now;
   // the name beside the button: from the moment a section starts until its beginning has gone off the top
   const at = cur < 0 || end ? 1e9 : sections[cur].getBoundingClientRect().top; nameTag(show && at > -innerHeight * .3 && at < 1e9 ? titles[cur] : '');
   ending(); remember(cur);
@@ -70,7 +71,7 @@ let from = null;
 function closeRef(back) { if (!from) return; pop.hidden = true; from.classList.remove('on'); if (back) from.focus({ preventScroll: true }); from = null; }
 function openRef(a) {
   const same = from === a; closeRef(); if (same) return;
-  from = a; a.classList.add('on'); $('#pop-t').textContent = 'Reference ' + a.textContent; $('#pop-b').innerHTML = $(a.hash + ' .nt').innerHTML;
+  from = a; a.classList.add('on'); $('#pop-t').textContent = t('Reference {n}', { n: a.textContent }); $('#pop-b').innerHTML = $(a.hash + ' .nt').innerHTML;
   pop.hidden = false; $('#pop-b').scrollTop = 0;
   const r = a.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, mid = r.left + r.width / 2, W = document.documentElement.clientWidth;
   const left = Math.min(W - w - 16, Math.max(16, mid - w / 2)), up = r.bottom + 14 + h > innerHeight && r.top - h - 14 > 90;
@@ -145,7 +146,7 @@ if (self === top) { const near = new IntersectionObserver(es => { if (!es.some(e
 /* header: folds to a square like on the homepage. Every chapter page starts with it closed */
 const menuBtn = $('#menu-btn');
 function setMenu(open) {
-  head.classList.toggle('is-collapsed', !open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); $('#nav-body').inert = !open;
+  head.classList.toggle('is-collapsed', !open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? t('Close menu') : t('Open menu')); $('#nav-body').inert = !open;
 }
 setMenu(false); menuBtn.onclick = () => setMenu(head.classList.contains('is-collapsed')); $('.menu-label').onclick = () => setMenu(true);
 const fitPanel = () => document.body.style.setProperty('--s', Math.min(1, (document.documentElement.clientWidth - 96) / 1300, innerHeight / 724)); fitPanel(); addEventListener('resize', fitPanel);
@@ -159,7 +160,7 @@ const deskIndex = initDeskIndex({ ...menus, onToggle: closeRef });
 initMarks({ CHAPTERS, here: HERE + 1, goHere: id => id ? goTo(id) : scrollTo({ top: 0 }), phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: closeRef });
 initSearch({ CHAPTERS, phone: phoneMenu, here: HERE + 1, goHere: id => id ? goTo(id) : scrollTo({ top: 0 }), onToggle: closeRef });
 const ribbons = sections.map((s, i) => {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'mark'; b.setAttribute('aria-label', 'Bookmark this section: ' + titles[i]);
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mark'; b.setAttribute('aria-label', t('Bookmark this section: {name}', { name: titles[i] }));
   b.innerHTML = '<svg viewBox="0 0 20 44" aria-hidden="true"><path d="M.7 0h18.6v32l-9.3-7.500-9.300 7.500z"/></svg>'; b.onclick = () => toggle(HERE + 1, i + 1);
   s.querySelector('h2').append(b); s.querySelector('.acc b').id = `t${i + 1}`; s.setAttribute('aria-labelledby', `t${i + 1}`); return b;
 });

@@ -2,15 +2,16 @@
 const SEND_URL = '';   // where messages are posted as JSON. Empty: nothing is sent yet.
 const VIDEO = '';      // e.g. 'assets/video/contact.mp4'. Empty: the still photo.
 
+import { t } from './words.js';
 const sheet = document.getElementById('contact'), flow = sheet.querySelector('.c-left'), count = sheet.querySelector('.c-count');
 const steps = [...sheet.querySelectorAll('.c-step')];
 const answers = {};
 let step = 0, busy = false;
 
 const rules = {
-  name: v => v ? '' : 'Please tell us your name.',
-  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Please enter a full email address.',
-  message: v => v ? '' : 'Please write a short message.',
+  name: v => v ? '' : t('Please tell us your name.'),
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : t('Please enter a full email address.'),
+  message: v => v ? '' : t('Please write a short message.'),
 };
 
 steps.forEach((el, i) => { el.inert = i !== 0; });
@@ -44,13 +45,13 @@ async function advance() {
   if (field.name === 'name') sheet.querySelectorAll('[data-name]').forEach(n => { n.textContent = value.split(/\s+/)[0]; });
   if (step === 2 && SEND_URL) {
     const button = form.querySelector('.c-btn');
-    busy = true; button.disabled = true; button.textContent = 'Sending…';
+    busy = true; button.disabled = true; button.textContent = t('Sending…');
     try {
       const reply = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers) });
       if (!reply.ok) throw new Error(reply.status);
     } catch {
-      complain(field, 'It could not be sent. Please try again.'); return;
-    } finally { busy = false; button.disabled = false; button.textContent = 'Send'; }
+      complain(field, t('It could not be sent. Please try again.')); return;
+    } finally { busy = false; button.disabled = false; button.textContent = t('Send'); }
   }
   show(step + 1);
 }

@@ -3,6 +3,7 @@
 // Every string is here: one language swap = one file.
 
 import { CHAPTERS } from './chapters.js';
+import { t, lang } from './words.js';
 export { CHAPTERS };
 
 export const PAGE_W = 576, PAGE_H = 755.387;
@@ -10,17 +11,17 @@ const SERIF = '"EB Garamond", Georgia, serif', SANS = 'Manrope, system-ui, sans-
 const HEAD = '#5e3d32', INK = '#4d4845', PRIMARY = '#953d25', TITLE = '#4a2a20', MUTED = '#6d6763';
 
 export const SUMMARY = {
-  kicker: 'Book Summary',
-  title: 'What’s it about ?',
-  body: 'A conference, a bold claim, and the question that started this book. What do religious texts say about women’s rights, and how have custom and interpretation shaped the answers? The chapters that follow explore those questions through marriage, inheritance, and the veil.',
+  kicker: t('Book Summary'),
+  title: t('What’s it about ?'),
+  body: t('A conference, a bold claim, and the question that started this book. What do religious texts say about women’s rights, and how have custom and interpretation shaped the answers? The chapters that follow explore those questions through marriage, inheritance, and the veil.'),
 };
 export const BACK = {
-  label: 'About the book',
-  hook: 'Three traditions. One question. What do the texts really say about women?',
-  blurb: 'Comparing the Bible, the Talmud and the Qur’an on Eve, education, marriage, divorce, inheritance and the veil, this short, clear study separates long-held myths from what the scriptures actually teach.',
-  authorLabel: 'About the author',
+  label: t('About the book'),
+  hook: t('Three traditions. One question. What do the texts really say about women?'),
+  blurb: t('Comparing the Bible, the Talmud and the Qur’an on Eve, education, marriage, divorce, inheritance and the veil, this short, clear study separates long-held myths from what the scriptures actually teach.'),
+  authorLabel: t('About the author'),
   author: 'Dr. Sherif Abdel Azeem',
-  bio: 'Received his Ph.D. in Electrical and Computer Engineering from Queen’s University, Kingston, Ontario, in 1995, with research in pattern recognition and machine learning. He is the founder and chairman of Resala, an Egyptian charitable NGO.',
+  bio: t('Received his Ph.D. in Electrical and Computer Engineering from Queen’s University, Kingston, Ontario, in 1995, with research in pattern recognition and machine learning. He is the founder and chairman of Resala, an Egyptian charitable NGO.'),
 };
 
 const url = n => new URL('../assets/book/' + n, import.meta.url).href;
@@ -119,12 +120,12 @@ function contentsPage(x, a, selected, hover) {
   deco(x, a.cloud, [215, -2, 371, 212], .19);
   deco(x, a.cloud, [-105, 516, 518, 296], .2);
   // the leaves and the berries are not printed: they are HTML over the page, so they can move
-  x.fillStyle = HEAD; font(x, `500 32px ${SERIF}`, -.64); x.fillText('Contents', 41, base(91, 32, 32, GA));
-  CHAPTERS.forEach(({ t }, i) => {
+  x.fillStyle = HEAD; font(x, `500 32px ${SERIF}`, -.64); x.fillText(t('Contents'), 41, base(91, 32, 32, GA));
+  CHAPTERS.forEach(({ t: name }, i) => {
     const { x: cx, y: top } = ENTRY(i), on = i === selected, lit = on || i === hover, n = String(i + 1).padStart(2, '0');
     const title = base(top + (on ? .9 : 0), on ? 22 : 19, 20, GA);
     x.fillStyle = lit ? PRIMARY : INK; font(x, `${on ? 600 : 500} 20px ${SERIF}`);
-    x.fillText(t, cx + 24, title);
+    x.fillText(name, cx + 24, title);
     const cap = x.measureText('H').actualBoundingBoxAscent;
     // the small number sits half way up the title's capitals
     x.fillStyle = lit ? PRIMARY : MUTED; font(x, `500 ${on ? 12.8 : 11}px ${SANS}`);
@@ -142,7 +143,7 @@ function linkPlace(x) {
   if (inkEnd.low) return inkEnd.low;
   x.save(); x.globalAlpha = 0;
   CHAPTERS.forEach(c => {
-    font(x, `500 19px ${SERIF}`); const timeW = x.measureText(c.m + ' min read').width;
+    font(x, `500 19px ${SERIF}`); const timeW = x.measureText(t('{n} min read', { n: c.m })).width;
     font(x, `500 35.55px ${SERIF}`, -1.12); const after = para(x, c.t, 61.5, 262.9, 471 - timeW - 14, 50.6, 35.55, GA);
     font(x, `400 24.9px ${SERIF}`); inkEnd.low = Math.max(inkEnd.low || 0, para(x, c.s, 61.5, after + 22.3, 471, 38.4, 24.9, GA));
   });
@@ -150,12 +151,13 @@ function linkPlace(x) {
   return inkEnd.low;
 }
 function drawLink(x) {
-  const left = 340, top = linkPlace(x) + 28;
-  x.fillStyle = PRIMARY; font(x, `600 22.6px ${SERIF}`); x.fillText('Read the chapter', left, base(top + 8.5, 27, 22.6, GA));
-  x.save(); x.translate(left + 164, top + 14.5 + 8.5); x.scale(1.34, 1.34); x.translate(4, 4 - 8.5);
+  const top = linkPlace(x) + 28, words = t('Read the chapter'); font(x, `600 22.6px ${SERIF}`);
+  const more = lang === 'en' ? 0 : x.measureText(words).width - x.measureText('Read the chapter').width, left = 340 - more;      // it ends in the same place in every language
+  x.fillStyle = PRIMARY; x.fillText(words, left, base(top + 8.5, 27, 22.6, GA));
+  x.save(); x.translate(left + more + 164, top + 14.5 + 8.5); x.scale(1.34, 1.34); x.translate(4, 4 - 8.5);
   x.fill(new Path2D('M0 5.1V3.72H11.13L8.26.85L9.11 0L13.52 4.41L9.11 8.83L8.26 7.98L11.14 5.1H0Z'));
   x.restore();
-  x.fillStyle = '#4d4845'; x.fillRect(left, top + 43, 188, 1);
+  x.fillStyle = '#4d4845'; x.fillRect(left, top + 43, 188 + more, 1);
 }
 /* wide screens: the link stands in one place on every page, under the longest summary */
 const DESK = { L: 118, W: 379, num: 104, title: 233, link: 24 };
@@ -176,7 +178,7 @@ export function drawChapterInk(canvas, k, i) {
     // sizes and baselines from the Figma frame (Section 6), in page px
     x.fillStyle = PRIMARY; font(x, `400 129.3px ${SERIF}`, -7); x.fillText(String(i + 1).padStart(2, '0'), 51.5, 232.8);
     font(x, `500 19px ${SERIF}`);
-    const time = c.m + ' min read', timeW = x.measureText(time).width;
+    const time = t('{n} min read', { n: c.m }), timeW = x.measureText(time).width;
     x.fillStyle = HEAD; font(x, `500 35.55px ${SERIF}`, -1.12);
     const after = para(x, c.t, L, 262.9, RIGHT - L - timeW - 14, 50.6, 35.55, GA);
     x.fillStyle = MUTED; font(x, `500 19px ${SERIF}`);
@@ -191,7 +193,7 @@ export function drawChapterInk(canvas, k, i) {
   x.save(); x.globalAlpha = .28; x.fillStyle = PRIMARY; font(x, `400 140px ${SERIF}`, -8.4); x.fillText(String(i + 1).padStart(2, '0'), DESK.L - 4, base(DESK.num, 112, 140, GA)); x.restore();
   x.fillStyle = HEAD; const after = deskTitle(x, c.t);
   x.fillStyle = '#5a5755'; font(x, `400 19px ${SERIF}`); para(x, c.s, DESK.L, after + 26, DESK.W, 27.55, 19, GA);
-  const time = c.m + ' min read'; x.fillStyle = MUTED; font(x, `500 12.5px ${SANS}`); x.fillText(time, DESK.L + DESK.W - x.measureText(time).width, base(top + 10, 23, 18, GA));
+  const time = t('{n} min read', { n: c.m }); x.fillStyle = MUTED; font(x, `500 12.5px ${SANS}`); x.fillText(time, DESK.L + DESK.W - x.measureText(time).width, base(top + 10, 23, 18, GA));
 }
 
 function chapterPage(x, a) {

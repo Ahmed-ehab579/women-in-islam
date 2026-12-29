@@ -53,3 +53,4 @@ button.ic:hover svg, button.ic[aria-expanded="true"] svg { stroke: #953d25; } bu
 @media (max-width: 999px) { .toc.on ~ .mk-toast:has(> button[hidden]):not(:has(p button)) { padding: 11px 24px; max-width: min(287px, calc(100vw - 116px)); } }
 body:has(.pmenu.open:not(.deep)) .mk-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }      /* above the two buttons at the foot of the phone menu */
 body:has(.pmenu.deep.marks) .mk-toast { bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important; }      /* above the note at the foot of My bookmarks */
+@media (max-width: 480px) { html:not([lang="en"]) .mk-toast { padding: 4px 4px 4px 16px; font-size: 15px; } html:not([lang="en"]) .mk-toast p { padding-right: 0; line-height: 1.45; } }      /* longer words than in English: one line on most phones, and room for two on the smallest */

@@ -1,6 +1,7 @@
 /* How the search understands words (js/search.js): "divorced" finds "divorce", "hijab" finds "veil", "inheritence" finds "inheritance". */
+import { t as tr } from './words.js';
 /* small letters, no accents, no apostrophes: "Quran" finds "Qur’an" */
-const flat = t => t.normalize('NFD').replace(/[\u0300-\u036f'’‘`]/g, '').toLowerCase();
+export const flat = t => t.normalize('NFD').replace(/[\u0300-\u036f'’‘`]/g, '').toLowerCase();
 /* one form for the whole family of a word */
 const FAMILY = { women: 'woman', men: 'man', wives: 'wife', children: 'child', lives: 'life', daughters: 'daughter', marriage: 'marri', marry: 'marri', married: 'marri', marries: 'marri', marrying: 'marri', beaten: 'beat', taught: 'teach', bred: 'breed', gave: 'give', given: 'give' };
 function stem(w) {
@@ -23,6 +24,8 @@ const SAME = {
 const SAYINGS = ['hadith', 'hadeeth', 'hadiths', 'ahadith', 'sunnah', 'sunna'];                 // they find the sayings of the Prophet
 const SMALL = new Set('a an and are as at be been but by can did do does for from had has have how i if in into is it its of on or she he so than that the their them then there these they this to was were what when where which who whom why will with would'.split(' '));
 
+const EN = { stem, same: SAME, sayings: SAYINGS, small: SMALL, hadith: 'hadith', show: w => w.replace('quran', 'Qur’an') };      // another language brings its own: js/search-es.js
+
 /* how many letters are wrong, missing, extra or swapped; stops counting after max */
 function wrong(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return 9;
@@ -35,7 +38,7 @@ function wrong(a, b, max) {
   return row[b.length];
 }
 
-export function reader() {
+export function reader({ stem, same: SAME, sayings: SAYINGS, small: SMALL, hadith, show } = EN) {
   const book = new Map();                                                 // every word of the book, and how often it stands there
   /* the words of a text: [from, to, the word, its family] */
   function words(t, own) {
@@ -47,9 +50,9 @@ export function reader() {
     families ||= new Set([...book.keys()].map(stem));
     const known = book.has(w) || families.has(stem(w)), begins = !known && w.length > 1 && [...book.keys()].some(x => x.startsWith(w));
     const same = SAME[w] || SAME[w.replace(/s$/, '')], kin = new Set([...(known ? [stem(w)] : []), ...(same ? same[0].map(stem) : [])]);
-    if (SAYINGS.includes(w)) return { kind: 'h', fits: x => x[3] === 'hadith', note: 'Showing the sayings of the Prophet Muhammad (hadith).' };
+    if (SAYINGS.includes(w)) return { kind: 'h', fits: x => x[3] === hadith, note: tr('Showing the sayings of the Prophet Muhammad (hadith).') };
     if (!kin.size && !begins) return null;
-    return { fits: x => kin.has(x[3]) || (begins || known && w.length > 4) && x[2].startsWith(w), note: same?.[1] && !known ? `The book’s word for “${w}” is <b>“${same[0][0].replace('quran', 'Qur’an')}”</b>.` : '' };
+    return { fits: x => kin.has(x[3]) || (begins || known && w.length > 4) && x[2].startsWith(w), note: same?.[1] && !known ? tr('The book’s word for “{q}” is <b>“{word}”</b>.', { q: show(w), word: show(same[0][0]) }) : '' };
   }
   function guess(w) {
     if (w.length > 2) { const k = [...Object.keys(SAME), ...SAYINGS].find(k => k.startsWith(w)); if (k) return [k, false]; }     // "hija" on the way to "hijab"
@@ -65,7 +68,7 @@ export function reader() {
     let list = [...new Set(words(q).map(x => x[2]))]; const main = list.filter(w => !SMALL.has(w)); list = main;
     const notes = [], terms = list.map(w => {
       let t = term(w);
-      if (!t) { const g = guess(w); if (g) { t = term(g[0]); if (t && g[1]) t = { ...t, note: `Showing results for <b>“${g[0]}”</b>.` + (t.note ? ' ' + t.note : '') }; } }
+      if (!t) { const g = guess(w); if (g) { t = term(g[0]); if (t && g[1]) t = { ...t, note: tr('Showing results for <b>“{word}”</b>.', { word: g[0] }) + (t.note ? ' ' + t.note : '') }; } }
       t ||= { fits: () => false }; if (t.note) notes.push(t.note);
       return { ...t, in: ws => ws.some(t.fits) };
     });

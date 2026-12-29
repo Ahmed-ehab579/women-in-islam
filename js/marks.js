@@ -2,7 +2,8 @@
    Both are kept as numbers (chapter, section, block), never as words, so they also fit the same book in another language.
    The pieces: the ribbon on every section title (chapter pages), the "My bookmarks" panel (desktop header, phone menu), and "Continue" on the homepage. */
 import { SECTIONS } from './sections.js';
-const base = new URL('..', import.meta.url).href, KEY = 'wii-marks', PLACE = 'wii-place';
+import { t as tr, site, here as ours } from './words.js';
+const KEY = 'wii-marks', PLACE = 'wii-place';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };   // false: this browser does not let sites keep anything
 const real = (c, s) => Number.isInteger(c) && Number.isInteger(s) && !!SECTIONS[c - 1]?.[s - 1];
@@ -35,27 +36,27 @@ const hide = () => { if (box) { box.classList.remove('on'); box.inert = true; } 
 let openPanel = () => {};
 export function toggle(c, s, inPanel) {
   const on = !store.has(c, s);
-  if (!store.set(c, s, on)) return toast('This browser does not let the site keep bookmarks.');
+  if (!store.set(c, s, on)) return toast(tr('This browser does not let the site keep bookmarks.'));
   const undo = () => store.set(c, s, !on);
-  on ? toast('Saved to', 'Undo', undo, inPanel ? null : { name: 'My bookmarks', go: () => openPanel() }) : toast('Bookmark removed', 'Undo', undo);
+  on ? toast(tr('Saved to'), tr('Undo'), undo, inPanel ? null : { name: tr('My bookmarks'), go: () => openPanel() }) : toast(tr('Bookmark removed'), tr('Undo'), undo);
 }
 
 /* ---- the panel. The same list is drawn in the desktop panel and in the phone menu ---- */
-const placeOf = (CHAPTERS, p) => `${base}read/${CHAPTERS[p.c - 1].p}${p.b ? '#at-' + p.b : p.s ? '#s' + p.s : ''}`, where = p => p.s ? `Section ${p.s} of ${SECTIONS[p.c - 1].length}` : 'From the start';
+const placeOf = (CHAPTERS, p) => `${ours}read/${CHAPTERS[p.c - 1].p}${p.b ? '#at-' + p.b : p.s ? '#s' + p.s : ''}`, where = p => p.s ? tr('Section {n} of {all}', { n: p.s, all: SECTIONS[p.c - 1].length }) : tr('From the start');
 export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIndex }) {
-  const pad = n => String(n).padStart(2, '0'), url = (c, hash) => `${base}read/${CHAPTERS[c - 1].p}${hash}`;
+  const pad = n => String(n).padStart(2, '0'), url = (c, hash) => `${ours}read/${CHAPTERS[c - 1].p}${hash}`;
   const placeUrl = p => placeOf(CHAPTERS, p), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const bodies = [...document.querySelectorAll('[data-marks]')], btn = document.getElementById('marks-btn'), root = document.getElementById('dmarks'), head = document.getElementById('head');
-  bodies.forEach(b => b.insertAdjacentHTML('afterend', '<p class="mk-note"><b aria-hidden="true">*</b>Kept in this browser only, on this device.</p>'));      // always at the foot, the list moves above it (Figma 1009:6906)
+  bodies.forEach(b => b.insertAdjacentHTML('afterend', `<p class="mk-note"><b aria-hidden="true">*</b>${tr('Kept in this browser only, on this device.')}</p>`));      // always at the foot, the list moves above it (Figma 1009:6906)
   function draw() {
     const all = store.list(), p = store.place();
     btn?.classList.toggle('has', all.length > 0);
-    btn?.setAttribute('aria-label', all.length ? `My bookmarks, ${all.length} saved` : 'My bookmarks');
+    btn?.setAttribute('aria-label', all.length ? tr('My bookmarks, {n} saved', { n: all.length }) : tr('My bookmarks'));
     document.querySelectorAll('[data-mark-count]').forEach(n => { n.textContent = all.length || ''; n.hidden = !all.length; });
-    const go = p ? `<h3>Continue reading</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${base}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span>${all.length ? '' : GO}</a>` : '';
+    const go = p ? `<h3>${tr('Continue reading')}</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${site}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span>${all.length ? '' : GO}</a>` : '';
     let last = 0;
-    const rows = all.map(({ c, s }) => { const t = SECTIONS[c - 1][s - 1], first = c !== last; last = c; return `${first ? `${s && c !== all[0].c ? '</ul>' : ''}<h4><span>${pad(c)}</span>${CHAPTERS[c - 1].t}</h4><ul>` : ''}<li><a href="${url(c, '#s' + s)}">${t}</a><button type="button" class="on" data-off="${c}-${s}" aria-label="Remove the bookmark: ${t}">${RIBBON}</button></li>`; }).join('') + (all.length ? '</ul>' : '');
-    const html = '<h3>Saved sections</h3>' + (rows || `<p class="mk-none">${NONE}Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.</p>`);
+    const rows = all.map(({ c, s }) => { const t = SECTIONS[c - 1][s - 1], first = c !== last; last = c; return `${first ? `${s && c !== all[0].c ? '</ul>' : ''}<h4><span>${pad(c)}</span>${CHAPTERS[c - 1].t}</h4><ul>` : ''}<li><a href="${url(c, '#s' + s)}">${t}</a><button type="button" class="on" data-off="${c}-${s}" aria-label="${tr('Remove the bookmark: {name}', { name: t })}">${RIBBON}</button></li>`; }).join('') + (all.length ? '</ul>' : '');
+    const html = `<h3>${tr('Saved sections')}</h3>` + (rows || `<p class="mk-none">${NONE}${tr('Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.')}</p>`);
     bodies.forEach(b => {
       // two parts, each drawn again only when it has changed: the picture of the chapter is not touched when a bookmark goes
       if (!b.firstChild) b.append(document.createElement('div'), document.createElement('div'));
@@ -106,12 +107,12 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
 /* ---- homepage: "Continue" takes the place of "Read for free" once there is somewhere to go back to ---- */
 export function initContinue({ CHAPTERS }) {
   const start = document.querySelector('.hero .btn.fill'); if (!start) return;
-  const go = document.createElement('a'); go.className = 'btn fill'; go.innerHTML = RIBBON + 'Continue'; go.hidden = true; start.before(go);
-  const line = document.createElement('p'); line.className = 'mk-stop'; line.hidden = true; line.innerHTML = '<span></span> <button type="button">Start again</button>'; start.parentNode.after(line);
+  const go = document.createElement('a'); go.className = 'btn fill'; go.innerHTML = RIBBON + tr('Continue'); go.hidden = true; start.before(go);
+  const line = document.createElement('p'); line.className = 'mk-stop'; line.hidden = true; line.innerHTML = `<span></span> <button type="button">${tr('Start again')}</button>`; start.parentNode.after(line);
   line.lastChild.onclick = () => start.click();
   store.on(() => {
     const p = store.place(); go.hidden = line.hidden = !p; start.hidden = !!p; if (!p) return;
-    const t = CHAPTERS[p.c - 1].t; go.href = placeOf(CHAPTERS, p); go.setAttribute('aria-label', `Continue: ${t}. ${where(p)}`);
-    line.firstChild.innerHTML = p.s ? `You stopped at <b>${t}</b>, section ${p.s}.` : `Next chapter: <b>${t}</b>`;
+    const t = CHAPTERS[p.c - 1].t; go.href = placeOf(CHAPTERS, p); go.setAttribute('aria-label', tr('Continue: {name}. {place}', { name: t, place: where(p) }));
+    line.firstChild.innerHTML = p.s ? tr('You stopped at <b>{name}</b>, section {n}.', { name: t, n: p.s }) : tr('Next chapter: <b>{name}</b>', { name: t });
   });
 }

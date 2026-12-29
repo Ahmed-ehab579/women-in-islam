@@ -2,7 +2,7 @@
 // (al-islam.org/node/21181), not copied from it; the client or author should approve them before publishing.
 // p: the chapter's own page, in read/ (made by read-build/chapter.py).
 // Reading time: the chapter's word count, without footnotes, at 200 words a minute.
-export const CHAPTERS = [
+const EN = [
   { t: 'Introduction', m: 5, p: 'chapter-introduction.html', s: 'A 1990 conference in Montreal, where Islam’s treatment of women was fiercely debated, leads the author to ask what each faith really teaches. He compares their original sources, not the behaviour of followers.' },
   { t: 'Eve’s Fault?', m: 2, p: 'chapter-eves-fault.html', s: 'In Genesis, Eve is tempted, then tempts Adam, and childbirth pain follows. The Qur’an blames both equally, never makes Eve the temptress, and says both repented and were forgiven.' },
   { t: 'Eve’s Legacy', m: 7, p: 'chapter-eves-legacy.html', s: 'Jewish and Christian writers, from the Rabbis to Augustine and Luther, held Eve’s guilt against all women. The Qur’an asks the same faith and good deeds of men and women, and promises the same reward.' },
@@ -21,3 +21,5 @@ export const CHAPTERS = [
   { t: 'The Veil', m: 8, p: 'chapter-the-veil.html', s: 'Head covering was long established among Jews and Christians. In the Qur’an, the author says, the veil is neither rank nor submission to men but modesty that protects women.' },
   { t: 'Epilogue', m: 10, p: 'chapter-epilogue.html', s: 'Do Muslim women enjoy these rights today? Often not, the author admits: many societies drifted into restrictive custom or imitation of the West. He calls for those rights to be restored.' },
 ];
+/* another language has its own names and summaries (words.js in its folder) */
+export const CHAPTERS = window.WII?.chapters ? EN.map((c, i) => ({ ...c, ...window.WII.chapters[i] })) : EN;

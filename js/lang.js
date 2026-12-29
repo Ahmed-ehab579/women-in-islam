@@ -1,10 +1,13 @@
 /* The language of the site. A button in the header opens the bookshelf (languages/, laid over the page in a frame), a book is picked, and the site speaks that language.
-   Translated so far: the menu, the first screen and the cover. The chapters are English only, and the site says so (NOTE in languages/langs.js).
+   A finished language (FULL) has its own pages, made by read-build/translate.py: picking it opens the same page there. For the others only the menu, the first screen
+   and the cover are translated, on the English pages, and the site says so (NOTE in languages/langs.js).
    Remembered in this browser only ('wii-lang'). */
 const base = new URL('..', import.meta.url).href, KEY = 'wii-lang', root = document.documentElement;
 const home = !document.body.dataset.chapter, head = document.getElementById('head');
+const FULL = ['es'], PAGE = document.documentElement.lang || 'en';           // the language this page is written in
 const saved = () => { try { return localStorage.getItem(KEY) || 'en'; } catch { return 'en'; } };
-let cur = 'en', data = null;
+if (PAGE !== 'en') try { localStorage.getItem(KEY) || localStorage.setItem(KEY, PAGE); } catch {}      // came straight to a page of this language, from a search for example: it stays the language
+let cur = PAGE, data = null;
 const words = () => data ||= import(base + 'languages/langs.js');
 
 /* ---------- the button: beside the menu button, so it is one tap away on every page ---------- */
@@ -29,11 +32,12 @@ function put(el, words, l) {
   if (l) { el.lang = l.id; el.dir = l.rtl ? 'rtl' : 'ltr'; el.dataset.langOn = ''; } else { el.removeAttribute('lang'); el.removeAttribute('dir'); delete el.dataset.langOn; }
 }
 const FONTS = { ar: 'Amiri:wght@400;700', ur: 'Amiri:wght@400;700', bn: 'Noto+Serif+Bengali:wght@400;500', zh: 'Noto+Serif+SC:wght@400;500', ja: 'Noto+Serif+JP:wght@400;500' };
-let note;
+let note = document.querySelector('.lang-note');        // a finished language has its note in the page
+const sign = name => { btn.querySelector('b').textContent = name.code[0] + name.code.slice(1).toLowerCase(); btn.querySelector('span').textContent = name.name; btn.lang = name.id; btn.setAttribute('aria-label', `${name.t[0]} (${name.name})`); };
 async function apply(id) {
   const { LANGS, SITE, NOTE } = await words(), l = LANGS.find(x => x.id === id && x.id !== 'en'), t = l?.t, w = l && SITE[id];
   cur = l ? id : 'en'; const name = l || LANGS[0];
-  btn.querySelector('b').textContent = name.code[0] + name.code.slice(1).toLowerCase(); btn.querySelector('span').textContent = name.name; btn.lang = name.id; btn.setAttribute('aria-label', `${name.t[0]} (${name.name})`);
+  sign(name);
   root.classList.toggle('lang-other', !!l);
   if (FONTS[cur] && !document.getElementById('font-' + cur)) { const f = document.createElement('link'); f.id = 'font-' + cur; f.rel = 'stylesheet'; f.href = `https://fonts.googleapis.com/css2?family=${FONTS[cur]}&display=swap`; document.head.append(f); }
   const say = (q, x) => put(typeof q === 'string' ? document.querySelector(q) : q, x, l), links = document.querySelectorAll('.links .lnk');
@@ -48,7 +52,7 @@ async function apply(id) {
     say(btns.querySelector('.btn.fill:not([data-go])'), w?.[6]);                    // "Continue", for a returning reader (js/marks.js)
     btns.toggleAttribute('data-lang-on', !!l); btns.dir = l?.rtl ? 'rtl' : 'ltr';
     if (l && !note) { note = document.createElement('p'); note.className = 'lang-note'; btns.after(note); }
-    if (note) { note.hidden = !l; if (l) { note.lang = id; note.dir = l.rtl ? 'rtl' : 'ltr'; note.textContent = NOTE[id]; } }
+    if (note) { note.hidden = !l || FULL.includes(id); if (l) { note.lang = id; note.dir = l.rtl ? 'rtl' : 'ltr'; note.textContent = NOTE[id]; } }
     fit(); document.fonts.ready.then(fit); face();
   }
   root.classList.remove('lang-soon');
@@ -77,7 +81,7 @@ const port = () => root.classList.contains('is-portrait'), atHero = () => home &
 function make() {                                         // prepared before the click: when the phone's menu opens, or the pointer comes over the button
   if (view) return;
   const dialog = document.createElement('iframe');
-  dialog.className = 'lang-view'; dialog.title = 'Choose your language'; dialog.tabIndex = -1; dialog.setAttribute('aria-hidden', true);
+  dialog.className = 'lang-view'; dialog.title = PAGE === 'en' ? 'Choose your language' : btn.getAttribute('aria-label'); dialog.tabIndex = -1; dialog.setAttribute('aria-hidden', true);
   dialog.src = `${base}languages/?n=${++turn}&lang=${cur}${home ? '&home=1' : ''}${atHero() && !port() ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
 }
 let wanted = false, shown = false, slow = 0, ask = 0;
@@ -101,12 +105,15 @@ function start() {
 function end() {
   if (!shown) return; shown = wanted = false; state = ''; clearTimeout(slow); btn.classList.remove('is-busy'); const v = view; view = null;
   wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
+  if (moveTo) { const to = moveTo, go = () => location.replace(to); history.state?.lang ? (addEventListener('popstate', () => setTimeout(go), { once: true }), history.back()) : go(); return; }
   if (picked) history.state?.lang ? addEventListener('popstate', () => dispatchEvent(new Event('lang-picked')), { once: true }) : dispatchEvent(new Event('lang-picked'));
   if (history.state?.lang) history.back();
   (btn.closest('[inert]') ? document.getElementById('menu-btn') : btn).focus({ preventScroll: true });      // the menu may have folded meanwhile
   if (!home && picked) toast(); picked = false;
 }
-let picked = false;
+let picked = false, moveTo = '';
+/* the same page in another language. A chapter that is not there yet: the homepage */
+const pageIn = id => { const link = document.querySelector(`link[rel="alternate"][hreflang="${id}"]`); return base + (id === 'en' ? '' : id + '/') + (home || !link ? '' : 'read/' + location.pathname.split('/').pop()); };
 addEventListener('message', async e => {
   // the shelf is known by its number, not by e.source: Safari gives another e.source for a message sent after a promise, and the books never came
   if (!view || e.origin !== location.origin || !e.data?.shelf || e.data.n && +e.data.n !== turn) return;
@@ -116,8 +123,10 @@ addEventListener('message', async e => {
   else if (m === 'done') end();
   else if (m.choose && m.choose !== cur) {
     picked = true; try { localStorage.setItem(KEY, m.choose); } catch {}
+    const to = FULL.includes(m.choose) ? m.choose : 'en';
+    if (to !== PAGE) { moveTo = pageIn(to); const f = document.createElement('link'); f.rel = 'prefetch'; f.href = moveTo; document.head.append(f); if (PAGE !== 'en' && home) root.classList.add('lang-soon'); }
     if (home) window.story?.show(0);                       // behind the shelf: the first screen, in the new language
-    await apply(m.choose);
+    if (PAGE === 'en') await apply(m.choose); else if (home) window.story?.face?.(m.choose);
   }
 });
 addEventListener('popstate', () => { if (shown && !history.state?.lang) state === 'open' ? post('close') : end(); });
@@ -133,6 +142,7 @@ async function toast() {
   const n = note2 = document.createElement('p'); n.className = 'lang-toast off'; n.lang = cur; n.dir = LANGS.find(l => l.id === cur).rtl ? 'rtl' : 'ltr'; n.setAttribute('role', 'status'); document.body.append(n);
   requestAnimationFrame(() => { n.textContent = NOTE[cur]; n.classList.remove('off'); }); setTimeout(() => { n.classList.add('off'); setTimeout(() => n.remove(), 400); }, 6000);
 }
-if (saved() !== 'en') apply(saved()); else root.classList.remove('lang-soon');
+if (PAGE !== 'en') words().then(({ LANGS }) => sign(LANGS.find(l => l.id === PAGE)));
+else if (saved() !== 'en') apply(saved()); else root.classList.remove('lang-soon');
 /* another tab, or a page kept by the browser's Back, may have changed it */
-addEventListener('pageshow', e => { if (e.persisted && saved() !== cur) apply(saved()); });
+addEventListener('pageshow', e => { if (e.persisted && PAGE === 'en' && saved() !== cur) FULL.includes(saved()) ? location.replace(pageIn(saved())) : apply(saved()); });

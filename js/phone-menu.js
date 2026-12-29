@@ -1,5 +1,6 @@
 /* Phone menu and Index (Figma 732:9139, frames 726:9061 and 726:8849): burger -> menu from the right -> Index on top of it.
    The phone's Back goes one level up. Desktop never sees any of this. */
+import { t as tr, here as ours } from './words.js';
 export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, onToggle }) {
   const box = document.getElementById('pmenu');
   if (!box) return null;
@@ -10,7 +11,7 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
 
   const row = i => `<article class="pm-ch${i === current() ? ' on' : ''}${i === shown ? ' open' : ''}">
     <button class="pm-head" type="button" data-peek="${i}" aria-expanded="${i === shown}"${i === current() ? ' aria-current="true"' : ''}><span class="n">${pad(i)}</span><span class="t">${CHAPTERS[i].t}</span><small>${CHAPTERS[i].m} min</small></button>
-    <div class="pm-more"><div><p>${CHAPTERS[i].s}</p><button class="pm-go" type="button" data-ch="${i}">Read the chapter</button></div></div></article>`;
+    <div class="pm-more"><div><p>${CHAPTERS[i].s}</p><button class="pm-go" type="button" data-ch="${i}">${tr('Read the chapter')}</button></div></div></article>`;
   main.querySelectorAll('.pm-link').forEach((b, n) => b.style.setProperty('--n', n));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function draw() {
@@ -79,7 +80,7 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
       shown = shown === +d.peek ? -1 : +d.peek;
       list.querySelectorAll('.pm-list > *').forEach(el => el.style.setProperty('--n', 0));
       list.querySelectorAll('.pm-ch').forEach(r => { const h = r.querySelector('.pm-head'), o = +h.dataset.peek === shown; r.classList.toggle('open', o); h.setAttribute('aria-expanded', o); });
-      follow(b.closest('.pm-ch')); if (shown >= 0) setTimeout(() => window.warmUp?.(new URL(`../read/${CHAPTERS[shown]?.p}`, import.meta.url).href), 850);   // after the line has opened
+      follow(b.closest('.pm-ch')); if (shown >= 0) setTimeout(() => window.warmUp?.(new URL(`read/${CHAPTERS[shown]?.p}`, ours).href), 850);   // after the line has opened
     }
   });
   return { openIndex: () => { sub = 'index'; go(2); }, openMarks: () => { sub = 'marks'; go(2); }, close: () => back(0), isOpen: () => level > 0 };

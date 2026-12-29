@@ -20,11 +20,13 @@
   <link rel="stylesheet" href="css/contact.css?v=3">
   <link rel="stylesheet" href="css/menu.css?v=7">
   <link rel="stylesheet" href="css/desk-index.css?v=8">
-  <link rel="stylesheet" href="css/marks.css?v=5">
+  <link rel="stylesheet" href="css/marks.css?v=6">
   <link rel="stylesheet" href="css/search.css?v=9">
   <link rel="stylesheet" href="css/transitions.css">
-  <link rel="stylesheet" href="css/lang.css?v=3">
-  <script>/* another language was chosen before: its words come first (js/lang.js) */ try { const l = localStorage.getItem('wii-lang'); if (l && l !== 'en') { const c = document.documentElement.classList; c.add('lang-soon', 'lang-other'); setTimeout(() => c.remove('lang-soon'), 2500); } } catch {}</script>
+  <link rel="alternate" hreflang="en" href="https://ahmed-ehab579.github.io/women-in-islam/">
+  <link rel="alternate" hreflang="es" href="https://ahmed-ehab579.github.io/women-in-islam/es/" data-to="es/index.html">
+  <link rel="stylesheet" href="css/lang.css?v=4">
+  <script>/* another language was chosen before: its words come first (js/lang.js) */ try { const l = localStorage.getItem('wii-lang'); if (l && l !== 'en') { const c = document.documentElement.classList, a = document.querySelector(`link[hreflang="${l}"]`); if (a) location.replace(a.dataset.to + location.search + location.hash); c.add('lang-soon', 'lang-other'); setTimeout(() => c.remove('lang-soon'), 2500); } } catch {}</script>
   <script src="js/transitions.js" data-page="0"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
@@ -339,6 +341,6 @@
 </article>
 
 <script type="module" src="js/home-start.js"></script>
-<script type="module" src="js/lang.js?v=7"></script>
+<script type="module" src="js/lang.js?v=8"></script>
 </body>
 </html>

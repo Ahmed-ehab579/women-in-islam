@@ -1,4 +1,5 @@
 /* Desktop Index: a panel under the header (Figma 743:7702). Phones have their own, js/phone-menu.js. */
+import { here as ours } from './words.js';
 export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle }) {
   const root = document.getElementById('dindex'), btn = document.getElementById('dindex-btn'), head = document.getElementById('head');
   if (!root || !btn) return null;
@@ -21,7 +22,7 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
 
   let soon = 0;
   function show(i) {
-    clearTimeout(soon); if (isOpen) soon = setTimeout(() => window.warmUp?.(new URL(`../read/${CHAPTERS[i].p}`, import.meta.url).href), 180);
+    clearTimeout(soon); if (isOpen) soon = setTimeout(() => window.warmUp?.(new URL(`read/${CHAPTERS[i].p}`, ours).href), 180);
     if (isOpen && i !== shown && !calm.matches) body.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
     shown = i;
     pic.src = art(i);

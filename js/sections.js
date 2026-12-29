@@ -1,5 +1,5 @@
 // The names of the sections of chapters 1-17. Made by read-build/chapter.py.
-export const SECTIONS = [
+export const SECTIONS = window.WII?.sections || [
   ["An argument in Montreal", "How the West sees Islam", "The question behind this book", "Fair, and from the sources"],
   ["The story in the Bible", "The story in the Qur’an", "What is different"],
   ["Eve’s guilt, passed on", "In Jewish writings", "In Christian writings", "In the Qur’an"],

@@ -8,6 +8,7 @@ import { createBook } from './book.js';
 import { CHAPTERS, ENTRY, PAGE_W, PAGE_H, inkEnd } from './pages.js';
 import { sound } from './sound.js';
 import { THEMES } from './themes.js';
+import { t, lang } from './words.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const inOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -76,7 +77,7 @@ if (HV) root.classList.add('hv' + HV);
 if (HV === 3) setTimeout(() => { story.show('summary'); story.show('hero'); }, 900);
 const hxRot = document.querySelector('.hx-rot');
 if (hxRot) {
-  const QS = ['Did Eve cause the fall?', 'Is the hijab protection or control?', 'Why do daughters inherit less?', 'Does Islam oppress women?'];
+  const QS = [t('Did Eve cause the fall?'), t('Is the hijab protection or control?'), t('Why do daughters inherit less?'), t('Does Islam oppress women?')];
   let qi = 0; hxRot.textContent = QS[0];
   setInterval(() => { hxRot.classList.add('out'); setTimeout(() => { qi = (qi + 1) % QS.length; hxRot.textContent = QS[qi]; hxRot.classList.remove('out'); }, 450); }, 2800);
 }
@@ -530,7 +531,7 @@ const menuBtn = document.getElementById('menu-btn'), navBody = document.getEleme
 function setMenu(open) {
   head.classList.toggle('is-collapsed', !open);
   menuBtn.setAttribute('aria-expanded', open);
-  menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menuBtn.setAttribute('aria-label', open ? t('Close menu') : t('Open menu'));
   navBody.inert = !open;
 }
 menuBtn.addEventListener('click', () => setMenu(head.classList.contains('is-collapsed')));
@@ -552,7 +553,7 @@ function drawList() {
 }
 function drawChips() {
   const cur = themeOf(chosen);
-  tchips.innerHTML = `<button class="tchip${flt === -1 ? ' on' : ''}" type="button" data-f="-1">All<small>${CHAPTERS.length}</small></button>` + THEMES.map((t, i) => `<button class="tchip${flt === i ? ' on' : ''}${cur === i ? ' cur' : ''}" type="button" data-f="${i}">${t[0]}<small>${t[1].length}</small></button>`).join('');
+  tchips.innerHTML = `<button class="tchip${flt === -1 ? ' on' : ''}" type="button" data-f="-1">${t('All')}<small>${CHAPTERS.length}</small></button>` + THEMES.map((t, i) => `<button class="tchip${flt === i ? ' on' : ''}${cur === i ? ' cur' : ''}" type="button" data-f="${i}">${t[0]}<small>${t[1].length}</small></button>`).join('');
   tchips.querySelectorAll('.tchip').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on')));
 }
 let byKey = false;
@@ -739,8 +740,8 @@ async function face(id, b = book) {
   if (faced === id && pic.naturalWidth) { b.face(pic, title, !/^(ar|ur|bn|zh|ja)$/.test(id)); wake(); }
 }
 createBook(canvas).then(async b => {
-  let mine = 'en'; try { mine = localStorage.getItem('wii-lang') || 'en'; } catch {}
-  if (mine !== 'en') await Promise.race([face(mine, b), new Promise(r => setTimeout(r, 2500))]);     // it appears with the right cover at once
+  let mine = lang; if (lang === 'en') try { mine = localStorage.getItem('wii-lang') || 'en'; } catch {}
+  if (mine !== 'en') await Promise.race([face(mine, b), new Promise(r => setTimeout(r, lang === 'en' ? 2500 : 9000))]);     // it appears with the right cover at once (a language with its own pages shows its own picture of the book meanwhile)
   book = b;
   layout();
   addEventListener('resize', () => { layout(); wake(); redraw(); });

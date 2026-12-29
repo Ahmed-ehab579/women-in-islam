@@ -4,7 +4,8 @@
    the last picture until the new page is drawn). */
 import { CHAPTERS } from './chapters.js';
 import { sound } from './sound.js';
-const root = document.documentElement, base = new URL('..', import.meta.url).href;
+import { here } from './words.js';
+const root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = t => t * t * (3 - 2 * t);
 const soft = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const el = (cls, parent, css) => { const d = document.createElement('div'); d.className = cls; if (css) d.style.cssText = css; parent?.append(d); return d; };
@@ -87,8 +88,8 @@ async function corner(c) {
 }
 
 /* ================= go ================= */
-const numberOf = url => { const f = new URL(url).pathname.split('/').pop(), i = CHAPTERS.findIndex(c => c.p === f); return i + 1; };   // 0 = the homepage
-const known = url => { const u = new URL(url); return u.origin === location.origin && (numberOf(url) > 0 || u.pathname === new URL(base).pathname || u.pathname === new URL(base).pathname + 'index.html'); };
+const numberOf = url => { const f = new URL(url).pathname.split('/').pop(), i = CHAPTERS.findIndex(c => c.p.split('/').pop() === f); return i + 1; };   // 0 = the homepage
+const known = url => { const u = new URL(url); return u.origin === location.origin && (numberOf(url) > 0 || u.pathname === new URL(here).pathname || u.pathname === new URL(here).pathname + 'index.html'); };
 /* the homepage at its first screen can lie in a frame like any chapter; its later screens (the author, the contact form) belong to the story and cannot */
 const later = url => !numberOf(url) && new URL(url).hash.length > 1;
 export function warm(url) { url = new URL(url, location.href).href.replace(/#hero$/, ''); if (!busy && known(url) && !later(url) && url.split('#')[0] !== location.href.split('#')[0]) under(url); }
