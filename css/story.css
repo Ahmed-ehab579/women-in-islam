@@ -79,9 +79,9 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 .btn.line:hover { background: rgba(149,61,37,.07); }
 
 /* the title that stands before the questions: it writes itself while the book keeps its place, a faint ? rises behind it */
-.intro h2 { position: absolute; left: 72px; top: 354px; width: 486px; font: 500 54px/1.42 var(--serif); color: var(--dark); }
-.qmark { position: absolute; left: 511px; top: 175px; width: 182px; text-align: center; font: 600 540px/594px var(--serif); color: var(--primary); opacity: calc(.06 * var(--qa, 0)); transform: translateY(var(--qy, 48px)) scale(var(--qs, .93)); transform-origin: 50% 60%; will-change: transform, opacity; }
-.intro.is-out .ch { transform: translateY(-.5em); transition: opacity .3s ease, transform .4s ease; transition-delay: calc(var(--d) * .5); }
+.intro h2 { position: absolute; left: 130px; top: 259px; width: 486px; font: 500 68px/1.36 var(--serif); color: var(--dark); }
+.qmark { position: absolute; left: 554px; top: 159px; width: 182px; text-align: center; font: 500 540px/594px var(--serif); color: var(--primary); opacity: calc(.06 * var(--qa, 0)); transform: translateY(var(--qy, 48px)) scale(var(--qs, .93)); transform-origin: 50% 60%; will-change: transform, opacity; }
+.intro.is-out .ch, .written.is-out .ch { transform: translateY(-.5em); transition: opacity .3s ease, transform .4s ease; transition-delay: calc(var(--d) * .5); }
 
 /* questions: letters fade and rise one after the other once the book has left */
 .questions li { position: absolute; top: 291px; left: calc(var(--x) * var(--u)); font-size: 24.87px; font-weight: 500; line-height: 1.45; white-space: nowrap; }
@@ -135,9 +135,10 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 @keyframes page-sprig { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
 @media (prefers-reduced-motion: reduce) { .pg .leaf, .pg .sprig-sway, .read-chapter svg { animation: none !important; } }
 .skip { position: absolute; right: 16px; bottom: 12px; font-size: 16px; color: #4a4440; padding: 8px 12px; border-radius: 999px; background: rgba(243,241,238,.94); }
-.written h2 { position: absolute; left: 72px; top: 331px; width: 640px; font: 500 54px/77px var(--serif); color: var(--dark); }
+.written h2 { position: absolute; left: 110.5px; top: 362px; width: 640px; font: 500 68px/85px var(--serif); color: var(--dark); }
 .written .by, .written .nm { display: block; }
-.written .by { color: var(--primary); font-size: 39.2px; line-height: 56px; }
+.written .by { color: var(--primary); font-size: 30.2px; line-height: 43px; }
+html:not(.is-portrait) .written .by { margin-bottom: 18px; }
 .written .co { color: var(--dark); }
 
 /* phones and other tall screens: a 393 x 780 frame, book and words stacked */
@@ -217,8 +218,8 @@ html, body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { .back .leaf, .back .sprig { animation: none !important; translate: none; } .back .leaf { opacity: 0; } }
 
 /* the questions: placed against the real window, not the fixed frame, so the title keeps its distance from the top edge */
-.questions li.is-on .ch { transition-delay: calc(var(--d) + var(--qd, 0s) + var(--lag, 0s)); }
-.questions li.is-on mark { transition: background-size .5s ease calc(.45s + var(--qd, 0s)); }
+.questions li.is-on .ch { transition-duration: .35s, .4s; transition-delay: calc(var(--d) * .45 + var(--qd, 0s)); }
+.questions li.is-on mark { transition: background-size .4s ease calc(.25s + var(--qd, 0s)); }
 
 /* ===== hero layout previews, phone only (?hero=1..6) ===== */
 .hx, .hx-ghost, .hv-switch { display: none; }
@@ -413,3 +414,4 @@ html, body { overscroll-behavior: none; }
 .is-portrait .card blockquote { font-size: 14.8px; line-height: 23.6px; }
 .is-portrait .source { top: 745px; }
 .is-portrait .reviews::before { content: ""; position: absolute; left: 0; top: 0; width: 393px; height: 780px; opacity: .16; pointer-events: none; background: url(../assets/img/review-wash.png) -81.5px 0px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 84.5px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 121.5px 479px / 289px 187px no-repeat, url(../assets/img/review-wash.png) -22.5px 587px / 289px 187px no-repeat; }
+html:not(.is-portrait) .pg-r[data-layer="chapter"] .leaf:first-child { --x: 262 !important; }      /* clear of the big chapter number */

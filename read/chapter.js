@@ -5,8 +5,9 @@ import { THEMES } from '../js/themes.js';
 import { initPhoneMenu } from '../js/phone-menu.js';
 import { initDeskIndex } from '../js/desk-index.js';
 import { initMarks, store, toggle } from '../js/marks.js';
+import { initSearch } from '../js/search.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const toc = $('#toc'), btn = $('#toc-btn'), list = $('#toc-card'), all = $('#all'), pop = $('#pop');
+const toc = $('#toc'), btn = $('#toc-btn'), list = $('#toc-card'), pop = $('#pop');
 const sections = $$('article > section'), titles = sections.map(s => s.querySelector('.acc b').textContent), body = s => s.querySelector('.body');
 
 /* open and close */
@@ -15,7 +16,7 @@ function set(s, v) {
   // until-found: the browser's own "find in page" can still find words in a closed section
   v ? body(s).removeAttribute('hidden') : body(s).setAttribute('hidden', 'until-found');
   s.querySelector('.acc').setAttribute('aria-expanded', v);
-  all.textContent = sections.every(isOpen) ? 'Close all sections' : 'Open all sections'; closeRef(); ask();
+  closeRef(); ask();
 }
 const byId = id => { const k = /^at-(\d+)$/.exec(id); return k ? $(`[data-b="${k[1]}"]`) : document.getElementById(id); };   // at-12 = block 12, the place where the reader stopped
 const sectionOf = id => { const t = id && byId(id); return t && t.closest('article > section'); };
@@ -26,7 +27,6 @@ function goTo(id) {
   const f = t.matches('section') ? t.querySelector('.acc') : t; f.focus({ preventScroll: true });
 }
 sections.forEach(s => { s.querySelector('.acc').onclick = () => set(s, !isOpen(s)); body(s).addEventListener('beforematch', () => set(s, true)); });
-all.onclick = () => { const v = !sections.every(isOpen); sections.forEach(s => set(s, v)); };
 
 const pn = $('#pn'), halves = $$('.pn a'), page = $('#page'), foot = $('#foot'), head = $('#head'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 if (!calm.matches) halves.forEach(a => a.classList.add('wait'));
@@ -157,6 +157,7 @@ const deskIndex = initDeskIndex({ ...menus, onToggle: closeRef });
 
 /* bookmarks: a ribbon on every section title (js/marks.js keeps the list) */
 initMarks({ CHAPTERS, here: HERE + 1, goHere: id => id ? goTo(id) : scrollTo({ top: 0 }), phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: closeRef });
+initSearch({ CHAPTERS, phone: phoneMenu, here: HERE + 1, goHere: id => id ? goTo(id) : scrollTo({ top: 0 }), onToggle: closeRef });
 const ribbons = sections.map((s, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'mark'; b.setAttribute('aria-label', 'Bookmark this section: ' + titles[i]);
   b.innerHTML = '<svg viewBox="0 0 20 44" aria-hidden="true"><path d="M.7 0h18.6v32l-9.3-7.500-9.300 7.500z"/></svg>'; b.onclick = () => toggle(HERE + 1, i + 1);
@@ -166,5 +167,5 @@ store.on(() => sections.forEach((s, i) => { const on = store.has(HERE + 1, i + 1
 
 /* start: the first section open, plus the one named in the address */
 const id = location.hash.slice(1), named = sectionOf(id);
-all.hidden = false; sections.forEach((s, i) => set(s, !i || s === named)); if (named) document.fonts.ready.then(() => arrive(byId(id), 'instant'));
+sections.forEach((s, i) => set(s, !i || s === named)); if (named) document.fonts.ready.then(() => arrive(byId(id), 'instant'));
 update();

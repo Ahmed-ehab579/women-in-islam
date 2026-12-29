@@ -10,10 +10,11 @@ const words = () => data ||= import(base + 'languages/langs.js');
 /* ---------- the button: beside the menu button, so it is one tap away on every page ---------- */
 const btn = document.createElement('button');
 btn.type = 'button'; btn.className = 'lang-btn'; btn.id = 'lang-btn'; btn.setAttribute('aria-haspopup', 'dialog');
-btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg><b style="font-weight:600">EN</b>';
+btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg><b style="font-weight:500">En</b><span>English</span>';
 btn.setAttribute('aria-label', 'Choose your language (English)');
-head.querySelector('.head-nav').before(btn);
-[...head.querySelectorAll('.tools .ic')].find(i => i.querySelector('path[d^="M4 5h7"]'))?.remove();       // the faded icon that kept its place in the menu
+/* wide screens: in the capsule, between the search and the bookmark. Phones: at the foot of the menu, with the name of the language */
+const slot = head.querySelector('.lang-slot'), slotM = document.querySelector('.lang-slot-m'), seat = () => { const to = root.classList.contains('is-portrait') ? slotM : slot; if (btn.parentNode !== to) to.append(btn); };
+seat(); new MutationObserver(seat).observe(root, { attributes: true, attributeFilter: ['class'] });
 
 /* ---------- the words ---------- */
 const own = new Map();                                    // the English words, to come back to
@@ -27,19 +28,18 @@ function put(el, words, l) {
   const text = l ? words : own.get(el); if (rich) el.innerHTML = text; else node.data = l && / $/.test(own.get(el)) ? text + ' ' : text;
   if (l) { el.lang = l.id; el.dir = l.rtl ? 'rtl' : 'ltr'; el.dataset.langOn = ''; } else { el.removeAttribute('lang'); el.removeAttribute('dir'); delete el.dataset.langOn; }
 }
-const roomForMenu = () => { const m = head.querySelector('.menu-label'); if (m?.offsetWidth) head.style.setProperty('--menu-w', m.offsetWidth + 'px'); };
 const FONTS = { ar: 'Amiri:wght@400;700', ur: 'Amiri:wght@400;700', bn: 'Noto+Serif+Bengali:wght@400;500', zh: 'Noto+Serif+SC:wght@400;500', ja: 'Noto+Serif+JP:wght@400;500' };
 let note;
 async function apply(id) {
   const { LANGS, SITE, NOTE } = await words(), l = LANGS.find(x => x.id === id && x.id !== 'en'), t = l?.t, w = l && SITE[id];
   cur = l ? id : 'en'; const name = l || LANGS[0];
-  btn.querySelector('b').textContent = name.code; btn.lang = name.id; btn.setAttribute('aria-label', `${name.t[0]} (${name.name})`);
+  btn.querySelector('b').textContent = name.code[0] + name.code.slice(1).toLowerCase(); btn.querySelector('span').textContent = name.name; btn.lang = name.id; btn.setAttribute('aria-label', `${name.t[0]} (${name.name})`);
   root.classList.toggle('lang-other', !!l);
   if (FONTS[cur] && !document.getElementById('font-' + cur)) { const f = document.createElement('link'); f.id = 'font-' + cur; f.rel = 'stylesheet'; f.href = `https://fonts.googleapis.com/css2?family=${FONTS[cur]}&display=swap`; document.head.append(f); }
   const say = (q, x) => put(typeof q === 'string' ? document.querySelector(q) : q, x, l), links = document.querySelectorAll('.links .lnk');
-  if (links.length === 4) [w?.[0], t?.[1], t?.[2], t?.[3]].forEach((x, i) => say(links[i], x));
-  say('.menu-label', w?.[5]); roomForMenu(); document.fonts.ready.then(roomForMenu);
-  const p = q => `.pm-main .pm-link${q}`, first = document.querySelector(p('')); say(first, w?.[0]); say(p('[data-index]'), t?.[1]); say(p('[data-bookmarks]'), w?.[4]);
+  if (links.length === 3) [w?.[0], t?.[1], t?.[2]].forEach((x, i) => say(links[i], x));
+  say('.menu-label', w?.[5]);
+  const p = q => `.pm-main .pm-link${q}`, first = document.querySelector(p('')); say(first, w?.[0]); say(p('[data-index]'), t?.[1]); say('.pm-foot [data-bookmarks] span', w?.[4]);
   [...document.querySelectorAll(p(''))].filter(b => b !== first).forEach(b => { const to = b.dataset.to || b.getAttribute('href')?.split('#')[1]; if (to === 'q1') say(b, w?.[2]); if (to === 'r1') say(b, w?.[3]); if (to === 'contact') say(b, t?.[3]); });
   if (home) {
     const h = document.querySelector('.hero'), btns = h.querySelector('.btns');
@@ -96,6 +96,7 @@ function start() {
 function end() {
   if (state !== 'open') return; state = ''; wanted = false; const v = view; view = null;
   wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
+  if (picked) history.state?.lang ? addEventListener('popstate', () => dispatchEvent(new Event('lang-picked')), { once: true }) : dispatchEvent(new Event('lang-picked'));
   if (history.state?.lang) history.back();
   btn.focus({ preventScroll: true });
   if (!home && picked) toast(); picked = false;

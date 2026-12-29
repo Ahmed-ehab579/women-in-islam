@@ -8,14 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
-  <link rel="stylesheet" href="../css/menu.css?v=4">
-  <link rel="stylesheet" href="../css/desk-index.css?v=3">
-  <link rel="stylesheet" href="../css/marks.css">
+  <link rel="stylesheet" href="../css/menu.css?v=6">
+  <link rel="stylesheet" href="../css/desk-index.css?v=6">
+  <link rel="stylesheet" href="../css/marks.css?v=3">
+  <link rel="stylesheet" href="../css/search.css?v=3">
   <link rel="stylesheet" href="../css/transitions.css">
-  <link rel="stylesheet" href="../css/lang.css">
+  <link rel="stylesheet" href="../css/lang.css?v=3">
   <script src="../js/transitions.js" data-page="11"></script>
   <link rel="stylesheet" href="../css/contact.css?v=2"><!-- the footer -->
-  <link rel="stylesheet" href="chapter.css?v=26">
+  <link rel="stylesheet" href="chapter.css?v=29">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
 </head>
 <body data-chapter="11">
@@ -46,17 +47,18 @@
             <a class="lnk" href="../index.html">Home</a>
             <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Index</button>
             <a class="lnk" href="../index.html#author">The author</a>
-            <a class="lnk" href="../index.html#contact">Contact</a>
           </div>
-          <div class="tools">
-            <i class="sep"></i>
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg></span>
-            <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-          </div>
+          <i class="sep"></i>
         </div>
       </div>
+      <div class="tools">
+        <button class="ic" id="search-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Search in the book"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg></button>
+        <span class="lang-slot"></span>
+        <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+      </div>
+      <i class="sep"></i>
+      <div class="menu-word"><span class="menu-label" aria-hidden="true">Menu</span></div>
       <div class="menu-wrap">
-        <span class="menu-label" aria-hidden="true">Menu</span>
         <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-body" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </nav>
@@ -87,9 +89,8 @@
         <h2>In short</h2>
         <p>The author argues that Christianity rejects divorce, while Jewish law leaves it in the husband’s hands. Islam allows it to both husband and wife, but as a last resort, after every effort to repair the marriage.</p>
       </div>
-      <button type="button" class="allb" id="all" hidden>Open all sections</button>
 <section id="s1" aria-labelledby="h1">
-<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>Christianity and Judaism</b><small>What the Bible and the Talmud say about ending a marriage. 3&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>Christianity and Judaism</b><small>What the Bible and the Talmud say about ending a marriage. <i>3&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body1"><h3>In Christianity</h3>
 <p data-b="1">The three religions have remarkable differences in their attitudes towards divorce. Christianity abhors divorce altogether. The New Testament unequivocally advocates the indissolubility of marriage. It is attributed to Jesus to have said,</p>
 <figure class="q bible" data-b="2"><figcaption>The Bible <span>Matthew 5:32</span></figcaption><blockquote>“But I tell you that anyone who divorces his wife, except for marital unfaithfulness, causes her to become adulteress, and anyone who marries the divorced woman commits adultery”</blockquote></figure>
@@ -110,13 +111,13 @@
 <figure class="q talmud" data-b="14"><figcaption>The Talmud <span>Yeb. 64a</span></figcaption><blockquote>“Our Rabbis taught: If a man took a wife and lived with her for ten years and she bore no child, he shall divorce her”</blockquote></figure></div>
 </section>
 <section id="s2" aria-labelledby="h2">
-<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>The chained wife</b><small>Why some Jewish wives cannot remarry. 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>The chained wife</b><small>Why some Jewish wives cannot remarry. <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body2"><p data-b="15">Wives, on the other hand, cannot initiate divorce under Jewish law. A Jewish wife, however, could claim the right to a divorce before a Jewish court provided that a strong reason exists. Very few grounds are provided for the wife to make a claim for a divorce. These grounds include: A husband with physical defects or skin disease, a husband not fulfilling his conjugal responsibilities, etc. The Court might support the wife’s claim to a divorce but it cannot dissolve the marriage.<a class="fn" id="r34" href="#n34" aria-label="Reference 34">34</a></p>
 <p data-b="16">Only the husband can dissolve the marriage by giving his wife a bill of divorce. The Court could scourge, fine, imprison, and excommunicate him to force him to deliver the necessary bill of divorce to his wife. However, if the husband is stubborn enough, he can refuse to grant his wife a divorce and keep her tied to him indefinitely. Worse still, he can desert her without granting her a divorce and leave her unmarried and undivorced. He can marry another woman or even live with any single woman out of wedlock and have children from her (these children are considered legitimate under Jewish law). The deserted wife, on the other hand, cannot marry any other man since she is still legally married and she cannot live with any other man because she will be considered an adulteress and her children from this union will be illegitimate for ten generations.</p>
 <p data-b="17">A woman in such a position is called an agunah (chained woman). In the United States today there are approximately 1000 to 1500 Jewish women who are agunot (plural for agunah), while in Israel their number might be as high as 16000. Husbands may extort thousands of dollars from their trapped wives in exchange for a Jewish divorce.<a class="fn" id="r35" href="#n35" aria-label="Reference 35">35</a></p></div>
 </section>
 <section id="s3" aria-labelledby="h3">
-<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>How a Muslim marriage can end</b><small>How a husband, a wife or a court can end it. 3&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>How a Muslim marriage can end</b><small>How a husband, a wife or a court can end it. <i>3&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body3"><p data-b="18">Islam occupies the middle ground between Christianity and Judaism with respect to divorce. Marriage in Islam is a sanctified bond that should not be broken except for compelling reasons. Couples are instructed to pursue all possible remedies whenever their marriages are in danger. Divorce is not to be resorted to except when there is no other way out. In a nutshell, Islam recognises divorce, yet it discourages it by all means.</p>
 <p data-b="19">Let us focus on the recognition side first. Islam does recognise the right of both partners to end their matrimonial relationship. Islam gives the husband the right for Talaq (divorce). Moreover, Islam, unlike Judaism, grants the wife the right to dissolve the marriage through what is known as Khula’.<a class="fn" id="r36" href="#n36" aria-label="Reference 36">36</a></p>
 <h3>When the husband ends it</h3>
@@ -132,7 +133,7 @@
 <p data-b="26">In short, Islam has offered the Muslim woman some unequalled rights: she can end the marriage through Khula’ and she can sue for a divorce. A Muslim wife can never become chained by a recalcitrant husband. It was these rights that enticed Jewish women who lived in the early Islamic societies of the seventh century C.E. to seek to obtain bills of divorce from their Jewish husbands in Muslim courts. The Rabbis declared these bills null and void. In order to end this practice, the Rabbis gave new rights and privileges to Jewish women in an attempt to weaken the appeal of the Muslim courts. Jewish women living in Christian countries were not offered any similar privileges since the Roman law of divorce practiced there was no more attractive than the Jewish law.<a class="fn" id="r38" href="#n38" aria-label="Reference 38">38</a></p></div>
 </section>
 <section id="s4" aria-labelledby="h4">
-<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>Divorce as a last resort</b><small>Kindness first, even when love has faded. 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>Divorce as a last resort</b><small>Kindness first, even when love has faded. <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body4"><p data-b="27">Let us now focus our attention on how Islam discourages divorce. The Prophet of Islam told the believers that:</p>
 <figure class="q hadith" data-b="28"><figcaption>Saying of the Prophet <span>Abu Dawood</span></figcaption><blockquote>“among all the permitted acts, divorce is the most hateful to God”</blockquote></figure>
 <p data-b="29">A Muslim man should not divorce his wife just because he dislikes her. The Quran instructs Muslim men to be kind to their wives even in cases of lukewarm emotions or feelings of dislike:</p>
@@ -143,7 +144,7 @@
 <figure class="q hadith" data-b="34"><figcaption>Saying of the Prophet <span>Tirmidthi</span></figcaption><blockquote>“The believers who show the most perfect faith are those who have the best character and the best of you are those who are best to their wives”</blockquote></figure></div>
 </section>
 <section id="s5" aria-labelledby="h5">
-<h2 id="h5"><button type="button" class="acc" aria-expanded="true" aria-controls="body5"><span><b>When a marriage is in trouble</b><small>Advice for each side. Includes verse 4:34, on “beating”. 4&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h5"><button type="button" class="acc" aria-expanded="true" aria-controls="body5"><span><b>When a marriage is in trouble</b><small>Advice for each side. Includes verse 4:34, on “beating”. <i>4&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body5"><p data-b="35">However, Islam is a practical religion and it does recognize that there are circumstances in which a marriage becomes on the verge of collapsing. In such cases, a mere advice of kindness or self restraint is no viable solution. So, what to do in order to save a marriage in these cases?</p>
 <h3>When the wife is at fault</h3>
 <p data-b="36">The Quran offers some practical advice for the spouse (husband or wife) whose partner (wife or husband) is the wrongdoer. For the husband whose wife’s ill-conduct is threatening the marriage, the Quran gives four types of advice as detailed in the following verses:</p>
@@ -213,8 +214,9 @@
   <div class="pmenu" id="pmenu">
     <div class="pm-panel pm-main" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
-      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Divorce</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-bookmarks>My bookmarks <span data-mark-count hidden></span></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
-      <img class="pm-deco" src="../assets/book/qb/deco-b.png" alt="">
+      <button class="pm-find" type="button" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Search in the book</button>
+      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Divorce</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
+      <div class="pm-foot"><button type="button" data-bookmarks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>My bookmarks</span> <i data-mark-count hidden></i></button><span class="lang-slot-m"></span></div>
     </div>
     <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Index" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
@@ -226,6 +228,9 @@
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <h2 class="pm-title">My bookmarks</h2>
       <div class="mk-body" data-marks tabindex="-1"></div>
+    </div>
+    <div class="pm-panel pm-search" role="dialog" aria-modal="true" aria-label="Search in the book" tabindex="-1" inert>
+      <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     </div>
   </div>
   <div class="dindex" id="dindex" inert>
@@ -242,11 +247,20 @@
   <div class="dindex" id="dmarks" inert>
     <div class="dx-scrim"></div>
     <div class="mk-panel" role="dialog" aria-label="My bookmarks" tabindex="-1">
-      <div class="mk-top"><h2>My bookmarks</h2><button type="button" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="mk-top"><h2>My bookmarks</h2><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <div class="mk-body" data-marks tabindex="-1"></div>
     </div>
   </div>
-<script type="module" src="chapter.js?v=18"></script>
-<script type="module" src="../js/lang.js"></script>
+  <div class="dindex" id="dsearch" inert>
+    <div class="dx-scrim"></div>
+    <div class="sr-panel" role="dialog" aria-label="Search in the book">
+      <div class="sr-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg><input type="search" placeholder="Search in the book" aria-label="Search in the book" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sr-clear" hidden>Clear</button><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="sr-chips" role="group" aria-label="Show only" hidden></div>
+      <div class="sr-out"></div>
+      <p class="sr" role="status"></p>
+    </div>
+  </div>
+<script type="module" src="chapter.js?v=20"></script>
+<script type="module" src="../js/lang.js?v=4"></script>
 </body>
 </html>

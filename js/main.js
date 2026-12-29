@@ -3,6 +3,7 @@
 import { initPhoneMenu } from './phone-menu.js';
 import { initDeskIndex } from './desk-index.js';
 import { initMarks } from './marks.js';
+import { initSearch } from './search.js';
 import { createBook } from './book.js';
 import { CHAPTERS, ENTRY, PAGE_W, PAGE_H, inkEnd } from './pages.js';
 import { sound } from './sound.js';
@@ -28,12 +29,14 @@ const closing = p => ['contact', 'footer'].map(n => [n, pose(p)]);
 const SIDE = .779;                      // the one size of the book wherever it stands beside words
 const HERO = pose({ x: 297, y: -19, scale: SIDE, rx: .02, ry: .36 });
 const LAND = [
-  ['hero', HERO], ['title', HERO],
+  // Figma 422:2039: beside the bigger title the book stands further right, as far from its edge as the words are from theirs
+  ['hero', HERO], ['title', pose({ x: 379, y: -39, scale: SIDE, rx: .02, ry: .36 })],
   ...asking({ x: -409, y: -33, scale: SIDE, rx: .01, ry: .28 }),
   ['summary', pose({ y: 3.9, open: 1 })],
   ['contents', pose({ y: 3.9, open: 1, flip: 1 })],
   // the back stands on the right at the same size as every other side-by-side screen, its author block still blank
-  ['back', pose({ x: 297, y: -19, scale: SIDE, rx: .03, ry: Math.PI - .46, flip: 1 })],
+  // (Figma 422:8981: 117 px between the author's name and the book)
+  ['back', pose({ x: 325, y: -38, scale: SIDE, rx: .03, ry: Math.PI - .46, flip: 1 })],
   ['author', pose({ y: 151, scale: 1.75, ry: Math.PI - .03, flip: 1, author: 1 })],
   ...reading({ x: -395, y: -22, scale: .78, rx: .02, ry: .3, flip: 1, author: 1 }),
   ...closing({ x: -395, y: 110, scale: .78, rx: .02, ry: .3, flip: 1, author: 1 }),
@@ -81,7 +84,7 @@ if (hxRot) {
 /* how long each change takes, and when inside it each property moves (0..1) */
 const CHANGES = {
   // a long, unhurried glide: soft start, soft end, and never sped up by further scrolling
-  // the first change moves no book: the words leave, the title arrives
+  // the words leave, the title arrives; on a wide screen the book makes room for it
   'hero>title': { ms: 1500 },
   'title>q1': { ms: 2100, calm: true, x: [0, 1], y: [0, 1], scale: [0, 1], ry: [0, 1] },
   'q1>summary': { ms: 2100, x: [0, .6], y: [0, .6], scale: [0, .6], ry: [0, .42], rx: [0, .42], open: [.25, 1] },
@@ -94,7 +97,7 @@ const CHANGES = {
   'back>author': { ms: 4600, calm: true, x: [0, .4], y: [0, .4], scale: [0, .4], ry: [0, .4], rx: [0, .4], author: [.44, 1] },
   // half a turn, spine passing in front, while it draws back and is set down on the left
   'author>r1': { ms: 2600, scale: [0, .62], y: [.04, .8], ry: [.12, .86], rx: [.12, .86], x: [.3, .95] },
-  'r1>r2': { ms: 600 }, 'r2>r3': { ms: 600 },
+  'r1>r2': { ms: 1200 }, 'r2>r3': { ms: 1200 },
   'r3>contact': { ms: 1150 }, 'contact>footer': { ms: 950 },
 };
 
@@ -160,16 +163,17 @@ function paintIntro(s) {
 const written = document.querySelector('.written');
 function paintWritten(s) {
   const b = at('back'), end = portrait ? at('author') : b;         // on a phone the name stays over the close-up too
-  written.classList.toggle('is-on', s > b - .55 && s < end + .5);
+  // the same as the title: the letters start when the words can be seen, and lift away as soon as the reader goes on, before the book comes over them
+  written.classList.toggle('is-on', s > b - .3 && s < end + .04);
+  written.classList.toggle('is-out', s >= end + .04);
   written.classList.toggle('is-close', portrait && s > b + .4);
 }
 const questions = [...document.querySelectorAll('[data-q]')];
-/* the questions start on their own: each begins a little after the one before has started (about a quarter of the way through it),
-   in a fixed but scrambled order, with some overlap, so they never arrive in step */
+/* the questions start on their own, in a fixed but scrambled order, close behind each other: all eight can be read about a second after the first letter */
 {
   let a = 7; const rnd = () => (a = (a * 1664525 + 1013904223) % 4294967296) / 4294967296;
   const order = [3, 0, 5, 2, 7, 4, 1, 6]; let t = 0;
-  order.forEach(n => { questions[n].style.setProperty('--qd', (t / 1000).toFixed(2) + 's'); t += (questions[n].textContent.length * 13 + 450) * (.2 + rnd() * .3) + rnd() * 140; });
+  order.forEach(n => { questions[n].style.setProperty('--qd', (t / 1000).toFixed(2) + 's'); t += 45 + rnd() * 70; });
 }
 const QTOP = [198, 272, 346, 420, 494, 568, 642, 734];   // the questions' own heights in the frame (Figma y + 50)
 /* how visible a scene's own things are when the story stands at s: they leave early and arrive late */
@@ -178,7 +182,7 @@ function presence(name, s) {
   if (name === 'skip') return Math.max(presence('contents', s), portrait ? presence('chapter', s) : 0);
   if (name === 'reviews') return s > at('r3') + .98 ? 0 : clamp((s - (at('r1') - .42)) / .22);
   const ti = at('title');
-  if (name === 'back' && portrait) { const b = at('back'); return s < b ? clamp((s - b + .22) / .22) : clamp(1 - (s - at('author')) / .26); }
+  if (name === 'back') { const b = at('back'), end = portrait ? at('author') : b; return Math.min(clamp((s - b + .42) / .12), clamp(1 - (s - end - .16) / .2)); }
   // the first screen's words leave quickly, so the title can arrive on a clear page
   if (name === 'hero') return clamp(1 - s / .5);
   // the title stays while the book is still, and goes as the book sets off to the left
@@ -207,16 +211,16 @@ function paintLayers(s) {
   paintIntro(s);
   paintWritten(s);
   // seven questions on five stops: some arrive in pairs
-  questions.forEach(li => li.classList.toggle('is-on', s > at('q1') - .3 && inScene));
+  questions.forEach(li => li.classList.toggle('is-on', s > at('q1') - (portrait ? .33 : .5) && inScene));
 }
 /* each card rides up from below the screen, comes to rest, and the next one lands a little lower on top of it */
 const cards = [...document.querySelectorAll('[data-card]')];
 const TILT = [-2.4, 1.9, -1.1];
 function paintCards(s) {
   const first = at('r1');
-  const up = cards.map((_, i) => i ? clamp(s - (first + i - 1)) : clamp((s - (first - .34)) / .34));
+  const up = cards.map((_, i) => i ? clamp(s - (first + i - 1)) : clamp((s - (first - .42)) / .42));
   cards.forEach((card, i) => {
-    const p = up[i], e = !portrait ? 1 - Math.pow(1 - p, 2) : i ? p : smooth(p), depth = up.slice(i + 1).reduce((a, b) => a + b, 0);
+    const p = up[i], e = i ? p : smooth(p), depth = up.slice(i + 1).reduce((a, b) => a + b, 0);
     const rest = i * (portrait ? 16 : 30), away = portrait ? 300 : 720, turn = portrait ? 2 : 5, grow = portrait ? .97 + .03 * e : 1;
     card.style.transform = `translateY(${(rest + (1 - e) * away).toFixed(1)}px) rotate(${(TILT[i] + (1 - e) * turn).toFixed(2)}deg) scale(${(grow * (1 - .045 * depth)).toFixed(4)})`;
     card.style.opacity = portrait ? clamp(p * 2.2).toFixed(3) : '';
@@ -274,7 +278,7 @@ function choose(i) {
   if (portrait) goTo('chapter');
 }
 /* on a phone the link to the chapter stays in one place on every page: under the longest summary */
-function placeRead() { const y = portrait ? inkEnd.low : 0; read.style.top = y ? (y - PAGE_H / 2 + 28).toFixed(1) + 'px' : ''; }
+function placeRead() { const y = portrait ? inkEnd.low + 28 : inkEnd.link; read.style.top = y ? (y - PAGE_H / 2).toFixed(1) + 'px' : ''; }
 async function show(i, instant) {
   if (!book || i === chosen) return;
   const turn = ++swapping;
@@ -590,6 +594,7 @@ const deskIndex = initDeskIndex({                                               
   onToggle: on => { sheetOpen = on; queued = 0; },
 });
 initMarks({ CHAPTERS, phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: on => { sheetOpen = on; queued = 0; } });   // My bookmarks (Continue is in js/home-start.js)
+initSearch({ CHAPTERS, phone: phoneMenu, onToggle: on => { sheetOpen = on; queued = 0; } });
 psel.addEventListener('click', openSheet);                          // two indexes on purpose: this button keeps its own sheet
 /* from another screen: fade, cut to the chapter page, then leaf to the one asked for */
 function openChapter(i) {
@@ -635,12 +640,12 @@ let book = null, running = false, last = 0, born = 0, drawnAt = null;
 function frame(t) {
   syncHead();
   const dt = Math.min(100, t - (last || t)); last = t;
-  if (now !== target && inCards(now) && inCards(target)) {   // among the cards: follow closely, ease to rest
-    if (portrait && !reduced.matches) {                            // a phone: a soft spring, gentle off the mark and gentle to rest
-      const w = .009, x = now - target, k = (vel + w * x) * dt, fall = Math.exp(-w * dt);
-      now = target + (x + k) * fall; vel = (vel - w * k) * fall;
+  if (now !== target && inCards(now) && inCards(target)) {   // among the cards: follow softly, ease to rest
+    if (!reduced.matches) {                                        // a slow, soft spring: gentle off the mark, gentle to rest, never faster than one card's worth
+      const w = .004, aim = now + clamp(target - now, -1, 1), x = now - aim, k = (vel + w * x) * dt, fall = Math.exp(-w * dt);
+      now = aim + (x + k) * fall; vel = (vel - w * k) * fall;
       if (Math.abs(now - target) < .002 && Math.abs(vel) < .00005) { now = target; vel = 0; }
-    } else now = reduced.matches || Math.abs(target - now) < .002 ? target : now + (target - now) * (1 - Math.exp(-dt / 120));
+    } else now = target;
   } else if (now !== target && !(glide && t < holdUntil)) {
     vel = 0;
     const dir = Math.sign(target - now), i = dir > 0 ? Math.floor(now + 1e-6) : Math.ceil(now - 1e-6) - 1;

@@ -8,14 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
-  <link rel="stylesheet" href="../css/menu.css?v=4">
-  <link rel="stylesheet" href="../css/desk-index.css?v=3">
-  <link rel="stylesheet" href="../css/marks.css">
+  <link rel="stylesheet" href="../css/menu.css?v=6">
+  <link rel="stylesheet" href="../css/desk-index.css?v=6">
+  <link rel="stylesheet" href="../css/marks.css?v=3">
+  <link rel="stylesheet" href="../css/search.css?v=3">
   <link rel="stylesheet" href="../css/transitions.css">
-  <link rel="stylesheet" href="../css/lang.css">
+  <link rel="stylesheet" href="../css/lang.css?v=3">
   <script src="../js/transitions.js" data-page="3"></script>
   <link rel="stylesheet" href="../css/contact.css?v=2"><!-- the footer -->
-  <link rel="stylesheet" href="chapter.css?v=26">
+  <link rel="stylesheet" href="chapter.css?v=29">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
 </head>
 <body data-chapter="3">
@@ -46,17 +47,18 @@
             <a class="lnk" href="../index.html">Home</a>
             <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Index</button>
             <a class="lnk" href="../index.html#author">The author</a>
-            <a class="lnk" href="../index.html#contact">Contact</a>
           </div>
-          <div class="tools">
-            <i class="sep"></i>
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg></span>
-            <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-          </div>
+          <i class="sep"></i>
         </div>
       </div>
+      <div class="tools">
+        <button class="ic" id="search-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Search in the book"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg></button>
+        <span class="lang-slot"></span>
+        <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+      </div>
+      <i class="sep"></i>
+      <div class="menu-word"><span class="menu-label" aria-hidden="true">Menu</span></div>
       <div class="menu-wrap">
-        <span class="menu-label" aria-hidden="true">Menu</span>
         <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-body" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </nav>
@@ -87,14 +89,13 @@
         <h2>In short</h2>
         <p>Jewish and Christian writers, from the Rabbis to Luther, held Eve’s sin against all women. The Qur’an speaks to men and women together, asks the same of both and promises both the same reward.</p>
       </div>
-      <button type="button" class="allb" id="all" hidden>Open all sections</button>
 <section id="s1" aria-labelledby="h1">
-<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>Eve’s guilt, passed on</b><small>Why every woman was seen as another Eve. 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>Eve’s guilt, passed on</b><small>Why every woman was seen as another Eve. <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body1"><p data-b="1">The image of Eve as temptress in the Bible has resulted in an extremely negative impact on women throughout the Judaeo-Christian tradition. All women were believed to have inherited from their mother, the Biblical Eve, both her guilt and her guile. Consequently, they were all untrustworthy, morally inferior, and wicked. Menstruation, pregnancy, and child-bearing were considered the just punishment for the eternal guilt of the cursed female sex.</p>
 <p data-b="2">In order to appreciate how negative the impact of the Biblical Eve was on all her female descendants we have to look at the writings of some of the most important Jews and Christians of all time.</p></div>
 </section>
 <section id="s2" aria-labelledby="h2">
-<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>In Jewish writings</b><small>Wisdom books, nine curses and a morning prayer. 2&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>In Jewish writings</b><small>Wisdom books, nine curses and a morning prayer. <i>2&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body2"><p data-b="3">Let us start with the Old Testament and look at excerpts from what is called the Wisdom Literature in which we find:</p>
 <figure class="q bible" data-b="4"><figcaption>The Bible <span>Ecclesiastes 7:26-28</span></figcaption><blockquote>“I find more bitter than death the woman who is a snare, whose heart is a trap and whose hands are chains. The man who pleases God will escape her, but the sinner she will ensnare.... while I was still searching but not finding, I found one upright man among a thousand but not one upright woman among them all”</blockquote></figure>
 <p data-b="5">In another part of the Hebrew literature which is found in the Catholic Bible we read:</p>
@@ -106,7 +107,7 @@
 <p data-b="9">Another prayer found in many Jewish prayer books: “Praised be God that he has not created me a gentile. Praised be God that he has not created me a woman. Praised be God that he has not created me an ignoramus.<a class="fn" id="r4" href="#n4" aria-label="Reference 4">4</a>”</p></div>
 </section>
 <section id="s3" aria-labelledby="h3">
-<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>In Christian writings</b><small>Original sin, and the words of famous saints. 3&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>In Christian writings</b><small>Original sin, and the words of famous saints. <i>3&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body3"><p data-b="10">The Biblical Eve has played a far bigger role in Christianity than in Judaism. Her sin has been pivotal to the whole Christian faith because the Christian conception of the reason for the mission of Jesus Christ on Earth stems from Eve’s disobedience to God. She had sinned and then seduced Adam to follow her suit. Consequently, God expelled both of them from Heaven to Earth, which had been cursed because of them. They bequeathed their sin, which had not been forgiven by God, to all their descendants and, thus, all humans are born in sin.</p>
 <p data-b="11">In order to purify human beings from their ‘original sin’, God had to sacrifice Jesus, who is considered to be the Son of God, on the cross. Therefore, Eve is responsible for her own mistake, her husband’s sin, the original sin of all humanity, and the death of the Son of God. In other words, one woman acting on her own caused the fall of humanity.<a class="fn" id="r5" href="#n5" aria-label="Reference 5">5</a></p>
 <h3>St. Paul</h3>
@@ -121,7 +122,7 @@
 <p data-b="18">Again and again all women are denigrated because of the image of Eve the temptress, thanks to the Genesis account. To sum up, the Judaeo-Christian conception of women has been poisoned by the belief in the sinful nature of Eve and her female offspring.<a class="fn" id="r6" href="#n6" aria-label="Reference 6">6</a></p></div>
 </section>
 <section id="s4" aria-labelledby="h4">
-<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>In the Qur’an</b><small>The same duties and the same reward. 3&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>In the Qur’an</b><small>The same duties and the same reward. <i>3&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body4"><p data-b="19">If we now turn our attention to what the Quran has to say about women, we will soon realise that the Islamic conception of women is radically different from the Judaeo-Christian one. Let the Quran speak for itself:</p>
 <figure class="q quran" data-b="20"><figcaption>The Qur’an <span>33:35</span></figcaption><blockquote>“For Muslim men and women, for believing men and women, for devout men and women, for true men and women, for men and women who are patient, for men and women who humble themselves, for men and women who give in charity, for men and women who fast, for men and women who guard their chastity, and for men and women who engage much in Allah’s praise— For them all has Allah prepared forgiveness and great reward”</blockquote></figure>
 <figure class="q quran" data-b="21"><figcaption>The Qur’an <span>9:71</span></figcaption><blockquote>“The believers, men and women, are protectors, one of another: they enjoin what is just, and forbid what is evil, they observe regular prayers, practise regular charity, and obey Allah and His Messenger. On them will Allah pour His Mercy: for Allah is Exalted in power, Wise”</blockquote></figure>
@@ -181,8 +182,9 @@
   <div class="pmenu" id="pmenu">
     <div class="pm-panel pm-main" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
-      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Eve’s Legacy</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-bookmarks>My bookmarks <span data-mark-count hidden></span></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
-      <img class="pm-deco" src="../assets/book/qb/deco-b.png" alt="">
+      <button class="pm-find" type="button" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Search in the book</button>
+      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Eve’s Legacy</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
+      <div class="pm-foot"><button type="button" data-bookmarks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>My bookmarks</span> <i data-mark-count hidden></i></button><span class="lang-slot-m"></span></div>
     </div>
     <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Index" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
@@ -194,6 +196,9 @@
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <h2 class="pm-title">My bookmarks</h2>
       <div class="mk-body" data-marks tabindex="-1"></div>
+    </div>
+    <div class="pm-panel pm-search" role="dialog" aria-modal="true" aria-label="Search in the book" tabindex="-1" inert>
+      <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     </div>
   </div>
   <div class="dindex" id="dindex" inert>
@@ -210,11 +215,20 @@
   <div class="dindex" id="dmarks" inert>
     <div class="dx-scrim"></div>
     <div class="mk-panel" role="dialog" aria-label="My bookmarks" tabindex="-1">
-      <div class="mk-top"><h2>My bookmarks</h2><button type="button" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="mk-top"><h2>My bookmarks</h2><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <div class="mk-body" data-marks tabindex="-1"></div>
     </div>
   </div>
-<script type="module" src="chapter.js?v=18"></script>
-<script type="module" src="../js/lang.js"></script>
+  <div class="dindex" id="dsearch" inert>
+    <div class="dx-scrim"></div>
+    <div class="sr-panel" role="dialog" aria-label="Search in the book">
+      <div class="sr-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg><input type="search" placeholder="Search in the book" aria-label="Search in the book" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sr-clear" hidden>Clear</button><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="sr-chips" role="group" aria-label="Show only" hidden></div>
+      <div class="sr-out"></div>
+      <p class="sr" role="status"></p>
+    </div>
+  </div>
+<script type="module" src="chapter.js?v=20"></script>
+<script type="module" src="../js/lang.js?v=4"></script>
 </body>
 </html>

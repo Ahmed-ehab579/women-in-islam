@@ -75,5 +75,6 @@ export function initDeskIndex({ CHAPTERS, THEMES, current, openChapter, onToggle
     else if (e.target.closest('a')) set(false);
   }, true);
   addEventListener('resize', () => { if (isOpen && document.documentElement.classList.contains('is-portrait')) set(false); });
+  addEventListener('search-opens', () => set(false));
   return { close: () => set(false) };
 }

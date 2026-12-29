@@ -107,7 +107,8 @@ function summaryPage(x, a) {
   }
   x.fillStyle = PRIMARY; font(x, `400 20px ${SERIF}`, -.6); x.fillText(SUMMARY.kicker, L, base(220.5, 16, 20, GA));
   x.fillStyle = TITLE; font(x, `500 38px ${SERIF}`, -1.14); x.fillText(SUMMARY.title, L, base(248.5, 39.5, 38, GA));
-  x.fillStyle = '#656565'; font(x, `400 19px ${SANS}`); para(x, SUMMARY.body, L, 320, 471, 28.4, 19, MA);
+  // the same letter as the chapter page after it, with the phone's open line spacing
+  x.fillStyle = '#5a5755'; font(x, `400 22px ${SERIF}`); para(x, SUMMARY.body, L, 320, 471, 34, 22, GA);
 }
 
 /* where each title sits on the contents page (page px): two columns, nine rows */
@@ -156,6 +157,16 @@ function drawLink(x) {
   x.restore();
   x.fillStyle = '#4d4845'; x.fillRect(left, top + 43, 188, 1);
 }
+/* wide screens: the link stands in one place on every page, under the longest summary */
+const DESK = { L: 118, W: 379, num: 104, title: 233, link: 24 };
+const deskTitle = (x, t) => { font(x, `500 56px ${SERIF}`, -1.68); return para(x, t, DESK.L, DESK.title, DESK.W, 58.24, 56, GA); };
+function deskLow(x) {
+  if (inkEnd.desk) return inkEnd.desk;
+  x.save(); x.globalAlpha = 0; let low = 0;
+  for (const c of CHAPTERS) { const after = deskTitle(x, c.t); font(x, `400 19px ${SERIF}`); low = Math.max(low, para(x, c.s, DESK.L, after + 26, DESK.W, 27.55, 19, GA)); }
+  x.restore(); inkEnd.link = low + DESK.link;
+  return inkEnd.desk = low;
+}
 export function drawChapterInk(canvas, k, i) {
   const x = canvas.getContext('2d'), c = CHAPTERS[i];
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, canvas.width, canvas.height);
@@ -175,17 +186,12 @@ export function drawChapterInk(canvas, k, i) {
     drawLink(x);
     return;
   }
-  const L = 118, RIGHT = 496;
-  x.fillStyle = PRIMARY; font(x, `400 120px ${SERIF}`, -7.2); x.fillText(String(i + 1).padStart(2, '0'), 108, base(138, 96, 120, GA));
-  // the reading time sits on the title's last line, flush right; a long title wraps before it reaches it
-  font(x, `500 12.5px ${SANS}`);
-  const time = c.m + ' min read', timeW = x.measureText(time).width;
-  x.fillStyle = HEAD; font(x, `500 38px ${SERIF}`, -1.14);
-  const after = para(x, c.t, L, 257, RIGHT - L - timeW - 14, 39.5, 38, GA);
-  x.fillStyle = MUTED; font(x, `500 12.5px ${SANS}`);
-  x.fillText(time, RIGHT - timeW, base(after - 39.5 + 23, 17, 12.5, MA));
-  x.fillStyle = '#5a5755'; font(x, `400 19px ${SERIF}`);
-  para(x, c.s, L, after + 28.5, 379, 27.55, 19, GA);
+  // wide screens (Figma 178:1616): a big pale number, a 56px title, and the reading time on the same line as 'Read the chapter'
+  const top = deskLow(x) + DESK.link;
+  x.save(); x.globalAlpha = .28; x.fillStyle = PRIMARY; font(x, `400 140px ${SERIF}`, -8.4); x.fillText(String(i + 1).padStart(2, '0'), DESK.L - 4, base(DESK.num, 112, 140, GA)); x.restore();
+  x.fillStyle = HEAD; const after = deskTitle(x, c.t);
+  x.fillStyle = '#5a5755'; font(x, `400 19px ${SERIF}`); para(x, c.s, DESK.L, after + 26, DESK.W, 27.55, 19, GA);
+  const time = c.m + ' min read'; x.fillStyle = MUTED; font(x, `500 12.5px ${SANS}`); x.fillText(time, DESK.L + DESK.W - x.measureText(time).width, base(top + 10, 23, 18, GA));
 }
 
 function chapterPage(x, a) {

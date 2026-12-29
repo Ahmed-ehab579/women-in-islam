@@ -20,7 +20,7 @@ export const store = {
 };
 
 export const RIBBON = '<svg class="rb" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>';
-const LINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const NONE = '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M2 2l46 46M16 4.500h20a5 5 0 0 1 5 5v21M9 14v34l16-11 16 11v-7"/></svg>', GO = '<svg class="go" viewBox="0 0 20 16" aria-hidden="true"><path d="M1.500 8h17M11.500 1l7 7-7 7"/></svg>';
 
 /* ---- a short message at the foot of the screen ---- */
 let box = null, timer = 0;
@@ -40,12 +40,6 @@ export function toggle(c, s, inPanel) {
   on ? toast('Saved to', 'Undo', undo, inPanel ? null : { name: 'My bookmarks', go: () => openPanel() }) : toast('Bookmark removed', 'Undo', undo);
 }
 
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch {}
-  const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; t.readOnly = true; document.body.append(t); t.select();   // older phones, and pages without https
-  let ok = false; try { ok = document.execCommand('copy'); } catch {} t.remove(); return ok;
-}
-
 /* ---- the panel. The same list is drawn in the desktop panel and in the phone menu ---- */
 const placeOf = (CHAPTERS, p) => `${base}read/${CHAPTERS[p.c - 1].p}${p.b ? '#at-' + p.b : p.s ? '#s' + p.s : ''}`, where = p => p.s ? `Section ${p.s} of ${SECTIONS[p.c - 1].length}` : 'From the start';
 export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIndex }) {
@@ -57,10 +51,10 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
     btn?.classList.toggle('has', all.length > 0);
     btn?.setAttribute('aria-label', all.length ? `My bookmarks, ${all.length} saved` : 'My bookmarks');
     document.querySelectorAll('[data-mark-count]').forEach(n => { n.textContent = all.length || ''; n.hidden = !all.length; });
-    const go = p ? `<h3>Continue reading</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${base}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span></a>` : '';
+    const go = p ? `<h3>Continue reading</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${base}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span>${all.length ? '' : GO}</a>` : '';
     let last = 0;
-    const rows = all.map(({ c, s }) => { const t = SECTIONS[c - 1][s - 1], first = c !== last; last = c; return `${first ? `${s && c !== all[0].c ? '</ul>' : ''}<h4><span>${pad(c)}</span>${CHAPTERS[c - 1].t}</h4><ul>` : ''}<li><a href="${url(c, '#s' + s)}">${t}</a><button type="button" data-copy="${c}-${s}" aria-label="Copy the link to ${t}">${LINK}</button><button type="button" class="on" data-off="${c}-${s}" aria-label="Remove the bookmark: ${t}">${RIBBON}</button></li>`; }).join('') + (all.length ? '</ul>' : '');
-    const html = '<h3>Saved sections</h3>' + (rows || `<p class="mk-none">${RIBBON}Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.</p>`) + '<p class="mk-note">Kept in this browser only, on this device.</p>';
+    const rows = all.map(({ c, s }) => { const t = SECTIONS[c - 1][s - 1], first = c !== last; last = c; return `${first ? `${s && c !== all[0].c ? '</ul>' : ''}<h4><span>${pad(c)}</span>${CHAPTERS[c - 1].t}</h4><ul>` : ''}<li><a href="${url(c, '#s' + s)}">${t}</a><button type="button" class="on" data-off="${c}-${s}" aria-label="Remove the bookmark: ${t}">${RIBBON}</button></li>`; }).join('') + (all.length ? '</ul>' : '');
+    const html = '<h3>Saved sections</h3>' + (rows || `<p class="mk-none">${NONE}Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.</p>`) + '<p class="mk-note">Kept in this browser only, on this device.</p>';
     bodies.forEach(b => {
       // two parts, each drawn again only when it has changed: the picture of the chapter is not touched when a bookmark goes
       if (!b.firstChild) b.append(document.createElement('div'), document.createElement('div'));
@@ -80,7 +74,7 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
   let isOpen = false;
   function set(on, back) {
     if (!root || on === isOpen) return;
-    if (on) closeIndex?.();
+    if (on) { closeIndex?.(); dispatchEvent(new Event('marks-opens')); }
     isOpen = on; root.classList.toggle('is-open', on); root.inert = !on; head.classList.toggle('has-index', on); btn.setAttribute('aria-expanded', on); onToggle?.(on);
     if (on) { draw(); root.querySelector('.mk-panel').focus({ preventScroll: true }); } else if (back) btn.focus({ preventScroll: true });
   }
@@ -99,14 +93,13 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
     if (isOpen) { set(false); wait = 260; } else if (phone?.isOpen()) { phone.close(); wait = 320; }
     setTimeout(() => same ? goHere(u.hash.slice(1)) : (window.openWith || (x => location.assign(x)))(href), wait);
   };
-  bodies.forEach(b => b.addEventListener('click', async e => {
+  bodies.forEach(b => b.addEventListener('click', e => {
     const a = e.target.closest('a'), k = e.target.closest('button'); if (!a && !k) return;
     if (a) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); return leave(a.href); }
-    e.stopPropagation(); const [c, s] = (k.dataset.copy || k.dataset.off).split('-').map(Number);
-    if (k.dataset.off) return toggle(c, s, true);
-    if (await copy(url(c, '#s' + s))) { k.innerHTML = TICK; k.classList.add('done'); toast('Link copied'); setTimeout(() => { k.innerHTML = LINK; k.classList.remove('done'); }, 1800); } else toast('The link could not be copied.');
+    e.stopPropagation(); const [c, s] = k.dataset.off.split('-').map(Number);
+    toggle(c, s, true);
   }));
-  addEventListener('index-opens', () => set(false));
+  for (const e of ['index-opens', 'search-opens']) addEventListener(e, () => set(false));
 }
 
 /* ---- homepage: "Continue" takes the place of "Read for free" once there is somewhere to go back to ---- */

@@ -8,14 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
-  <link rel="stylesheet" href="../css/menu.css?v=4">
-  <link rel="stylesheet" href="../css/desk-index.css?v=3">
-  <link rel="stylesheet" href="../css/marks.css">
+  <link rel="stylesheet" href="../css/menu.css?v=6">
+  <link rel="stylesheet" href="../css/desk-index.css?v=6">
+  <link rel="stylesheet" href="../css/marks.css?v=3">
+  <link rel="stylesheet" href="../css/search.css?v=3">
   <link rel="stylesheet" href="../css/transitions.css">
-  <link rel="stylesheet" href="../css/lang.css">
+  <link rel="stylesheet" href="../css/lang.css?v=3">
   <script src="../js/transitions.js" data-page="1"></script>
   <link rel="stylesheet" href="../css/contact.css?v=2"><!-- the footer -->
-  <link rel="stylesheet" href="chapter.css?v=26">
+  <link rel="stylesheet" href="chapter.css?v=29">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
 </head>
 <body data-chapter="1">
@@ -46,17 +47,18 @@
             <a class="lnk" href="../index.html">Home</a>
             <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Index</button>
             <a class="lnk" href="../index.html#author">The author</a>
-            <a class="lnk" href="../index.html#contact">Contact</a>
           </div>
-          <div class="tools">
-            <i class="sep"></i>
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg></span>
-            <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-          </div>
+          <i class="sep"></i>
         </div>
       </div>
+      <div class="tools">
+        <button class="ic" id="search-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Search in the book"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg></button>
+        <span class="lang-slot"></span>
+        <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+      </div>
+      <i class="sep"></i>
+      <div class="menu-word"><span class="menu-label" aria-hidden="true">Menu</span></div>
       <div class="menu-wrap">
-        <span class="menu-label" aria-hidden="true">Menu</span>
         <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-body" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </nav>
@@ -88,25 +90,24 @@
         <p>A 1990 newspaper report tells how speakers at a conference in Montreal protested when their faiths were compared with Islam. The author asks if the facts support them. He compares the original sources of the three religions, not the behaviour of their followers.</p>
       </div>
       <aside class="site-note"><h2>Website note</h2><p>This book was written in 1995. When the author says “five years ago”, “today” or “this century”, he is speaking from that time. The numbers in the book are from those years too.</p></aside>
-      <button type="button" class="allb" id="all" hidden>Open all sections</button>
 <section id="s1" aria-labelledby="h1">
-<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>An argument in Montreal</b><small>What was said about women and religion, and who was angry. 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>An argument in Montreal</b><small>What was said about women and religion, and who was angry. <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body1"><p data-b="1">Five years ago, I read in the Toronto Star issue of July 3, 1990 an article titled “Islam is not alone in patriarchal doctrines”, by Gwynne Dyer<a class="fn" id="r1" href="#n1" aria-label="Reference 1">1</a> The article described the furious reactions of the participants of a conference on women and power held in Montreal to the comments of the famous Egyptian feminist Dr. Nawal Saadawi. Her “politically incorrect” statements included: “the most restrictive elements towards women can be found first in Judaism in the Old Testament then in Christianity and then in the Quran”; “all religions are patriarchal because they stem from patriarchal societies”; and “veiling of women is not a specifically Islamic practice but an ancient cultural heritage with analogies in sister religions”.</p>
 <p data-b="2">The participants could not bear sitting around while their faiths were being equated with Islam. Thus, Dr. Saadawi received a barrage of criticism. “Dr. Saadawi’s comments are unacceptable. Her answers reveal a lack of understanding about other people’s faiths,” declared Bernice Dubois of the World Movement of Mothers.</p>
 <p data-b="3">“I must protest” said panellist Alice Shalvi of Israel women’s network, “there is no conception of the veil in Judaism.” The article attributed these furious protests to the strong tendency in the West to scapegoat Islam for practices that are just as much a part of the West’s own cultural heritage. “Christian and Jewish feminists were not going to sit around being discussed in the same category as those wicked Muslims,” wrote Gwynne Dyer.</p></div>
 </section>
 <section id="s2" aria-labelledby="h2">
-<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>How the West sees Islam</b><small>Headscarves at a school gate in France. 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>How the West sees Islam</b><small>Headscarves at a school gate in France. <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body2"><p data-b="4">I was not surprised that the conference participants had held such a negative view of Islam, especially when women’s issues were involved. In the West, Islam is believed to be the symbol of the subordination of women par excellence. In order to understand how firm this belief is, it is enough to mention that the Minister of Education in France, the land of Voltaire, has recently ordered the expulsion of all young Muslim women wearing the veil from French schools! A young Muslim student wearing a headscarf is denied her right of education in France, while a Catholic student wearing a cross or a Jewish student wearing a skullcap is not.</p>
 <p data-b="5">The scene of French policemen preventing young Muslim women wearing headscarves from entering their high school is unforgettable. It inspires the memories of another equally disgraceful scene of Governor George Wallace of Alabama in 1962 standing in front of a school gate trying to block the entrance of black students in order to prevent the desegregation of Alabama’s schools.</p>
 <p data-b="6">The difference between the two scenes is that the black students had the sympathy of so many people in the U.S. and in the whole world. President Kennedy sent the U.S. National Guard to force the entry of the black students. The Muslim girls, on the other hand, received no help from any one. Their cause seems to have very little sympathy either inside or outside France.</p></div>
 </section>
 <section id="s3" aria-labelledby="h3">
-<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>The question behind this book</b><small>Do the three religions really see women differently? 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>The question behind this book</b><small>Do the three religions really see women differently? <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body3"><p data-b="7">The reason is the widespread misunderstanding and fear of anything Islamic in the world today. What intrigued me the most about the Montreal conference was one question: Were the statements made by Saadawi, or any of her critics, factual? In other words, do Judaism, Christianity, and Islam have the same conception of women? Are they different in their conceptions? Do Judaism and Christianity, truly, offer women a better treatment than Islam does? What is the Truth? It is not easy to search for and find answers to these difficult questions.</p></div>
 </section>
 <section id="s4" aria-labelledby="h4">
-<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>Fair, and from the sources</b><small>How the author worked, and what he does not claim. 2&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>Fair, and from the sources</b><small>How the author worked, and what he does not claim. <i>2&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body4"><p data-b="8">The first difficulty is that one has to be fair and objective or, at least, do one’s utmost to be so. This is what Islam teaches. The Quran has instructed Muslims to say the truth even if those who are very close to them do not like it:</p>
 <figure class="q quran" data-b="9"><figcaption>The Qur’an <span>6:152</span></figcaption><blockquote>“Whenever you speak, speak justly, even if a near relative is concerned”</blockquote></figure>
 <figure class="q quran" data-b="10"><figcaption>The Qur’an <span>4:135</span></figcaption><blockquote>“O you who believe stand out firmly for justice, as witnesses to Allah, even as against yourselves, or your parents or your kin, and whether it be (against) rich or poor”</blockquote></figure>
@@ -158,8 +159,9 @@
   <div class="pmenu" id="pmenu">
     <div class="pm-panel pm-main" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
-      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Introduction</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-bookmarks>My bookmarks <span data-mark-count hidden></span></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
-      <img class="pm-deco" src="../assets/book/qb/deco-b.png" alt="">
+      <button class="pm-find" type="button" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Search in the book</button>
+      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Introduction</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
+      <div class="pm-foot"><button type="button" data-bookmarks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>My bookmarks</span> <i data-mark-count hidden></i></button><span class="lang-slot-m"></span></div>
     </div>
     <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Index" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
@@ -171,6 +173,9 @@
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <h2 class="pm-title">My bookmarks</h2>
       <div class="mk-body" data-marks tabindex="-1"></div>
+    </div>
+    <div class="pm-panel pm-search" role="dialog" aria-modal="true" aria-label="Search in the book" tabindex="-1" inert>
+      <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     </div>
   </div>
   <div class="dindex" id="dindex" inert>
@@ -187,11 +192,20 @@
   <div class="dindex" id="dmarks" inert>
     <div class="dx-scrim"></div>
     <div class="mk-panel" role="dialog" aria-label="My bookmarks" tabindex="-1">
-      <div class="mk-top"><h2>My bookmarks</h2><button type="button" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="mk-top"><h2>My bookmarks</h2><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <div class="mk-body" data-marks tabindex="-1"></div>
     </div>
   </div>
-<script type="module" src="chapter.js?v=18"></script>
-<script type="module" src="../js/lang.js"></script>
+  <div class="dindex" id="dsearch" inert>
+    <div class="dx-scrim"></div>
+    <div class="sr-panel" role="dialog" aria-label="Search in the book">
+      <div class="sr-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg><input type="search" placeholder="Search in the book" aria-label="Search in the book" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sr-clear" hidden>Clear</button><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="sr-chips" role="group" aria-label="Show only" hidden></div>
+      <div class="sr-out"></div>
+      <p class="sr" role="status"></p>
+    </div>
+  </div>
+<script type="module" src="chapter.js?v=20"></script>
+<script type="module" src="../js/lang.js?v=4"></script>
 </body>
 </html>

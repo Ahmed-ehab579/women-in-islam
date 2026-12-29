@@ -8,14 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
-  <link rel="stylesheet" href="../css/menu.css?v=4">
-  <link rel="stylesheet" href="../css/desk-index.css?v=3">
-  <link rel="stylesheet" href="../css/marks.css">
+  <link rel="stylesheet" href="../css/menu.css?v=6">
+  <link rel="stylesheet" href="../css/desk-index.css?v=6">
+  <link rel="stylesheet" href="../css/marks.css?v=3">
+  <link rel="stylesheet" href="../css/search.css?v=3">
   <link rel="stylesheet" href="../css/transitions.css">
-  <link rel="stylesheet" href="../css/lang.css">
+  <link rel="stylesheet" href="../css/lang.css?v=3">
   <script src="../js/transitions.js" data-page="15"></script>
   <link rel="stylesheet" href="../css/contact.css?v=2"><!-- the footer -->
-  <link rel="stylesheet" href="chapter.css?v=26">
+  <link rel="stylesheet" href="chapter.css?v=29">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
 </head>
 <body data-chapter="15">
@@ -46,17 +47,18 @@
             <a class="lnk" href="../index.html">Home</a>
             <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Index</button>
             <a class="lnk" href="../index.html#author">The author</a>
-            <a class="lnk" href="../index.html#contact">Contact</a>
           </div>
-          <div class="tools">
-            <i class="sep"></i>
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h7M9 3v2m-4.5 9c2.5-1.3 4.8-4.4 5.5-9M5 9c.9 2.3 2.8 4.1 5 5.2M11 20l4-9 4 9m-6.8-2.5h5.6"/></svg></span>
-            <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-          </div>
+          <i class="sep"></i>
         </div>
       </div>
+      <div class="tools">
+        <button class="ic" id="search-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Search in the book"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg></button>
+        <span class="lang-slot"></span>
+        <button class="ic" id="marks-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="My bookmarks"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+      </div>
+      <i class="sep"></i>
+      <div class="menu-word"><span class="menu-label" aria-hidden="true">Menu</span></div>
       <div class="menu-wrap">
-        <span class="menu-label" aria-hidden="true">Menu</span>
         <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-body" aria-label="Open menu"><span></span><span></span><span></span></button>
       </div>
     </nav>
@@ -87,9 +89,8 @@
         <h2>In short</h2>
         <p>The Bible does not forbid polygamy. The Qur’an allows up to four wives, only if they are treated equally and justly, and does not present it as an ideal. The author argues that it can protect women when there are many more women than men.</p>
       </div>
-      <button type="button" class="allb" id="all" hidden>Open all sections</button>
 <section id="s1" aria-labelledby="h1">
-<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>In the Bible and the Church</b><small>Kings with many wives, and who banned it later. 2&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h1"><button type="button" class="acc" aria-expanded="true" aria-controls="body1"><span><b>In the Bible and the Church</b><small>Kings with many wives, and who banned it later. <i>2&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body1"><p data-b="1">Let us now tackle the important question of polygamy. Polygamy is a very ancient practice found in many human societies. The Bible did not condemn polygamy. To the contrary, the Old Testament and Rabbinic writings frequently attest to the legality of polygamy.</p>
 <p data-b="2">King Solomon is said to have had 700 wives and 300 concubines (1 Kings 11:3) Also, king David is said to have had many wives and concubines (2 Samuel 5:13). The Old Testament does have some injunctions on how to distribute the property of a man among his sons from different wives (Deut. 22:7). The only restriction on polygamy is a ban on taking a wife’s sister as a rival wife (Lev. 18:18). The Talmud advises a maximum of four wives.<a class="fn" id="r51" href="#n51" aria-label="Reference 51">51</a> European Jews continued to practice polygamy until the sixteenth century. Oriental Jews regularly practised polygamy until they arrived in Israel where it is forbidden under civil law. However, under religious law which overrides civil law in such cases, it is permissible.<a class="fn" id="r52" href="#n52" aria-label="Reference 52">52</a></p>
 <h3>In the New Testament</h3>
@@ -98,14 +99,14 @@
 <p data-b="5">African churches and African Christians often remind their European brothers that the Church’s ban on polygamy is a cultural tradition and not an authentic Christian injunction.</p></div>
 </section>
 <section id="s2" aria-labelledby="h2">
-<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>What the Qur’an allows</b><small>Four at most, with justice, or only one. 1&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h2"><button type="button" class="acc" aria-expanded="true" aria-controls="body2"><span><b>What the Qur’an allows</b><small>Four at most, with justice, or only one. <i>1&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body2"><p data-b="6">The Quran, too, allowed polygamy, but not without restrictions:</p>
 <figure class="q quran" data-b="7"><figcaption>The Qur’an <span>4:3</span></figcaption><blockquote>“If you fear that you shall not be able to deal justly with the orphans, marry women of your choice, two or three or four; but if you fear that you shall not be able to deal justly with them, then only one”</blockquote></figure>
 <p data-b="8">The Quran, contrary to the Bible, limited the maximum number of wives to four under the strict condition of treating the wives equally and justly. It should not be understood that the Quran is exhorting the believers to practice polygamy, or that polygamy is considered as an ideal. In other words, the Quran has “tolerated” or “allowed” polygamy, and no more, but why?</p>
 <p data-b="9">Why is polygamy permissible? The answer is simple: there are places and times in which there are compelling social and moral reasons for polygamy. As the above Quranic verse indicates, the issue of polygamy in Islam cannot be understood apart from community obligations towards orphans and widows. Islam as a universal religion suitable for all places and all times could not ignore these compelling obligations.</p></div>
 </section>
 <section id="s3" aria-labelledby="h3">
-<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>When women outnumber men</b><small>Africa, war, and Germany after 1945. 5&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h3"><button type="button" class="acc" aria-expanded="true" aria-controls="body3"><span><b>When women outnumber men</b><small>Africa, war, and Germany after 1945. <i>5&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body3"><p data-b="10">In most human societies, females outnumber males. In the U.S. there are, at least, eight million more women than men. In a country like Guinea there are 122 females for every 100 males. In Tanzania, there are 95.1 males per 100 females.<a class="fn" id="r55" href="#n55" aria-label="Reference 55">55</a></p>
 <p data-b="11">What should a society do towards such unbalanced sex ratios? There are various solutions, some might suggest celibacy, others would prefer female infanticide (which does happen in some societies in the world today!). Others may think the only outlet is that the society should tolerate all manners of sexual permissiveness: prostitution, sex out of wedlock, homosexuality, etc. For other societies , like most African societies today, the most honourable outlet is to allow polygamous marriage as a culturally accepted and socially respected institution.</p>
 <p data-b="12">The point that is often misunderstood in the West is that women in other cultures do not necessarily look at polygamy as a sign of women’s degradation. For example, many young African brides, whether Christians or Muslims or otherwise, would prefer to marry a married man who has already proved himself to be a responsible husband. Many African wives urge their husbands to get a second wife so that they do not feel lonely.<a class="fn" id="r56" href="#n56" aria-label="Reference 56">56</a></p>
@@ -124,7 +125,7 @@
 <p data-b="22">The world today possesses more weapons of mass destruction than ever before and the European churches might, sooner or later, be obliged to accept polygamy as the only way out. Father Hillman has thoughtfully recognised this fact, “It is quite conceivable that these genocidal techniques (nuclear, biological, chemical..) could produce so drastic an imbalance among the sexes that plural marriage would become a necessary means of survival....Then contrary to previous custom and law, an overriding natural and moral inclination might arise in favour of polygamy. In such a situation, theologians and church leaders would quickly produce weighty reasons and biblical texts to justify a new conception of marriage.”<a class="fn" id="r64" href="#n64" aria-label="Reference 64">64</a></p></div>
 </section>
 <section id="s4" aria-labelledby="h4">
-<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>The debate in America</b><small>“Man-sharing”, divorce and a student poll. 3&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h4"><button type="button" class="acc" aria-expanded="true" aria-controls="body4"><span><b>The debate in America</b><small>“Man-sharing”, divorce and a student poll. <i>3&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body4"><p data-b="23">To the present day, polygamy continues to be a viable solution to some of the social ills of modern societies. The communal obligations that the Quran mentions in association with the permission of polygamy are more visible at present in some Western societies than in Africa. For example, In the United States today, there is a severe gender crisis in the black community. One out of every twenty young black males may die before reaching the age of 21. For those between 20 and 35 years of age, homicide is the leading cause of death.<a class="fn" id="r65" href="#n65" aria-label="Reference 65">65</a> Besides, many young black males are unemployed, in jail, or on dope.<a class="fn" id="r66" href="#n66" aria-label="Reference 66">66</a></p>
 <p data-b="24">As a result, one in four black women, at age 40, has never married, as compared with one in ten white women.<a class="fn" id="r67" href="#n67" aria-label="Reference 67">67</a> Moreover, many young black females become single mothers before the age of 20 and find themselves in need of providers. The end result of these tragic circumstances is that an increasing number of black women are engaged in what is called ‘man-sharing’.<a class="fn" id="r68" href="#n68" aria-label="Reference 68">68</a> That is, many of these hapless single black women are involved in affairs with married men. The wives are often unaware of the fact that other women are ‘sharing’ their husbands with them.</p>
 <p data-b="25">Some observers of the crisis of man-sharing in the African American community strongly recommend consensual polygamy as a temporary answer to the shortage of black males until more comprehensive reforms in the American society at large are undertaken.<a class="fn" id="r69" href="#n69" aria-label="Reference 69">69</a></p>
@@ -139,7 +140,7 @@
 <p data-b="31">In fact, this same argument is also used by the few remaining fundamentalist Mormon women who still practice polygamy in the U.S. They believe that polygamy is an ideal way for a woman to have both a career and children since the wives help each other care for the children.<a class="fn" id="r73" href="#n73" aria-label="Reference 73">73</a></p></div>
 </section>
 <section id="s5" aria-labelledby="h5">
-<h2 id="h5"><button type="button" class="acc" aria-expanded="true" aria-controls="body5"><span><b>Consent, and honesty</b><small>No woman can be forced, and what the law punishes. 2&nbsp;min</small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+<h2 id="h5"><button type="button" class="acc" aria-expanded="true" aria-controls="body5"><span><b>Consent, and honesty</b><small>No woman can be forced, and what the law punishes. <i>2&nbsp;min</i></small></span><svg width="18" height="12" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
 <div class="body" id="body5"><p data-b="32">It has to be added that polygamy in Islam is a matter of mutual consent. No one can force a woman to marry a married man. Besides, the wife has the right to stipulate that her husband must not marry any other woman as a second wife.<a class="fn" id="r74" href="#n74" aria-label="Reference 74">74</a></p>
 <p data-b="33">The Bible, on the other hand, sometimes resorts to forcible polygamy. A childless widow must marry her husband’s brother, even if he is already married (see the “Plight of Widows” section), regardless of her consent (Genesis 38:8-10).</p>
 <p data-b="34">It should be noted that in many Muslim societies today the practice of polygamy is rare since the gap between the numbers of both sexes is not huge. One can, safely, say that the rate of polygamous marriages in the Muslim world is much less than the rate of extramarital affairs in the West. In other words, men in the Muslim world today are far more strictly monogamous than men in the Western world.<a class="fn" id="r75" href="#n75" aria-label="Reference 75">75</a></p>
@@ -193,8 +194,9 @@
   <div class="pmenu" id="pmenu">
     <div class="pm-panel pm-main" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
-      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Polygamy</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-bookmarks>My bookmarks <span data-mark-count hidden></span></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
-      <img class="pm-deco" src="../assets/book/qb/deco-b.png" alt="">
+      <button class="pm-find" type="button" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Search in the book</button>
+      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Home</button><button class="pm-link" type="button" data-index><span>Index<small>You are reading: Polygamy</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Reviews</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
+      <div class="pm-foot"><button type="button" data-bookmarks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>My bookmarks</span> <i data-mark-count hidden></i></button><span class="lang-slot-m"></span></div>
     </div>
     <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Index" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
@@ -206,6 +208,9 @@
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <h2 class="pm-title">My bookmarks</h2>
       <div class="mk-body" data-marks tabindex="-1"></div>
+    </div>
+    <div class="pm-panel pm-search" role="dialog" aria-modal="true" aria-label="Search in the book" tabindex="-1" inert>
+      <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
     </div>
   </div>
   <div class="dindex" id="dindex" inert>
@@ -222,11 +227,20 @@
   <div class="dindex" id="dmarks" inert>
     <div class="dx-scrim"></div>
     <div class="mk-panel" role="dialog" aria-label="My bookmarks" tabindex="-1">
-      <div class="mk-top"><h2>My bookmarks</h2><button type="button" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="mk-top"><h2>My bookmarks</h2><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <div class="mk-body" data-marks tabindex="-1"></div>
     </div>
   </div>
-<script type="module" src="chapter.js?v=18"></script>
-<script type="module" src="../js/lang.js"></script>
+  <div class="dindex" id="dsearch" inert>
+    <div class="dx-scrim"></div>
+    <div class="sr-panel" role="dialog" aria-label="Search in the book">
+      <div class="sr-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg><input type="search" placeholder="Search in the book" aria-label="Search in the book" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="sr-clear" hidden>Clear</button><button type="button" class="round-x" data-shut aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
+      <div class="sr-chips" role="group" aria-label="Show only" hidden></div>
+      <div class="sr-out"></div>
+      <p class="sr" role="status"></p>
+    </div>
+  </div>
+<script type="module" src="chapter.js?v=20"></script>
+<script type="module" src="../js/lang.js?v=4"></script>
 </body>
 </html>

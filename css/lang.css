@@ -1,14 +1,9 @@
 /* The language button (always in the header, so a language is two clicks away) and the bookshelf laid over the site, js/lang.js */
 .lang-btn { flex: none; display: flex; align-items: center; justify-content: center; gap: 9px; height: 62px; margin: 0 12px 0 auto; padding: 0 16px 0 13px; border: 1px solid rgba(74,42,32,.2); border-radius: 4px; background: rgba(254,254,253,.5); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font: 500 20px/1 "EB Garamond", Amiri, Georgia, serif; color: #4a2a20; cursor: pointer; transition: background-color .25s, color .25s; -webkit-tap-highlight-color: transparent; }
-.lang-btn + .head-nav, .lang-btn ~ .head-nav { margin-left: 0; }
-/* folded menu: the word "Menu" stands between the two buttons */
-.site-head .lang-btn { transition: background-color .25s, color .25s, margin .65s cubic-bezier(.65, 0, .25, 1); } html:not(.is-portrait) .is-collapsed .lang-btn { margin-right: calc(var(--menu-w, 47px) + 34px); }
 .lang-btn:hover { background: #fefefd; color: #953d25; }
 .lang-btn svg { width: 28px; height: 28px; fill: none; stroke: #953d25; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .lang-btn.is-busy svg { animation: lang-wait .9s ease-in-out infinite alternate; } @keyframes lang-wait { to { opacity: .3; } }
-.is-portrait .lang-btn { position: absolute; right: 50px; top: 2px; height: 44px; margin: 0; padding: 0 11px 0 9px; gap: 6px; font-size: 17px; background: #fdfbf9; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.is-portrait .lang-btn svg { width: 23px; height: 23px; }
-html.is-portrait body[data-chapter] .lang-btn { top: -2.5px; }
+.lang-btn span { display: none; } .is-portrait .lang-btn b { display: none; } .is-portrait .lang-btn span { display: block; }      /* phones: the name of the language, at the foot of the menu (css/menu.css) */
 /* the shelf */
 .lang-view { position: fixed; inset: 0; z-index: 90; width: 100%; height: 100%; border: 0; background: #efeeec; opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s .28s; }
 .lang-view.on { opacity: 1; visibility: visible; transition: opacity .2s ease; }
