@@ -3,10 +3,10 @@
 .dindex.is-open .sr-panel { opacity: 1; transform: none; }
 .sr-panel button { font: inherit; color: inherit; cursor: pointer; }
 .sr-bar { flex: none; display: flex; align-items: center; gap: 14px; margin: 0 28px; padding: 18px 0 14px; border-bottom: 1px solid #4a2a2033; }
-.sr-bar:focus-within { border-color: #953d25; } .sr-bar > svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #953d25; stroke-width: 1.7; stroke-linecap: round; }
+.sr-bar:focus-within { border-color: #953d25; } .sr-bar > svg { flex: none; width: 36px; height: 36px; margin: 0 -4px 0 -6px; translate: 0 2px; fill: none; stroke: #953d25; stroke-width: 1.4; stroke-linecap: round; }
 .sr-bar input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: 0; background: none; font: 500 24px/1.3 var(--serif); color: #4a2a20; } .sr-bar input::placeholder { color: #7c7774; opacity: 1; } .sr-bar input::-webkit-search-cancel-button { display: none; }
 .sr-panel .sr-clear { min-height: 44px; padding: 0 6px; border: 0; background: none; font: 500 14px var(--sans); color: #953d25; text-decoration: underline; text-underline-offset: 4px; } .sr-clear[hidden] { display: none; }
-.sr-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; margin: 0; padding: 14px 28px 12px; border-bottom: 1px solid #4a2a201f; box-shadow: 0 5px 8px -4px #4a2a2026; }      /* a thin line and a soft shadow keep the filters apart from the results */ .sr-chips[hidden] { display: none; }
+.sr-chips { flex: none; display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; margin: 0; padding: 14px 28px 12px; border-bottom: 1px solid #4a2a201f; transition: box-shadow .25s ease; } .sr-chips.over { box-shadow: 0 5px 8px -4px #4a2a201c; }      /* a thin line; the soft shadow comes only when results pass under the filters */ .sr-chips[hidden] { display: none; }
 .sr-panel .sr-chips button { min-height: 36px; padding: 0 12px; border: 1px solid #4a2a2033; border-radius: 4px; background: none; font: 500 14px var(--sans); color: #4a2a20; transition: background-color .2s, border-color .2s; }
 .sr-chips [aria-pressed="true"] { background: #953d25 !important; border-color: #953d25 !important; color: #fcf8f5 !important; } .sr-chips button:disabled { opacity: .45; cursor: default; }
 .sr-out { min-height: 0; padding: 4px 28px 22px; overflow-y: auto; overscroll-behavior: contain; }

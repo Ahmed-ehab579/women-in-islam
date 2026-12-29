@@ -27,6 +27,7 @@
 .pm-foot { flex: none; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #4a2a2024; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .pmenu .pm-foot button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 66px; margin: 0; padding: 0 8px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font: 500 18px/1.2 var(--serif); color: #4a2a20; } .lang-slot-m { display: block; border-left: 1px solid #4a2a2024; }
 .pm-foot svg { flex: none; width: 26px; height: 26px; fill: none; stroke: #953d25; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pm-foot button:has(i:not([hidden])) svg { fill: #953d25; }      /* something is saved */
 .pm-foot i { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #953d25; font: 600 13px/1 var(--sans); color: #fcf8f5; } .pm-foot i[hidden] { display: none; }
 .pmenu :is(.pm-find, .pm-foot button):focus-visible { outline: 2px solid #953d25; outline-offset: -3px; }
 .pm-title { flex: none; height: 77px; padding: 20px 22px 0; border-bottom: 1px solid #4a2a2024; font-size: 34px; line-height: 44px; font-weight: 500; letter-spacing: -.02em; }

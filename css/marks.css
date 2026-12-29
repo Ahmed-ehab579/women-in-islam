@@ -19,9 +19,9 @@ button.ic { position: relative; padding: 0; border: 0; background: none; opacity
 button.ic:hover svg, button.ic[aria-expanded="true"] svg { stroke: #953d25; } button.ic.has svg { fill: #953d25; stroke: #953d25; } button.ic:focus-visible { outline: 2px solid #953d25; outline-offset: -3px; }
 
 /* the panel: desktop */
-.mk-panel { position: absolute; left: calc(50% + 210px * var(--s, 1)); top: calc(96px * var(--s, 1)); display: flex; flex-direction: column; width: 440px; max-height: 610px; scale: var(--s, 1); transform-origin: left top; background: #fdfbf9; border-radius: 8px; box-shadow: 0 20px 50px rgba(74, 41, 31, .2); outline: 0; opacity: 0; transform: translateY(-14px); transition: opacity .25s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.mk-panel { position: absolute; left: calc(50% + 210px * var(--s, 1)); top: calc(96px * var(--s, 1)); display: flex; flex-direction: column; width: 440px; height: 610px; scale: var(--s, 1); transform-origin: left top; background: #fdfbf9; border-radius: 8px; box-shadow: 0 20px 50px rgba(74, 41, 31, .2); outline: 0; opacity: 0; transform: translateY(-14px); transition: opacity .25s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
 .dindex.is-open .mk-panel { opacity: 1; transform: none; } .mk-top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 19px 22px 16px 28px; } .mk-top h2 { margin: 0; font: 500 28px/1.3 var(--serif); }
-.mk-panel .mk-body { padding: 0 28px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.mk-panel .mk-body { flex: 1; min-height: 0; padding: 0 28px 24px; overflow-y: auto; overscroll-behavior: contain; }
 /* the panel: phone, over the menu like the Index */
 .pmenu:is(.marks, .search) .pm-index { transform: translateX(100%); visibility: hidden; } .pmenu .pm-marks { transform: translateX(100%); visibility: hidden; }
 .pmenu.deep.marks .pm-marks { transform: none; visibility: visible; pointer-events: auto; transition: transform .85s cubic-bezier(.32, .72, 0, 1); box-shadow: -14px 0 30px #4a291f14; }

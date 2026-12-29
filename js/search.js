@@ -101,6 +101,7 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
   const seat = () => { const to = port() && screen ? screen : root; if (panel.parentNode !== to) { if (to === screen) set(false); to.append(panel); } };
   seat(); new MutationObserver(seat).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   addEventListener('phone-search', () => { load(); draw(); input.focus({ preventScroll: true }); });
+  out.addEventListener('scroll', () => chips.classList.toggle('over', out.scrollTop > 2), { passive: true });
   out.addEventListener('touchmove', () => { if (port()) input.blur(); }, { passive: true });       // the keyboard makes room for the results
   btn.addEventListener('click', () => set(!isOpen));
   for (const e of ['pointerenter', 'focus']) btn.addEventListener(e, () => { if (!data) load(); }, { once: true });
