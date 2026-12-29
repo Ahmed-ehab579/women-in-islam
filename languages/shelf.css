@@ -64,6 +64,7 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer;
 /* the shelf's words and its (invisible, steady) hit areas */
 .shelf { position:absolute; z-index:4; inset:0; visibility:hidden; opacity:0; transition:opacity .3s, visibility .3s; }
 [data-mode=shelf] .shelf { visibility:visible; opacity:1; transition:opacity .4s .62s, visibility 0s; }
+[data-mode=wait] .shelf, .phone[data-mode=shelf] .shelf { visibility:visible; opacity:1; transition:none; } [data-mode=wait] :is(.flowers, .hshadow) { transition:none; opacity:0; }      /* a phone shows the title at once */
 /* the big title is the search: the question (or the language picked out) is the placeholder, and you type over it */
 .say { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } @keyframes in { from { opacity:0; translate:0 8px; } }
 .find { position:absolute; z-index:5; left:50%; translate:-50% 0; top:calc(50% - 346*var(--u)); width:calc(780*var(--u)); height:calc(92*var(--u)); display:flex; align-items:center; border-bottom:2px solid #4a2a2038; transition:border-color .2s; }
@@ -76,19 +77,27 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer;
 #hint, #go, #none { position:absolute; top:calc(100% + 6*var(--u)); left:50%; translate:-50% 0; height:calc(34*var(--u)); display:flex; align-items:center; white-space:nowrap; font:500 max(14px,calc(16*var(--u)))/1 var(--sans); color:#6a5a52; }
 #go { gap:calc(8*var(--u)); padding:0 calc(14*var(--u)); color:var(--primary); font:600 max(16px,calc(20*var(--u)))/1 var(--serif); } #go b { font-weight:600; } #go svg { width:calc(22*var(--u)); } #none { color:var(--primary); }
 #go[hidden], .find:not(.empty) #none, .find.typed #hint { display:none; }
-.dim > .sp::before { content:""; position:absolute; z-index:2; inset:0; background:#f1ebe5d9; } .dim > .rb { filter:opacity(.22); } .dim > :is(.co,.ba) { filter:opacity(.2); }
+.dim > .sp::before { content:""; position:absolute; z-index:2; inset:0; background:#f1ebe5d9; } .dim > .rb { filter:opacity(.22); } .dim > :is(.co,.ba) { filter:opacity(.2); } .dim > .sd { opacity:.2; }
 .slots button { position:absolute; border-radius:3px; } .slots button:focus-visible, .shelf:focus { outline:none; }
 .close { position:absolute; inset-inline-end:calc(50% - 650*var(--u)); top:calc(29*var(--u)); width:calc(62*var(--u)); height:calc(62*var(--u)); border:1px solid #4a2a2033; border-radius:4px; background:#fefefdcc; display:grid; place-items:center; }
 .close svg { width:calc(18*var(--u)); stroke:var(--primary); stroke-width:1.5; fill:none; stroke-linecap:round; } .close:hover { background:#fff; }
 
 /* phone */
-.phone .close { width:max(44px,calc(46*var(--u))); }
+.phone .close { width:max(44px,calc(46*var(--u))); height:max(44px,calc(46*var(--u))); }
 .phone .flowers { width:calc(350*var(--u)); height:calc(355*var(--u)); }
 .phone .close { inset-inline-end:calc(16*var(--u)); top:calc(14*var(--u)); }
 /* phone: the question is small in the top row, the field shows the book in the middle */
-.phone .say { width:auto; height:max(44px,calc(46*var(--u))); overflow:visible; clip-path:none; inset-inline-start:calc(16*var(--u)); top:calc(14*var(--u)); display:grid; align-items:center; white-space:nowrap; } .phone .say h2 { font:500 calc(23*var(--u))/1.3 var(--serif); color:var(--primary); }
-.phone .find { top:calc(50% - 322*var(--u)); width:calc(398*var(--u)); height:calc(70*var(--u)); } .phone .find label { inset-inline-start:0; } .phone .find label svg { width:calc(26*var(--u)); }
+.phone .say { width:auto; height:max(44px,calc(46*var(--u))); overflow:visible; clip-path:none; inset-inline:calc(68*var(--u)); top:calc(14*var(--u)); display:grid; place-items:center; white-space:nowrap; } .phone .say h2 { font:500 calc(23*var(--u))/1.3 var(--serif); color:var(--primary); }
+.phone .find { top:calc(50% - 322*var(--u)); width:calc(398*var(--u)); height:calc(70*var(--u)); } .phone .find label { inset-inline-start:calc(-3.9*var(--u)); opacity:.7; } .phone .find label svg { width:calc(35.1*var(--u)); } .phone .find:focus-within label { opacity:1; }
+.phone #hint { top:calc(100% + 4*var(--u)); font-size:max(12px,calc(13*var(--u))); color:#424242; opacity:.71; }
 .phone .find input { padding:0 calc(36*var(--u)); font-size:calc(46*var(--u)); } .phone .find input.named::placeholder { font-size:calc(48*var(--u)); } .phone .find input:lang(id)::placeholder { font-size:calc(40*var(--u)); }
+/* phone: a light shelf. The side of a book is one narrow strip pulled wide, and the board too: the same look for a tenth of the drawing */
+.sd { display:none; } .phone .bk:not(.whole) > .sd { display:block; --w:calc(var(--D)/16); --h:var(--H); transform:rotateY(90deg) translateZ(calc(var(--T)/2)) scaleX(16); background:linear-gradient(#0000 86%,#7d3b28 86%),linear-gradient(90deg,#d8cec2,#b9ac9e 60%); } .phone .bk:not(.whole) > .sd.l { transform:rotateY(-90deg) translateZ(calc(var(--T)/2)) scaleX(16); }
+.phone .board i { left:calc(-40*var(--u)); width:calc(80*var(--u)); } .phone .board .top { transform:translateZ(calc(-175*var(--u))) rotateX(90deg) scaleX(12); } .phone .board .edge { transform:translateZ(calc(45*var(--u))) scaleX(12); } .phone .board .under { transform:translateZ(calc(10*var(--u))) scaleX(12); }
+.phone .rb:not(.got) { visibility:hidden; } .phone .rb.late { animation:show .35s ease; }
+/* the books appear: a soft fade while each rises a little, from the middle outwards */
+.scene.soon .bk { visibility:hidden; } .scene.come .bk > .face { animation:come .62s cubic-bezier(.22,.7,.25,1) var(--d,0s) backwards; } .scene.come .board { animation:show .4s ease; }
+@keyframes come { from { opacity:0; translate:0 calc(26*var(--u)); } } @keyframes show { from { opacity:0; } }
 /* phone: one shelf, books as large as on the desktop, swipe sideways */
 .slots { position:absolute; inset:0; } .track { position:relative; height:100%; } .dots { display:none; }
 .phone .slots { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x proximity; } .phone .slots::-webkit-scrollbar { display:none; } .phone .slots button { scroll-snap-align:center; }

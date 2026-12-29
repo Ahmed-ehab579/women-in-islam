@@ -173,7 +173,7 @@
 
 /* phone contact, to the Figma frame M16 (565:897): 16 px margins, the whole width */
 .is-portrait .sheet-in { width: 430px; }
-.is-portrait .sheet-in::before { content: ""; position: absolute; inset: 0; opacity: .14; pointer-events: none; background: url(../assets/img/review-wash.png) 103px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 41px 269px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 146px 444px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 10px 560px / 289px 187px no-repeat; }
+.is-portrait .sheet-in::before { content: ""; position: absolute; inset: 0; opacity: .14; pointer-events: none; background: url(../assets/img/review-wash.webp) 103px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 41px 269px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 146px 444px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 10px 560px / 289px 187px no-repeat; }
 .is-portrait .c-photo { left: 16px; top: 16px; width: 398px; height: 280px; clip-path: inset(100% 0 0 0 round 4px); border-radius: 4px; }
 .is-portrait .sheet.is-in .c-photo { clip-path: inset(0 0 0 0 round 4px); }
 .is-portrait .c-left { left: 16px; top: 312px; width: 398px; height: 468px; }

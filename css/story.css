@@ -98,7 +98,7 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 .card { --k: 1px; position: absolute; left: 690px; top: 250px; width: 620px; min-height: 256px; padding: 32px 40px; display: flex; flex-direction: column; gap: 20px; overflow: hidden; background: #fbfaf8; border: 1px solid rgba(74,42,32,.1); border-radius: 18px; box-shadow: 0 -2px 12px rgba(74,42,32,.05), 0 22px 44px -18px rgba(74,42,32,.3); transform-origin: 50% 0; will-change: transform; pointer-events: auto; z-index: 1; }
 /* the two washes of watercolour and the quote mark lie behind the words */
 .card::before, .card::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
-.card::before { left: calc(52.7 * var(--k)); top: calc(-26 * var(--k)); width: calc(570 * var(--k)); height: calc(278 * var(--k)); opacity: .175; transform-origin: 0 0; transform: rotate(2.4deg); background: url(../assets/img/review-wash.png) 0 0 / calc(417 * var(--k)) calc(236 * var(--k)) no-repeat, url(../assets/img/review-wash.png) calc(139 * var(--k)) calc(22 * var(--k)) / calc(430 * var(--k)) calc(250 * var(--k)) no-repeat; }
+.card::before { left: calc(52.7 * var(--k)); top: calc(-26 * var(--k)); width: calc(570 * var(--k)); height: calc(278 * var(--k)); opacity: .175; transform-origin: 0 0; transform: rotate(2.4deg); background: url(../assets/img/review-wash.webp) 0 0 / calc(417 * var(--k)) calc(236 * var(--k)) no-repeat, url(../assets/img/review-wash.webp) calc(139 * var(--k)) calc(22 * var(--k)) / calc(430 * var(--k)) calc(250 * var(--k)) no-repeat; }
 .card::after { left: calc(496 * var(--k)); top: calc(22 * var(--k)); width: calc(145 * var(--k)); height: calc(114 * var(--k)); opacity: .06; background: url(../assets/img/review-quote.svg) 0 0 / 100% 100% no-repeat; }
 .card { isolation: isolate; }
 .card header { display: flex; align-items: center; gap: 16px; }
@@ -298,7 +298,7 @@ html, body { overscroll-behavior: none; }
 /* the first screen: six soft washes and the flowers around the book (Figma M01, 430 wide) */
 .is-portrait .back .hero-decor img { display: none; }
 .is-portrait .back .hero-decor img.hero-flowers { display: block; left: 42.6px; top: 96.5px; width: 345.7px; height: 348.6px; }
-.is-portrait .back .hero-decor img[src$="deco-c.png"] { display: block; --o: .18 !important; --w: 289 !important; --h: 187 !important; }
+.is-portrait .back .hero-decor img[src$="deco-c.webp"] { display: block; --o: .18 !important; --w: 289 !important; --h: 187 !important; }
 .is-portrait .back .hero-decor img:nth-child(2) { --x: -181 !important; --y: 337 !important; }
 .is-portrait .back .hero-decor img:nth-child(3) { --x: 167 !important; --y: 32 !important; }
 .is-portrait .back .hero-decor img:nth-child(4) { --x: -94 !important; --y: 593 !important; }
@@ -413,5 +413,5 @@ html, body { overscroll-behavior: none; }
 .is-portrait .card .stars { font-size: 15px; line-height: 21px; }
 .is-portrait .card blockquote { font-size: 14.8px; line-height: 23.6px; }
 .is-portrait .source { top: 745px; }
-.is-portrait .reviews::before { content: ""; position: absolute; left: 0; top: 0; width: 393px; height: 780px; opacity: .16; pointer-events: none; background: url(../assets/img/review-wash.png) -81.5px 0px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 84.5px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.png) 121.5px 479px / 289px 187px no-repeat, url(../assets/img/review-wash.png) -22.5px 587px / 289px 187px no-repeat; }
+.is-portrait .reviews::before { content: ""; position: absolute; left: 0; top: 0; width: 393px; height: 780px; opacity: .16; pointer-events: none; background: url(../assets/img/review-wash.webp) -81.5px 0px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 84.5px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 121.5px 479px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) -22.5px 587px / 289px 187px no-repeat; }
 html:not(.is-portrait) .pg-r[data-layer="chapter"] .leaf:first-child { --x: 262 !important; }      /* clear of the big chapter number */

@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s), app = $('#app'), scene = $('#scene'), 
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q = new URLSearchParams(location.search), want = q.get('lang');
 const inside = parent !== self, tell = m => parent.postMessage({ shelf: m }, location.origin);
-let air = !inside || q.has('hero');       // the book travels between the homepage and the shelf; otherwise it stays with the others
+let hero = q.has('hero'), air = !inside || hero;       // the book travels between the homepage and the shelf; otherwise it stays with the others
 const cover = l => `covers/${l.id}.webp`;
 const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', true); dots.innerHTML = LANGS.map(() => '<i></i>').join(''); $('#shelf').append(dots);
 let cur = Math.max(0, LANGS.findIndex(l => l.id === want)), hov = -1, mode = 'hero', busy = false, W, V, s, phone, floor;
@@ -20,11 +20,12 @@ const books = LANGS.map((l, i) => {
   const el = document.createElement('div'); el.className = 'bk'; el.lang = l.id;
   el.style.cssText = `--cs:${l.cs}`;
   const plain = l.title.replace('<br>', /zh|ja/.test(l.id) ? '' : ' ');
-  el.innerHTML = `<div class="face sp"><span class="tt"><b>${plain}</b></span><div class="foot"></div><svg viewBox="-8 -8 16 16"><path d="M-4.3-4.3h8.6v8.6h-8.6zM0-6.1L6.1 0 0 6.1-6.1 0z"/></svg></div>
-    <div class="face hm"><div class="in"><span><b>${plain}</b><i>Dr. Sherif Abdel Azeem</i></span><svg viewBox="-8 -8 16 16"><path d="M-4.3-4.3h8.6v8.6h-8.6zM0-6.1L6.1 0 0 6.1-6.1 0z"/></svg></div></div>
-    <img class="face rb" alt="" decoding="async" src="ribbons/${l.id}.webp">
+  const small = `<div class="face sp"><span class="tt"><b>${plain}</b></span><div class="foot"></div><svg viewBox="-8 -8 16 16"><path d="M-4.3-4.3h8.6v8.6h-8.6zM0-6.1L6.1 0 0 6.1-6.1 0z"/></svg></div><img class="face rb" alt="" decoding="async">`;
+  // the parts seen only when a book leaves the shelf. A phone makes them for the chosen book alone: 14 whole books are far too much for it to draw
+  const rest = `<div class="face hm"><div class="in"><span><b>${plain}</b><i>Dr. Sherif Abdel Azeem</i></span><svg viewBox="-8 -8 16 16"><path d="M-4.3-4.3h8.6v8.6h-8.6zM0-6.1L6.1 0 0 6.1-6.1 0z"/></svg></div></div>
     <div class="face co"></div>
     <div class="face ba"></div><div class="face tp"></div><div class="face bt"></div><div class="face fo"></div>`;
+  el.innerHTML = small + '<i class="face sd"></i>';
   scene.append(el);
   const b = document.createElement('button'); b.type = 'button'; b.lang = l.id; b.setAttribute('aria-label', l.name === l.en ? l.name : `${l.name} (${l.en})`);
   b.onpointerenter = e => { if (e.pointerType === 'mouse' && !swipe) lift(i); };
@@ -35,9 +36,13 @@ const books = LANGS.map((l, i) => {
   b.onblur = () => el.classList.remove('key');
   b.onclick = () => choose(i);
   slots.firstChild.append(b);
-  return { l, el, b, i, pos: i, p: null, tw: null, sp: el.querySelector('.sp'), hm: el.querySelector('.hm'), rb: el.querySelector('.rb') };
+  const rb = el.querySelector('.rb'); rb.onload = () => { rb.classList.add('got'); if (!scene.matches('.soon, .come')) { rb.classList.add('late'); setTimeout(() => rb.classList.remove('late'), 400); } };
+  return { l, el, b, i, pos: i, p: null, tw: null, rb, sd: el.querySelector('.sd'), hm: null, rest };
 });
 const shelf = { el: board, p: null, tw: null };
+const whole = b => { if (b.hm) return; b.rb.insertAdjacentHTML('afterend', b.rest); b.hm = b.el.querySelector('.hm'); b.el.classList.add('whole'); b.c = null; };
+const pic = b => { if (!b.rb.src) b.rb.src = `ribbons/${b.l.id}.webp`; };
+const flowers = () => { const f = $('.flowers'); if (!f.src) f.src = f.dataset.src; };
 
 // ---------- where things stand ----------
 const rad = a => a * Math.PI / 180;
@@ -55,11 +60,12 @@ const HOME = 69.4, THIN = .075, heroH = () => (phone ? 350 : 595) * s;
 const heroX = () => phone ? W / 2 : W / 2 + 297 * s, heroY = () => phone ? V / 2 - 111 * s : V / 2 + 19 * s;
 const heroPose = b => ({ x: heroX(), y: heroY(), z: 0, rz: 0, ry: -HOME, k: heroH() / b.H });
 const sunk = p => ({ ...p, y: p.y + V * 1.11 - floor + 480 * s });
-const goal = b => mode === 'shelf' ? slot(b) : b.i === cur && air ? heroPose(b) : sunk(slot(b));
+let left = false;                                      // a phone's books wait in their places; they go down only when one was chosen
+const goal = b => mode === 'shelf' || phone && !left ? slot(b) : b.i === cur && air ? heroPose(b) : sunk(slot(b));
 
 function layout() {
   W = innerWidth; V = innerHeight; phone = W / V < .8; s = phone ? Math.min(W / 430, V / 780) : Math.min(W / 1440, V / 800);
-  swipe = phone; app.classList.toggle('phone', phone); app.style.setProperty('--s', s);
+  swipe = phone; app.classList.toggle('phone', phone); if (!phone) { books.forEach(b => { whole(b); pic(b); }); flowers(); } app.style.setProperty('--s', s);
   const n = books.length, gap = 2.5 * s; const fl = phone ? 304 : 322; floor = V / 2 + fl * s; app.style.setProperty('--fl', fl);
   books.forEach(b => { b.H = b.l.H * s; b.T = b.l.T * 1.14 * s; b.D = b.H * .7727; for (const k of 'HTD') b.el.style.setProperty('--' + k, b[k] + 'px'); b.el.style.setProperty('--thin', b.H * THIN + 'px'); b.el.style.setProperty('--sq', b.T / (b.H * THIN));
     b.pos = swipe ? (b.i - cur + 6 + n) % n : b.i; }); // the swiped shelf starts with the current language in the middle, so there are books on both sides
@@ -71,11 +77,11 @@ function layout() {
   // painted from the edges to the middle of the view, so a book never covers a neighbour that stands nearer to the eye
   [...books].sort((a, b) => Math.abs(b.sx - W / 2) - Math.abs(a.sx - W / 2)).forEach(b => scene.append(b.el));
   books.forEach(b => { b.p = goal(b); b.tw?.done(); b.tw = null; draw(b); });
-  shelf.p = { y: mode === 'shelf' ? floor : V + 480 * s }; shelf.tw?.done(); shelf.tw = null; draw(shelf);
+  shelf.p = { y: mode === 'shelf' || phone && !left ? floor : V + 480 * s }; shelf.tw?.done(); shelf.tw = null; draw(shelf);
   stack(); spot(); awake();
 }
 function spot() { app.style.setProperty('--hx', heroX() + 'px'); app.style.setProperty('--hy', heroY() + 'px'); app.style.setProperty('--hh', heroH() + 'px'); }
-const dress = i => { const b = books[i]; if (b && !b.dressed) { b.dressed = true; b.el.querySelector('.co').style.backgroundImage = `url(${cover(b.l)})`; } };   // a cover is loaded only when it may be seen
+const dress = i => { const b = books[i]; if (b?.hm && !b.dressed) { b.dressed = true; b.el.querySelector('.co').style.backgroundImage = `url(${cover(b.l)})`; } };   // a cover is loaded only when it may be seen
 
 // ---------- movement ----------
 const io = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, out = t => 1 - (1 - t) ** 3, mix = (a, b, t) => a + (b - a) * t;
@@ -84,9 +90,14 @@ const soft = (v, a, b) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); ret
 // shelf spine fade, and the published spine (.hm) takes their place. Turning back plays the same thing the other way round.
 function draw(o) {
   const p = o.p; if (o === shelf) { o.el.style.transform = `translate3d(0,${p.y}px,0)`; return; }
+  if (swipe) {      // only the books on the screen (and one more at each side) are drawn; each shows the one side that faces the middle
+    const off = Math.abs(p.x - W / 2) > W / 2 + 130 * s, l = p.x > W / 2;
+    if (off !== o.off) { o.off = off; o.el.style.display = off ? 'none' : ''; if (!off) pic(o); }
+    if (off) return; if (l !== o.sl) { o.sl = l; o.sd.classList.toggle('l', l); }
+  }
   const c = Math.abs(p.ry) / HOME, kx = p.k * mix(1, o.H * THIN / o.T, soft(c, .05, .95));
   o.el.style.transform = `translate3d(${p.x}px,${p.y}px,${p.z}px) rotateZ(${p.rz}deg) rotateY(${p.ry}deg) scale3d(${kx},${p.k},${p.k})`;
-  if (c !== o.c) { o.c = c; const a = 1 - soft(c, .12, .55), h = soft(c, .3, .8); o.rb.style.opacity = a; o.rb.style.visibility = a ? '' : 'hidden'; o.hm.style.opacity = h; o.hm.style.visibility = h ? 'visible' : 'hidden'; }
+  if (c !== o.c && o.hm) { o.c = c; const a = 1 - soft(c, .12, .55), h = soft(c, .3, .8); o.rb.style.opacity = a; o.rb.style.visibility = a ? '' : 'hidden'; o.hm.style.opacity = h; o.hm.style.visibility = h ? 'visible' : 'hidden'; }
 }
 // via: the point a flying book bends towards, so it leaves (or enters) its slot straight before it travels
 function go(o, to, ms, { ease = out, delay = 0, via, turn = [0, 1] } = {}) { return new Promise(done => { o.tw?.done(); o.tw = { a: { ...o.p }, to, ms: calm ? 1 : ms, t0: performance.now() + (calm ? 0 : delay), ease, via, turn, done }; if (!raf) raf = requestAnimationFrame(tick); }); }
@@ -105,7 +116,7 @@ function tick(now) {
   raf = live ? requestAnimationFrame(tick) : 0;
 }
 let ready = false; // once the page has settled, the other books wait just below the screen, already drawn, so the first opening does not stutter
-const awake = () => books.forEach(b => b.el.style.display = ready || mode === 'shelf' || b.i === cur ? '' : 'none');
+const awake = () => swipe ? books.forEach(b => { b.off = null; draw(b); }) : books.forEach(b => b.el.style.display = ready || mode === 'shelf' || b.i === cur ? '' : 'none');
 setTimeout(() => { ready = true; awake(); }, 900);
 
 // ---------- phone: swipe along one shelf; the book in the middle comes forward ----------
@@ -118,7 +129,8 @@ slots.addEventListener('scroll', () => {
 }, { passive: true });
 
 // ---------- what the visitor does ----------
-function lift(i) { if (i < 0) i = match; if (busy || mode !== 'shelf' || i === hov) return; hov = i; dress(i); books.forEach(b => go(b, slot(b), 340)); say(i); }
+let rested = 0;
+function lift(i, ms = 340) { if (i < 0) i = match; if (busy || mode !== 'shelf' || i === hov) return; hov = i; clearTimeout(rested); if (swipe) rested = setTimeout(() => new Image().src = cover(LANGS[i]), 700); else dress(i); books.forEach(b => go(b, slot(b), ms)); say(i); }      // on a phone the cover is fetched only when the swipe has come to rest
 // the big title is the search field. Its placeholder is the question, or the name of the language under the pointer (on a phone: of the book in the middle)
 function say(i) {
   if (field.dataset.i == i) return; field.dataset.i = i; const l = LANGS[i], f = l || LANGS[cur];
@@ -140,14 +152,24 @@ function aim(i) {
 field.oninput = search;
 $('#find').onsubmit = e => { e.preventDefault(); if (match >= 0) choose(match); };
 
+// phone: the shelf is there at once and the books appear on it, from the middle outwards, each rising a little (shelf.css, .come); then the middle one steps forward
+function appear() {
+  mode = 'shelf'; app.dataset.mode = 'shelf'; hov = near = -1; field.value = ''; layout(); search();
+  slots.scrollLeft = sc = Math.round(books[cur].sx - W / 2); sc = slots.scrollLeft; books.forEach(b => { b.p = slot(b); draw(b); b.el.style.setProperty('--d', Math.abs(b.pos - books[cur].pos) * 55 + 'ms'); });
+  $('#shelf').inert = false; $('#shelf').focus({ preventScroll: true }); say(cur);
+  scene.classList.remove('soon'); scene.classList.add('come');
+  setTimeout(() => { if (mode === 'shelf' && hov < 0) { near = cur; stack(); lift(cur, 620); } }, calm ? 0 : 420);
+  setTimeout(() => { scene.classList.remove('come'); books.forEach(pic); }, 1300);
+}
 async function open() {
+  if (phone && mode !== 'shelf' && !busy) return appear();
   if (busy || mode === 'shelf') return; busy = true; hov = near = -1;
   if (swipe) { layout(); sc = Math.round(books[cur].sx - W / 2); slots.scrollLeft = sc; sc = slots.scrollLeft; stack(); }
   field.value = ''; search(); say(-1);
   mode = app.dataset.mode = 'shelf'; awake();
   const c = books[cur], end = slot(c); books.forEach(b => b.el.classList.toggle('flat', b !== c));
-  go(shelf, { y: floor }, 720); books.forEach(b => b !== c && go(b, slot(b), 720));
-  const fly = !air ? go(c, end, 720) : go(c, end, 1000, { ease: io, turn: [0, .8], via: { x: end.x, y: end.y - 40 * s, z: end.z + 560 * s } });
+  const ms = phone ? 460 : 720; go(shelf, { y: floor }, ms); books.forEach(b => b !== c && go(b, slot(b), ms));
+  const fly = !air ? go(c, end, ms) : go(c, end, 1000, { ease: io, turn: [0, .8], via: { x: end.x, y: end.y - 40 * s, z: end.z + 560 * s } });
   $('#shelf').inert = false; (matchMedia('(hover:hover)').matches && !phone ? field : $('#shelf')).focus({ preventScroll: true });
   await fly; busy = false; c.el.classList.add('flat'); const h = books.find(b => b.b.matches(':hover')); if (h && matchMedia('(hover:hover)').matches) lift(h.i); centre();
 }
@@ -155,7 +177,8 @@ async function choose(i) {
   if (busy || mode !== 'shelf') return; busy = true;
   field.blur(); books.forEach(o => o.el.classList.remove('dim'));
   const changed = i !== cur, b = books[i]; cur = i; hov = -1; mode = 'hero';
-  air = !inside || q.has('home') && (changed || q.has('hero'));       // a new language always lands on the first screen
+  air = !inside || q.has('home') && (changed || hero);       // a new language always lands on the first screen
+  left = true; scene.classList.remove('come'); if (air) { whole(b); flowers(); void b.el.offsetWidth; }
   dress(i); if (air && swipe) b.el.style.zIndex = 60;
   if (inside) tell({ choose: LANGS[i].id }); else try { localStorage.setItem('wii-lang', LANGS[i].id); } catch {}
   $('#shelf').inert = true; app.dataset.mode = 'leaving'; if (changed) $('#live').textContent = LANGS[i].name;
@@ -171,7 +194,7 @@ function speak() {
   const l = LANGS[cur]; app.lang = document.documentElement.lang = l.id; app.dir = l.rtl ? 'rtl' : 'ltr';
   const w = FIND[l.id]; $('#ask').textContent = l.t[0]; field.setAttribute('aria-label', w[0]); $('#hint').textContent = w[0]; $('#none').textContent = w[1]; delete field.dataset.i;
 }
-$('#close').onclick = () => choose(cur);
+$('#close').onclick = () => mode === 'shelf' ? choose(cur) : tell('done');
 addEventListener('keydown', e => {
   if (mode !== 'shelf') return;
   const typing = e.target === field;
@@ -184,10 +207,18 @@ addEventListener('keydown', e => {
   if (e.key === 'Tab') { const all = [...document.querySelectorAll('#shelf button, #shelf input')].filter(x => x.offsetWidth && x.tabIndex >= 0), a = all[0], z = all[all.length - 1]; if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } }
 });
 
-books.forEach(b => b.el.classList.toggle('flat', b.i !== cur)); if (!air) app.dataset.mode = 'leaving'; speak(); dress(cur); layout();
+books.forEach(b => b.el.classList.toggle('flat', b.i !== cur)); if (!air) app.dataset.mode = 'leaving'; speak(); layout(); dress(cur); if (phone) scene.classList.add('soon');
+// the other alphabets: only the letters used on this page, not the whole fonts (a few KB instead of hundreds)
+{ const odd = ['ar', 'ur', 'bn', 'zh', 'ja'], used = LANGS.filter(l => odd.includes(l.id)).map(l => l.title.replace('<br>', '') + l.name + l.t[0] + FIND[l.id].join('')).join('');
+  const f = document.createElement('link'); f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Amiri&family=Noto+Serif+Bengali:wght@500&family=Noto+Serif+JP:wght@500&family=Noto+Serif+SC:wght@500&display=swap&text=' + encodeURIComponent([...new Set(used)].sort().join('')); document.head.append(f); }
 addEventListener('resize', () => { if (document.activeElement === field && innerWidth === W) return; layout(); }); /* a phone keyboard is not a new screen size */
-addEventListener('message', e => { if (e.source === parent && e.origin === location.origin) { if (e.data === 'open') open(); if (e.data === 'close') leave(); } });
+addEventListener('message', e => { if (e.source === parent && e.origin === location.origin) { if (e.data === 'wait' && mode !== 'shelf') { app.dataset.mode = 'wait'; $('#shelf').inert = false; say(phone ? cur : -1); }
+  if (e.data === 'open' || e.data === 'open-hero') { const h = e.data === 'open-hero'; if (h !== hero) { hero = air = h; app.dataset.mode = h ? 'hero' : 'leaving'; layout(); } open(); }
+  if (e.data === 'close') leave(); } });
+if (inside) tell('hello');
 function leave() { if (mode === 'shelf') busy ? setTimeout(leave, 60) : choose(cur); }     // Back pressed while it was still opening: it closes as soon as it can
-// ready: the words in their own letters, the book that flies and the ribbons
-const pics = [...books.map(b => b.el.querySelector('.rb').src), cover(LANGS[cur])].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); });
-Promise.race([Promise.all([document.fonts.load('500 30px "EB Garamond"').catch(() => {}), ...pics]), new Promise(r => setTimeout(r, 2500))]).then(() => inside ? tell('ready') : open());
+// ready. A phone never waits: the books are drawn with what is there, and letters and ribbons slip in when they come.
+// Wide screens: the words in their own letters, the book that flies and the ribbons, but not longer than a moment
+const latin = $('#latin'), letters = () => Promise.race([latin.media === 'all' ? Promise.resolve() : new Promise(r => latin.addEventListener('load', () => setTimeout(r))), new Promise(r => setTimeout(r, 1200))]).then(() => document.fonts.load('500 30px "EB Garamond"')).catch(() => {});
+const pics = () => [...books.map(b => b.rb.src), cover(LANGS[cur])].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); });
+(phone ? Promise.resolve() : Promise.race([Promise.all([letters(), ...pics()]), new Promise(r => setTimeout(r, 2500))])).then(() => inside ? tell('ready') : open());

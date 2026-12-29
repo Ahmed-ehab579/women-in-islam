@@ -73,28 +73,32 @@ const face = () => { if (window.story) window.story.face?.(cur); };       // whe
 /* ---------- the shelf ---------- */
 let view = null, state = '', wasInert = [];
 const post = m => view?.contentWindow?.postMessage(m, location.origin);
-function make() {                                         // loaded a little before the click, when the pointer or the finger is on the button
+const port = () => root.classList.contains('is-portrait'), atHero = () => home && window.story?.at === 'hero';
+function make() {                                         // prepared before the click: when the phone's menu opens, or the pointer comes over the button
   if (view) return;
-  const at = home && window.story?.at === 'hero', dialog = document.createElement('iframe');
+  const dialog = document.createElement('iframe');
   dialog.className = 'lang-view'; dialog.title = 'Choose your language'; dialog.tabIndex = -1; dialog.setAttribute('aria-hidden', true);
-  dialog.src = `${base}languages/?lang=${cur}${home ? '&home=1' : ''}${at ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
+  dialog.src = `${base}languages/?lang=${cur}${home ? '&home=1' : ''}${atHero() && !port() ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
 }
-let wanted = false, slow = 0;
+let wanted = false, shown = false, slow = 0;
 function show() {
-  if (wanted && state === 'open') return;
-  const hero = home && window.story?.at === 'hero';
-  if (view && home && state !== 'open' && /hero=1/.test(view.src) !== hero) { view.remove(); view = null; }   // the page moved on since it was prepared
-  make(); wanted = true; btn.classList.add('is-busy'); clearTimeout(slow); slow = setTimeout(() => { if (wanted && state === 'loading') location.assign(base + 'languages/?lang=' + cur); }, 9000);
+  if (wanted) return;
+  make(); wanted = true; btn.classList.add('is-busy'); clearTimeout(slow); slow = setTimeout(() => { if (wanted && state === 'loading') location.assign(base + 'languages/?lang=' + cur); }, port() ? 20000 : 9000);
+  if (port()) { reveal(); post('wait'); }                 // a phone answers the tap at once: the page and its title first, the books as soon as they are there
   if (state === 'ready') start();
 }
-function start() {
-  state = 'open'; clearTimeout(slow); btn.classList.remove('is-busy');
+function reveal() {
+  if (shown) return; shown = true;
   if (!history.state?.lang) history.pushState({ ...history.state, lang: 1 }, '');      // the phone's Back closes the shelf
   wasInert = [...document.body.children].filter(e => e !== view && !e.inert && !/SCRIPT|STYLE/.test(e.tagName)); wasInert.forEach(e => { e.inert = true; });
-  root.classList.add('lang-lock'); view.removeAttribute('aria-hidden'); view.classList.add('on'); view.focus(); setTimeout(() => post('open'), 160);
+  root.classList.add('lang-lock'); view.removeAttribute('aria-hidden'); view.classList.add('on'); view.focus();
+}
+function start() {
+  state = 'open'; clearTimeout(slow); btn.classList.remove('is-busy'); reveal();
+  const how = atHero() && !port() ? 'open-hero' : 'open'; port() ? post(how) : setTimeout(() => post(how), 160);
 }
 function end() {
-  if (state !== 'open') return; state = ''; wanted = false; const v = view; view = null;
+  if (!shown) return; shown = wanted = false; state = ''; clearTimeout(slow); btn.classList.remove('is-busy'); const v = view; view = null;
   wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
   if (picked) history.state?.lang ? addEventListener('popstate', () => dispatchEvent(new Event('lang-picked')), { once: true }) : dispatchEvent(new Event('lang-picked'));
   if (history.state?.lang) history.back();
@@ -105,7 +109,8 @@ let picked = false;
 addEventListener('message', async e => {
   if (!view || e.source !== view.contentWindow || e.origin !== location.origin || !e.data?.shelf) return;
   const m = e.data.shelf;
-  if (m === 'ready') { state = 'ready'; if (wanted) start(); }
+  if (m === 'hello') { if (shown && state === 'loading') post('wait'); }
+  else if (m === 'ready') { state = 'ready'; if (wanted) start(); }
   else if (m === 'done') end();
   else if (m.choose && m.choose !== cur) {
     picked = true; try { localStorage.setItem(KEY, m.choose); } catch {}
@@ -113,10 +118,11 @@ addEventListener('message', async e => {
     await apply(m.choose);
   }
 });
-addEventListener('popstate', () => { if (state === 'open' && !history.state?.lang) post('close'); });
+addEventListener('popstate', () => { if (shown && !history.state?.lang) state === 'open' ? post('close') : end(); });
 if (history.state?.lang) history.replaceState(null, '');
 btn.addEventListener('click', show);
 btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') make(); }); btn.addEventListener('pointerdown', make);
+document.getElementById('pburger')?.addEventListener('click', () => setTimeout(() => { if (port()) make(); }, 500));      // after the menu has slid in, so it stays smooth
 
 /* on a chapter page the words of the book stay English, so the new language says it once */
 let note2;

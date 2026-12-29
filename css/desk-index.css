@@ -2,20 +2,21 @@
 .head-nav button.lnk { padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .head-nav button.lnk[aria-expanded="true"] { color: #953d25; }
 /* The capsule on a wide screen, every page (Figma 1003:5349): the links, a line, then search, language and bookmark, a line, the menu button.
-   Folded, the links go and the word "Menu" stands before the button; the three icons always show */
+   Folded, it is only the word "Menu" and the button; a click slides out the links and the icons. The icons are dark grey, terracotta under the pointer or while their panel is open */
 html:not(.is-portrait) .head-nav { height: 55px; padding: 0 9px 0 20px; }
 html:not(.is-portrait) .is-collapsed .head-nav { padding: 0 9px 0 12px; }
 html:not(.is-portrait) .tools { gap: 18px; }
 html:not(.is-portrait) .head-nav .sep { height: 28px; margin: 0 19px 0 12px; }
-html:not(.is-portrait) .nav-row { gap: 33px; } html:not(.is-portrait) .nav-row .sep { margin: 0; }
-html:not(.is-portrait) .nav-body { margin-right: 12px; }
+html:not(.is-portrait) .nav-row { gap: 33px; } html:not(.is-portrait) .nav-row .sep { margin: 0; } html:not(.is-portrait) .nav-row > .tools { margin-left: -21px; } html:not(.is-portrait) .nav-row > .tools + .sep { margin: 0 19px 0 -21px; }
+html:not(.is-portrait) .nav-body { margin-right: 0; }
 html:not(.is-portrait) .is-collapsed .nav-body { margin-right: 0; }
 html:not(.is-portrait) .links { gap: 34px; }
-html:not(.is-portrait) .tools .ic svg { stroke: #953d25; } html:not(.is-portrait) .tools :is(.ic, .lang-btn):hover svg { stroke: #4a2a20; } html:not(.is-portrait) .tools .ic.has:hover svg { fill: #4a2a20; }
+html:not(.is-portrait) .tools { color: #5a5653; } html:not(.is-portrait) .tools .ic svg { stroke: currentColor; } html:not(.is-portrait) .tools .ic.has svg { fill: currentColor; }
+html:not(.is-portrait) .tools :is(.ic, .lang-btn) { color: inherit; transition: color .25s ease; } html:not(.is-portrait) .tools :is(.ic, .lang-btn):is(:hover, :focus-visible, [aria-expanded="true"]) { color: #953d25; }
 .menu-word { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .65s var(--ease); } .is-collapsed .menu-word { grid-template-columns: 1fr; }
 html:not(.is-portrait) .menu-label { position: static; min-width: 0; overflow: hidden; line-height: 1.5; translate: none; } html:not(.is-portrait) .is-collapsed .menu-label { padding-right: 6px; translate: none; }
 html:not(.is-portrait) .tools .lang-btn { height: 44px; margin: 0; padding: 0; gap: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 20px; }
-html:not(.is-portrait) .tools .lang-btn svg { width: 30.8px; height: 30.8px; stroke: #953d25; stroke-width: 1.47; transition: stroke .25s ease; } html:not(.is-portrait) .tools .lang-btn b { opacity: .75; }
+html:not(.is-portrait) .tools .lang-btn svg { width: 30.8px; height: 30.8px; stroke: currentColor; stroke-width: 1.47; transition: stroke .25s ease; }
 .tools .lang-btn:focus-visible { outline: 2px solid #953d25; outline-offset: -3px; } .lang-slot { display: flex; }
 html:not(.is-portrait) .site-head { align-items: flex-start; }
 html:not(.is-portrait) .site-head .logo { margin-top: 6px; }      /* the logo stays where it was */

@@ -31,8 +31,8 @@ export async function loadArt() {
     '400 40px Manrope', '500 40px Manrope', '600 40px Manrope'].map(f => document.fonts.load(f)));
   const names = { leaf: 'deco-a', berries: 'deco-b', cloud: 'deco-c', blossom: 'blossom' };
   const art = {};
-  await Promise.all(Object.entries(names).map(async ([k, f]) => { art[k] = await load(url('qb/' + f + '.png')); }));
-  art.author = await load(url('author.jpg'));
+  await Promise.all(Object.entries(names).map(async ([k, f]) => { art[k] = await load(url('qb/' + f + '.webp')); }));
+  art.author = await load(url('author.webp'));
   return art;
 }
 

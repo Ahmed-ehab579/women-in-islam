@@ -186,7 +186,7 @@ a.now, .toc-card a.now { color: var(--primary); }
 @media (min-width: 1000px) {
   :root { --pad: 48px; --t1: 37px; --t2: 26px; --t3: 21px; --t5: 15px; --gap-s: 22px; --gap-m: 34px; --gap-l: 60px; } html { scroll-padding-top: 104px; }
   .banner { padding-top: 103px; }
-  .banner::before { content: ""; position: absolute; inset: 0; opacity: .22; --w: url(../assets/img/review-wash.png); background: var(--w) calc(50% - 175px) 204px, var(--w) calc(50% + 150px) 49px, var(--w) calc(50% + 498px) 175px, var(--w) calc(50% + 445px) 390px, var(--w) calc(50% - 551px) 56px, var(--w) calc(50% - 529px) 415px, var(--w) calc(50% + 171px) 454px, var(--w) calc(50% - 190px) 454px; background-size: 443px auto; background-repeat: no-repeat; }
+  .banner::before { content: ""; position: absolute; inset: 0; opacity: .22; --w: url(../assets/img/review-wash.webp); background: var(--w) calc(50% - 175px) 204px, var(--w) calc(50% + 150px) 49px, var(--w) calc(50% + 498px) 175px, var(--w) calc(50% + 445px) 390px, var(--w) calc(50% - 551px) 56px, var(--w) calc(50% - 529px) 415px, var(--w) calc(50% + 171px) 454px, var(--w) calc(50% - 190px) 454px; background-size: 443px auto; background-repeat: no-repeat; }
   .hero { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 520px); gap: 64px; align-items: center; justify-content: center; min-height: min(604px, 100svh - 190px); padding: 16px 48px 48px; text-align: left; }
   .art { height: min(540px, 100svh - 260px); }
   /* number, name, intro line, and the reading time under them, as on the phone */

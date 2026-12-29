@@ -26,7 +26,7 @@ export async function loadAssets() {
     '600 100px Manrope', '500 100px Manrope',
   ].map(f => document.fonts.load(f)));
   const img = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  const [front, author] = await Promise.all([img(asset('cover-front.png')), img(asset('author.jpg'))]);
+  const [front, author] = await Promise.all([img(asset('cover-front.webp')), img(asset('author.webp'))]);
   return { front, author };
 }
 
