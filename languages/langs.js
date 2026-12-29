@@ -5,7 +5,7 @@ const L = (id,code,name,en,H,T,title,t,o={}) => ({ id,code,name,en,H,T,title,t,r
 // t: choose, index, author, contact, headline, sub, read, audio (not used yet)
 export const LANGS = [
   L('en','EN','English','English',440,64,'Woman<br>in Islam',['Choose your language','Index','The author','Contact','Unveil<br>the truth','Women in Islam versus women in the Judaeo-Christian tradition: the myth and the reality','Read for free','Audio book']),
-  L('fr','FR','Français','French',426,60,'La femme<br>en Islam',['Choisissez votre langue','Sommaire','L’auteur','Contact','Dévoiler<br>la vérité','La femme en Islam et la femme dans la tradition judéo-chrétienne : le mythe et la réalité','Lire gratuitement','Livre audio'],{cs:.92}),
+  L('fr','FR','Français','French',426,60,'La femme<br>dans l’Islam',['Choisissez votre langue','Sommaire','L’auteur','Contact','Dévoiler<br>la vérité','La femme dans l’Islam et la femme dans la tradition judéo-chrétienne : le mythe et la réalité','Lire gratuitement','Livre audio'],{cs:.84}),
   L('es','ES','Español','Spanish',446,66,'La mujer<br>en el Islam',['Elige tu idioma','Índice','El autor','Contacto','Revela<br>la verdad','La mujer en el Islam y la mujer en la tradición judeocristiana: el mito y la realidad','Leer gratis','Audiolibro'],{cs:.88}),
   L('de','DE','Deutsch','German',430,60,'Die Frau<br>im Islam',['Wählen Sie Ihre Sprache','Inhalt','Der Autor','Kontakt','Die Wahrheit<br>enthüllen','Die Frau im Islam und die Frau in der jüdisch-christlichen Tradition: Mythos und Wirklichkeit','Kostenlos lesen','Hörbuch'],{cs:.95}),
   L('it','IT','Italiano','Italian',418,58,'La donna<br>nell’Islam',['Scegli la tua lingua','Indice','L’autore','Contatti','Svela<br>la verità','La donna nell’Islam e la donna nella tradizione giudaico-cristiana: il mito e la realtà','Leggi gratis','Audiolibro'],{cs:.9}),
@@ -41,7 +41,7 @@ export const SITE = {
 };
 // said wherever a translation is not there yet, so nobody expects a translated chapter
 export const NOTE = {
-  fr:'Pour l’instant, les chapitres et le PDF sont en anglais.', es:'El PDF está en inglés.', de:'Das PDF ist auf Englisch.',
+  fr:'Le PDF est en anglais.', es:'El PDF está en inglés.', de:'Das PDF ist auf Englisch.',
   it:'Il PDF è in inglese.', pt:'Por enquanto, os capítulos e o PDF estão em inglês.', ru:'PDF доступен на английском языке.', tr:'Bölümler ve PDF şimdilik İngilizcedir.',
   ar:'الفصول وملف PDF متاحة حاليًا بالإنجليزية.', ur:'فی الحال ابواب اور PDF انگریزی میں ہیں۔', id:'Untuk saat ini, bab-bab dan PDF tersedia dalam bahasa Inggris.', bn:'আপাতত অধ্যায়গুলো ও PDF ইংরেজিতে আছে।', zh:'目前，各章节和 PDF 仅有英文版。', ja:'現在、各章とPDFは英語版のみです。',
 };
