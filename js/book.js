@@ -430,8 +430,8 @@ export async function createBook(canvas, opts = {}) {
     turner.rotation.set(s.rx, s.ry, 0);
     book.position.x = -lerp(CW / 2, 0, half);
 
-    // boards overhang the pages until the leaf turns, then settle to the open mockup's size
-    const boardH = lerp(BHX, BH, view.w / view.h < .9 ? 0 : s.flip),   // phone: the boards keep their overhang, so the cloth edge shows on every page
+    // the open boards always overhang the pages, so the terracotta foot of the cover shows on every page (Figma 482:7118)
+    const boardH = BHX,
           bw = lerp(CW, BW, o), bh = lerp(CH, boardH, o);
     const by = -3.3 * o;
     const zBack = lerp(-22 + BT / 2, 3.2 + BT / 2, o);
@@ -461,7 +461,7 @@ export async function createBook(canvas, opts = {}) {
     const flip = s.flip, turning = flip > .001 && flip < .999, turned = flip >= .999;
     rightPage.material.map = flip > .001 ? T.chapter : T.summary;
     leftPage.visible = turned;
-    const lined = view.w / view.h < .9 ? 1 : 1 - clamp((s.flip - .35) / .6);                 // fades to the mockup's plain rim as the leaf lands
+    const lined = 1;
     for (const m of [endpaper, backLining]) {
       m.visible = o > .02 && lined > .01; m.material.opacity = lined; m.scale.set(bw / BW, bh / BHX, 1);
       m.material.color.setScalar(1 - .14 * Math.sin(a));

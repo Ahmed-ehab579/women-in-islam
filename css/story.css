@@ -295,16 +295,16 @@ html, body { overscroll-behavior: none; }
 .is-portrait .site-head { align-items: flex-start; }
 .is-portrait .head-nav { margin-top: -2px; }
 
-/* the first screen: six soft washes and the flowers around the book (Figma M01, 430 wide) */
+/* six soft washes of watercolour lie behind every screen and stand still (Figma 1036:3258); on the first screen the flowers are around the book (Figma M01, 430 wide) */
 .is-portrait .back .hero-decor img { display: none; }
 .is-portrait .back .hero-decor img.hero-flowers { display: block; left: 42.6px; top: 96.5px; width: 345.7px; height: 348.6px; }
-.is-portrait .back .hero-decor img[src$="deco-c.webp"] { display: block; --o: .18 !important; --w: 289 !important; --h: 187 !important; }
-.is-portrait .back .hero-decor img:nth-child(2) { --x: -181 !important; --y: 337 !important; }
-.is-portrait .back .hero-decor img:nth-child(3) { --x: 167 !important; --y: 32 !important; }
-.is-portrait .back .hero-decor img:nth-child(4) { --x: -94 !important; --y: 593 !important; }
-.is-portrait .back .hero-decor img:nth-child(5) { --x: 176 !important; --y: 598 !important; }
-.is-portrait .back .hero-decor img:nth-child(6) { --x: 103 !important; --y: 382 !important; }
-.is-portrait .back .hero-decor img:nth-child(8) { --x: 147 !important; --y: 243 !important; }
+.is-portrait .back .washes img { display: block; --o: .21 !important; --w: 289 !important; --h: 187 !important; }
+.is-portrait .back .washes img:nth-child(1) { --x: -181 !important; --y: 337 !important; }
+.is-portrait .back .washes img:nth-child(2) { --x: 167 !important; --y: 32 !important; }
+.is-portrait .back .washes img:nth-child(3) { --x: -94 !important; --y: 593 !important; }
+.is-portrait .back .washes img:nth-child(4) { --x: 176 !important; --y: 598 !important; }
+.is-portrait .back .washes img:nth-child(5) { --x: 103 !important; --y: 382 !important; }
+.is-portrait .back .washes img:nth-child(6) { --x: 147 !important; --y: 243 !important; }
 
 /* the falling leaves and the corner sprig, kept inside a 393 px screen */
 .is-portrait .t-decor img, .is-portrait .q-decor img, .is-portrait .a-decor img, .is-portrait .r-decor img { display: block; }
@@ -394,7 +394,7 @@ html, body { overscroll-behavior: none; }
 .crow:active .ctt { color: #953d25; }
 @media (prefers-reduced-motion: reduce) { .csheet, .cscrim { transition: none; } }
 
-.back img.tw { display: none; } .is-portrait .back img.tw { display: block; }
+
 .is-portrait .read-chapter { left: 340px; width: 188px; font-weight: 600; font-size: 22.6px; line-height: 27px; }
 .is-portrait .read-chapter .t { top: 8.5px; }
 .is-portrait .read-chapter .ar { left: 164px; top: 14.5px; transform: scale(1.34); transform-origin: 0 50%; }
@@ -413,5 +413,4 @@ html, body { overscroll-behavior: none; }
 .is-portrait .card .stars { font-size: 15px; line-height: 21px; }
 .is-portrait .card blockquote { font-size: 14.8px; line-height: 23.6px; }
 .is-portrait .source { top: 745px; }
-.is-portrait .reviews::before { content: ""; position: absolute; left: 0; top: 0; width: 393px; height: 780px; opacity: .16; pointer-events: none; background: url(../assets/img/review-wash.webp) -81.5px 0px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 84.5px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 121.5px 479px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) -22.5px 587px / 289px 187px no-repeat; }
 html:not(.is-portrait) .pg-r[data-layer="chapter"] .leaf:first-child { --x: 262 !important; }      /* clear of the big chapter number */

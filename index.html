@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
   <link rel="modulepreload" href="js/main.js">
-  <link rel="stylesheet" href="css/story.css?v=7">
-  <link rel="stylesheet" href="css/contact.css?v=3">
+  <link rel="stylesheet" href="css/story.css?v=9">
+  <link rel="stylesheet" href="css/contact.css?v=5">
   <link rel="stylesheet" href="css/menu.css?v=7">
   <link rel="stylesheet" href="css/desk-index.css?v=8">
   <link rel="stylesheet" href="css/marks.css?v=6">
@@ -37,20 +37,19 @@
   <script>/* the first screen at its right size before anything else is loaded; js/main.js (layout) takes over with the same numbers */ { const r = document.documentElement, w = innerWidth, h = innerHeight, p = w / h < .9, s = p ? Math.min(w / 430, h / 780) : Math.min(w / 1440, h / 800), H = h / s, st = document.getElementById('stage').style; r.classList.toggle('is-portrait', p); r.classList.toggle('deep', location.hash.length > 1 && location.hash !== '#hero'); st.setProperty('--s', s.toFixed(4)); st.setProperty('--H', H.toFixed(1)); st.setProperty('--off', (450 - H / 2).toFixed(1)); }</script>
   <!-- behind the book -->
   <div class="design back" aria-hidden="true">
+    <div class="washes">
+      <img style="--x:248;--y:99;--w:443;--h:253;--o:.25" src="assets/book/qb/deco-c.webp" alt="">
+      <img style="--x:-37;--y:63;--w:443;--h:253;--o:.23" src="assets/book/qb/deco-c.webp" alt="">
+      <img style="--x:293;--y:316;--w:536;--h:306;--o:.19" src="assets/book/qb/deco-c.webp" alt="">
+      <img style="--x:1141;--y:597;--w:443;--h:253;--o:.25" src="assets/book/qb/deco-c.webp" alt="">
+      <img style="--x:42;--y:522;--w:536;--h:306;--o:.21" src="assets/book/qb/deco-c.webp" alt="">
+      <img style="--x:1107;--y:84;--w:403;--h:230;--o:.33" src="assets/book/qb/deco-c.webp" alt="">
+    </div>
     <div class="hero-decor" data-layer="hero">
       <img class="hx-ghost" src="assets/book/cover-front.webp" alt="">
-      <img style="--x:248;--y:99;--w:443;--h:253;--o:.22" src="assets/book/qb/deco-c.webp" alt="">
-      <img style="--x:-37;--y:63;--w:443;--h:253;--o:.2" src="assets/book/qb/deco-c.webp" alt="">
-      <img style="--x:293;--y:316;--w:536;--h:306;--o:.16" src="assets/book/qb/deco-c.webp" alt="">
-      <img style="--x:1141;--y:597;--w:443;--h:253;--o:.22" src="assets/book/qb/deco-c.webp" alt="">
-      <img style="--x:42;--y:522;--w:536;--h:306;--o:.18" src="assets/book/qb/deco-c.webp" alt="">
       <img class="hero-flowers" style="--x:731;--y:141;--w:581;--h:586;--o:1" src="assets/img/hero-flowers.webp" alt="">
-      <img style="--x:1107;--y:84;--w:403;--h:230;--o:.3" src="assets/book/qb/deco-c.webp" alt="">
     </div>
     <div class="t-decor" data-layer="tdecor">
-      <img class="tw" style="--x:103;--y:135;--w:289;--h:187;--o:.2" src="assets/book/qb/deco-c.webp" alt="">
-      <img class="tw" style="--x:-54;--y:56;--w:289;--h:165;--o:.18" src="assets/book/qb/deco-c.webp" alt="">
-      <img class="tw" style="--x:-50;--y:269;--w:443;--h:253;--o:.14" src="assets/book/qb/deco-c.webp" alt="">
       <img class="leaf l1" data-y="170" data-d="44" style="--x:1240;--y:0;--w:53.2;--h:84.5;--o:0.276" src="assets/book/qb/deco-a.webp" alt="">
       <img class="leaf l5" data-y="-16" data-d="40" style="--x:906;--y:0;--w:53.2;--h:84.5;--o:0.386" src="assets/book/qb/deco-a.webp" alt="">
       <img class="leaf l2" data-y="233" data-d="46" style="--x:658;--y:0;--w:58.9;--h:67.5;--o:0.276;--f:-1" src="assets/book/qb/leaf-blue.webp" alt="">
@@ -69,9 +68,6 @@
       <img class="sprig fixed" style="--x:-18;--y:698;--w:159.6;--h:167.2;--o:0.46;--r:59deg" src="assets/book/qb/deco-b.webp" alt="">
     </div>
     <div class="q-decor" data-layer="questions">
-      <img class="tw" style="--x:103;--y:37;--w:289;--h:187;--o:.2" src="assets/book/qb/deco-c.webp" alt="">
-      <img class="tw" style="--x:-50;--y:335;--w:443;--h:253;--o:.16" src="assets/book/qb/deco-c.webp" alt="">
-      <img class="tw" style="--x:-9;--y:542;--w:443;--h:253;--o:.16" src="assets/book/qb/deco-c.webp" alt="">
       <img class="leaf l1" data-y="170" data-d="44" style="--x:1240;--y:0;--w:53.2;--h:84.5;--o:0.276" src="assets/book/qb/deco-a.webp" alt="">
       <img class="leaf l5" data-y="-16" data-d="40" style="--x:906;--y:0;--w:53.2;--h:84.5;--o:0.386;--f:-1;--r:8deg" src="assets/book/qb/deco-a.webp" alt="">
       <img class="leaf l2" data-y="260" data-d="46" style="--x:637;--y:0;--w:58.9;--h:67.5;--o:0.276;--f:-1" src="assets/book/qb/leaf-blue.webp" alt="">

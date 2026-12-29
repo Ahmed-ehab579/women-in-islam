@@ -1,6 +1,8 @@
 /* the contact sheet and the footer under it. Figma pixels, scaled like the rest of the story by --s. */
 .sheet { position: absolute; inset: 0; z-index: 5; overflow: hidden; background: #efeeec; visibility: hidden; box-shadow: 0 0 60px -10px rgba(74,42,32,.3); will-change: transform; }
 .sheet-in { position: absolute; left: 50%; top: 50%; width: 1103px; height: 600px; transform: translate(-50%, -50%) scale(var(--s, 1)); }
+/* the washes of the story again: this sheet covers them */
+.sheet-in::before { content: ""; position: absolute; left: -208.5px; top: -150px; width: 1640px; height: 900px; opacity: .24; pointer-events: none; background: url(../assets/book/qb/deco-c.webp) 288px 99px / 443px 253px no-repeat, url(../assets/book/qb/deco-c.webp) 3px 63px / 443px 253px no-repeat, url(../assets/book/qb/deco-c.webp) 333px 316px / 536px 306px no-repeat, url(../assets/book/qb/deco-c.webp) 1181px 597px / 443px 253px no-repeat, url(../assets/book/qb/deco-c.webp) 82px 522px / 536px 306px no-repeat, url(../assets/book/qb/deco-c.webp) 1147px 84px / 403px 230px no-repeat; }
 .c-left { position: absolute; left: 0; top: 0; width: 464px; height: 600px; }
 .sheet h2 { font: 500 24.66px/25px var(--serif); color: var(--dark); }
 .sheet h2 .line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
@@ -173,7 +175,7 @@
 
 /* phone contact, to the Figma frame M16 (565:897): 16 px margins, the whole width */
 .is-portrait .sheet-in { width: 430px; }
-.is-portrait .sheet-in::before { content: ""; position: absolute; inset: 0; opacity: .14; pointer-events: none; background: url(../assets/img/review-wash.webp) 103px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 41px 269px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 146px 444px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 10px 560px / 289px 187px no-repeat; }
+.is-portrait .sheet-in::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; opacity: .17; pointer-events: none; background: url(../assets/img/review-wash.webp) 103px 135px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 41px 269px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 146px 444px / 289px 187px no-repeat, url(../assets/img/review-wash.webp) 10px 560px / 289px 187px no-repeat; }
 .is-portrait .c-photo { left: 16px; top: 16px; width: 398px; height: 280px; clip-path: inset(100% 0 0 0 round 4px); border-radius: 4px; }
 .is-portrait .sheet.is-in .c-photo { clip-path: inset(0 0 0 0 round 4px); }
 .is-portrait .c-left { left: 16px; top: 312px; width: 398px; height: 468px; }
