@@ -4,7 +4,7 @@
    Remembered in this browser only ('wii-lang'). */
 const base = new URL('..', import.meta.url).href, KEY = 'wii-lang', root = document.documentElement;
 const home = !document.body.dataset.chapter, head = document.getElementById('head');
-const FULL = ['es', 'de'], PAGE = document.documentElement.lang || 'en';           // the language this page is written in
+const FULL = ['es', 'de', 'ru'], PAGE = document.documentElement.lang || 'en';           // the language this page is written in
 const saved = () => { try { return localStorage.getItem(KEY) || 'en'; } catch { return 'en'; } };
 if (PAGE !== 'en') try { localStorage.getItem(KEY) || localStorage.setItem(KEY, PAGE); } catch {}      // came straight to a page of this language, from a search for example: it stays the language
 let cur = PAGE, data = null;

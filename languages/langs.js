@@ -42,6 +42,6 @@ export const SITE = {
 // said wherever a translation is not there yet, so nobody expects a translated chapter
 export const NOTE = {
   fr:'Pour l’instant, les chapitres et le PDF sont en anglais.', es:'El PDF está en inglés.', de:'Das PDF ist auf Englisch.',
-  it:'Per ora i capitoli e il PDF sono in inglese.', pt:'Por enquanto, os capítulos e o PDF estão em inglês.', ru:'Пока главы и PDF доступны на английском языке.', tr:'Bölümler ve PDF şimdilik İngilizcedir.',
+  it:'Per ora i capitoli e il PDF sono in inglese.', pt:'Por enquanto, os capítulos e o PDF estão em inglês.', ru:'PDF доступен на английском языке.', tr:'Bölümler ve PDF şimdilik İngilizcedir.',
   ar:'الفصول وملف PDF متاحة حاليًا بالإنجليزية.', ur:'فی الحال ابواب اور PDF انگریزی میں ہیں۔', id:'Untuk saat ini, bab-bab dan PDF tersedia dalam bahasa Inggris.', bn:'আপাতত অধ্যায়গুলো ও PDF ইংরেজিতে আছে।', zh:'目前，各章节和 PDF 仅有英文版。', ja:'現在、各章とPDFは英語版のみです。',
 };
