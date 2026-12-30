@@ -1,6 +1,5 @@
 /* The footer, on the homepage and under every chapter: share the book, open the bookmarks or the languages, and "Coming soon" on the social icons (no accounts yet). */
 import { t, here } from './words.js';
-import { SEND_KEY } from './send.js';
 const foot = document.getElementById('foot'), $ = q => document.querySelector(q);
 const box = document.createElement('span'); box.className = 'f-say'; box.setAttribute('role', 'status'); foot.querySelector('.foot-in').append(box);
 let timer = 0;
@@ -12,8 +11,6 @@ function say(el, words) {
   box.style.left = Math.max(half + 8, Math.min(wide - half - 8, x)) + 'px'; box.style.top = (r.top - s.top) / k + 'px';
   void box.offsetWidth; box.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => box.classList.remove('on'), 2200);
 }
-/* "Report a mistake" leads to the contact form; while that is closed it says so on the spot */
-if (!SEND_KEY) foot.addEventListener('click', e => { const a = e.target.closest('a[href$="#contact"]'); if (a) { e.preventDefault(); e.stopPropagation(); say(a, t('Coming soon')); } }, true);
 foot.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('social' in b.dataset) return say(b, t('Coming soon'));

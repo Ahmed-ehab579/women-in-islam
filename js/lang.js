@@ -66,7 +66,7 @@ function fit() {
   const r = document.createRange(); r.selectNodeContents(h); const k = r.getBoundingClientRect().width / (h.getBoundingClientRect().width / h.offsetWidth || 1), room = port ? 390 : 560;
   if (k > room) h.style.setProperty('--fit', (room / k).toFixed(3));
   if (port) { const b = [...btns.children].filter(x => x.offsetWidth), sum = b.reduce((a, x) => a + x.offsetWidth, 12 * (b.length - 1)); if (sum > 392) btns.style.setProperty('--fit', Math.max(.7, 392 / sum).toFixed(3)); }
-  if (port && note?.offsetWidth && note.getBoundingClientRect().bottom > innerHeight - 8) hero.classList.add('lang-tight');
+  if (port && [note, hero.querySelector('.mk-stop')].some(e => e?.offsetWidth && e.getBoundingClientRect().bottom > innerHeight - 8)) hero.classList.add('lang-tight');
 }
 if (home) addEventListener('resize', () => setTimeout(fit, 60));
 if (home && PAGE !== 'en') document.fonts.ready.then(fit);      // before the page is shown (js/transitions.js waits for the letters too)
@@ -137,12 +137,12 @@ async function stage(id, to) {
   for (const e of [top, hero]) e.querySelectorAll('[src], [srcset]').forEach(x => { for (const a of ['src', 'srcset']) if (x.hasAttribute(a)) x.setAttribute(a, new URL(x.getAttribute(a), to).href); });
   let ok = false; await Promise.race([Promise.all([pic, ...[...top.querySelectorAll('img')].map(i => { const n = new Image(); n.src = i.src; return n; })].map(i => i.decode())).then(() => { ok = true; }, () => {}), new Promise(r => setTimeout(r, 500))]);
   if (!ok || !shown) return;
-  // a returning reader has "Continue reading" and the chapter (js/marks.js)
-  const go = old.querySelector('.btns .go-on:not([hidden])');
+  // a returning reader has "Continue" and the place where the reading stopped (js/marks.js)
+  const go = old.querySelector('.btns .btn.fill:not([data-go]):not([hidden])'), line = old.querySelector('.mk-stop:not([hidden])');
   if (go) {
-    const W = ui ? JSON.parse(ui.slice(ui.indexOf('{', ui.indexOf('window.WII')), ui.lastIndexOf('}') + 1)) : {}, { store } = await import('./marks.js'), { ENGLISH } = await import('./chapters.js'), p = store.place();
-    const start = hero.querySelector('.btn.fill'), g = go.cloneNode(true); g.removeAttribute('lang'); g.querySelector('b').textContent = W.ui?.['Continue reading'] ?? 'Continue reading'; if (p) g.querySelector('small').textContent = W.chapters?.[p.c - 1]?.t ?? ENGLISH[p.c - 1].t;
-    start.before(g); start.hidden = true;
+    const W = ui ? JSON.parse(ui.slice(ui.indexOf('{', ui.indexOf('window.WII')), ui.lastIndexOf('}') + 1)) : {}, say = x => W.ui?.[x] ?? x, { store } = await import('./marks.js'), { ENGLISH } = await import('./chapters.js'), p = store.place();
+    const start = hero.querySelector('.btn.fill'), g = go.cloneNode(true); g.removeAttribute('lang'); g.lastChild.data = say('Continue'); start.before(g); start.hidden = true;
+    if (line && p) { const l = line.cloneNode(true); l.innerHTML = say(p.s ? 'Start from “<b>{name}</b>”, section {n}' : 'Start from “<b>{name}</b>”').replace('{name}', W.chapters?.[p.c - 1]?.t ?? ENGLISH[p.c - 1].t).replace('{n}', p.s); start.parentNode.after(l); }
   }
   // the letters of the new language, asked for during the flight: the buttons are measured with them (fit)
   const letters = hero.querySelector('.btns').textContent + (hero.querySelector('.lang-note')?.textContent || '');

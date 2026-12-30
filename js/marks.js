@@ -107,10 +107,11 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
 /* ---- homepage: "Continue" takes the place of "Read for free" once there is somewhere to go back to ---- */
 export function initContinue({ CHAPTERS }) {
   const start = document.querySelector('.hero .btn.fill'); if (!start) return;
-  const go = document.createElement('a'); go.className = 'btn fill go-on'; go.hidden = true; go.innerHTML = `<span><b>${tr('Continue reading')}</b><small></small></span>`; go.prepend(start.querySelector('svg').cloneNode(true)); start.before(go);
+  const go = document.createElement('a'); go.className = 'btn fill'; go.innerHTML = RIBBON + tr('Continue'); go.hidden = true; start.before(go);
+  const line = document.createElement('p'); line.className = 'mk-stop'; line.hidden = true; start.parentNode.after(line);
   store.on(() => {
-    const p = store.place(); go.hidden = !p; start.hidden = !!p; if (!p) return;
+    const p = store.place(); go.hidden = line.hidden = !p; start.hidden = !!p; if (!p) return;
     const t = CHAPTERS[p.c - 1].t; go.href = placeOf(CHAPTERS, p); go.setAttribute('aria-label', tr('Continue: {name}. {place}', { name: t, place: where(p) }));
-    go.querySelector('small').textContent = t;
+    line.innerHTML = p.s ? tr('Start from “<b>{name}</b>”, section {n}', { name: t, n: p.s }) : tr('Start from “<b>{name}</b>”', { name: t });
   });
 }

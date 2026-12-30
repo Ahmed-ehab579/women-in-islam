@@ -17,14 +17,19 @@ const rules = {
 steps.forEach((el, i) => { el.inert = i !== 0; });
 flow.dataset.step = 0; count.textContent = '01/03';
 
-/* no address for the messages yet: say so before anyone types, and offer the book instead */
+/* no address for the messages yet (js/send.js): the form is open, and the last screen says plainly that nothing was sent, and lets the reader keep the words */
+const done = sheet.querySelector('.done');
 if (!SEND_KEY) {
-  const soon = document.createElement('div'); soon.className = 'c-step is-on c-soon';
-  const add = (tag, name, words, d, into = soon) => { const el = document.createElement(tag); el.className = name; el.textContent = words; el.dataset.rise = ''; el.style.setProperty('--d', d + 'ms'); into.append(el); return el; };
-  add('p', 'c-q', t('Messages are coming soon.'), 280);
-  add('p', 'c-note', t('We can’t receive messages yet. Until then, the whole book is here for you to read.'), 340);
-  add('a', 'c-btn', t('Start reading'), 400).href = here + 'read/chapter-introduction.html';
-  sheet.querySelector('.c-steps').replaceChildren(soon); sheet.querySelector('.c-progress').remove();
+  done.classList.add('c-beta'); done.querySelector('.tick').remove(); done.querySelector('.c-again').remove();
+  done.querySelector('.c-q').textContent = t('We can’t receive messages yet.');
+  const row = document.createElement('div'); row.className = 'c-actions'; row.dataset.rise = ''; row.style.setProperty('--d', '210ms');
+  row.innerHTML = '<button class="c-btn" type="button" aria-live="polite"></button><a class="c-again"></a>'; done.append(row);
+  const copy = row.firstChild, read = row.lastChild; copy.textContent = t('Copy my message'); read.textContent = t('Start reading'); read.href = here + 'read/chapter-introduction.html';
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(answers.message); }
+    catch { const f = sheet.querySelector('textarea').cloneNode(); f.removeAttribute('id'); f.value = answers.message; f.style.cssText = 'position:fixed;opacity:0'; document.body.append(f); f.select(); const ok = document.execCommand('copy'); f.remove(); if (!ok) return; }      // a page without https
+    copy.textContent = t('Message copied'); setTimeout(() => { copy.textContent = t('Copy my message'); }, 2500);
+  };
 }
 
 function show(next) {
@@ -53,7 +58,8 @@ async function advance() {
   if (problem) return;
   answers[field.name] = value;
   if (field.name === 'name') sheet.querySelectorAll('[data-name]').forEach(n => { n.textContent = value.split(/\s+/)[0]; });
-  if (step === 2) {
+  if (step === 2 && !SEND_KEY) done.querySelector('.c-note').textContent = t('Thank you, {name}. This website is still in beta, so your message was not sent or saved. Please copy it and try again soon.', { name: answers.name.split(/\s+/)[0] });
+  if (step === 2 && SEND_KEY) {
     const button = form.querySelector('.c-btn');
     busy = true; button.disabled = true; button.textContent = t('Sending…');
     try {
@@ -81,7 +87,7 @@ sheet.querySelector('textarea')?.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); advance(); }
 });
 sheet.querySelectorAll('.c-back').forEach(b => b.addEventListener('click', () => show(step - 1)));
-sheet.querySelector('.c-again')?.addEventListener('click', () => { sheet.querySelector('textarea').value = ''; show(0); });
+sheet.querySelector('button.c-again')?.addEventListener('click', () => { sheet.querySelector('textarea').value = ''; show(0); });
 
 /* the photo becomes a short silent loop once there is a video file */
 if (VIDEO && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

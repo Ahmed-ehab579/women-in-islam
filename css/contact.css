@@ -51,8 +51,8 @@
 .hint { font: 400 16px var(--serif); color: #8a776d; }
 .done .c-q { color: #522d22; font-weight: 500; }
 .c-note { font: 400 20px/1.5 var(--serif); color: #8a776d; }
-/* the form is closed (js/send.js) */
-.c-soon .c-note { color: #6d5b52; } a.c-btn { text-decoration: none; text-align: center; } .is-portrait .c-soon .c-btn { flex: none; align-self: stretch; box-sizing: border-box; padding-block: 12px; margin-top: 10px; }
+/* the last screen while messages can't be sent (js/send.js) */
+.c-beta .c-note { max-width: 30em; color: #6d5b52; } .c-beta .c-actions { flex-wrap: wrap; } .is-portrait .c-beta .c-again { flex: 1 0 100%; padding: 10px 0; text-align: center; }
 .tick { width: 96px; height: 96px; }
 .tick circle { fill: var(--primary); }
 .tick path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; }

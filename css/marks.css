@@ -45,10 +45,8 @@ button.ic:hover svg, button.ic[aria-expanded="true"] svg { stroke: #953d25; } bu
 .toc:has(~ .mk-toast.on) .toc-tag { opacity: 0; visibility: hidden; }   /* the section's name makes room for the message */
 
 /* homepage */
-.btn[hidden] { display: none !important; } 
-/* a returning reader: one button that says what it does and, under it, where it goes */
-.go-on span { display: grid; gap: 3px; min-width: 0; text-align: start; } .go-on b { font-weight: 500; line-height: 1; } .go-on small { overflow: hidden; text-overflow: ellipsis; font: 400 14px/1.25 var(--sans); opacity: .88; }
-.is-portrait .btns .go-on { width: 206px; padding: 0 12px; justify-content: flex-start; } .is-portrait .btns .go-on small { font-size: 13px; } .is-portrait .btns .go-on:not([hidden]) ~ .btn.line { width: 180px; }
+.btn[hidden] { display: none !important; } .hero .btn .rb { fill: currentColor; } .hero .mk-stop { width: auto; text-wrap: balance; margin-top: 20px; font: 400 17px/1.5 var(--sans); color: #4d4845; } .mk-stop[hidden] { display: none; } .mk-stop b { font-weight: 600; color: #4a2a20; }
+.is-portrait .hero .mk-stop { margin-top: 14px; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .mark path, .mk-panel, .mk-toast, .pm-marks { transition: none !important; } .mk-here { animation-timing-function: step-end; } }
 @media print { .mark, .mk-toast { display: none !important; } }
 .mk-toast:has(button[hidden]):not(:has(p button)) { justify-content: center; padding: 11px 24px; } .mk-toast:has(> button[hidden]) p { padding: 0; text-align: center; text-wrap: balance; }
