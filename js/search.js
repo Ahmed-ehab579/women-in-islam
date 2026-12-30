@@ -1,7 +1,8 @@
 /* Search in the book: a panel under the header (desktop), a full screen of the menu (phone). It looks in the names of the chapters and sections and in every
    paragraph and quote, and can be narrowed to one of the three faiths the book compares. The words come from js/search-data.json, made by read-build/chapter.py,
    loaded when the panel first opens. A result opens its chapter at that very paragraph (#at-12). */
-import { reader } from './search-words.js';
+import { reader, SMALL, wrong } from './search-words.js?v=2';
+const SMART = ['en'];                                                     // languages with a list of how people ask: js/search-topics-<language>.json
 import { t as tr, site, here as ours, lang } from './words.js';
 const FAITHS = [['', tr('All')], ['i', tr('Islam')], ['c', tr('Christianity')], ['j', tr('Judaism')]];
 const NAME = { q: tr('The Qur’an'), h: tr('Saying of the Prophet Muhammad'), b: tr('The Bible'), t: tr('The Talmud') };
@@ -33,9 +34,9 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
   if (!root || !btn) return null;
   const input = root.querySelector('input'), clear = root.querySelector('.sr-clear'), chips = root.querySelector('.sr-chips'), out = root.querySelector('.sr-out'), say = root.querySelector('[role="status"]');
   const pad = n => String(n).padStart(2, '0');
-  let isOpen = false, data = null, read = null, faith = '', failed = false, asked = '', good = '', mine = ''; const open = new Set();
+  let wise = null, isOpen = false, data = null, read = null, faith = '', failed = false, asked = '', good = '', mine = ''; const open = new Set();
   chips.innerHTML = `<h3><span>${tr('What the book says about')}</span><b></b><span>${tr('in')}</span></h3>` + FAITHS.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${!k}">${t}</button>`).join('');
-  const echo = () => { chips.querySelector('b').textContent = input.value.trim().replace(/\s+/g, ' '); };      // the title and the filters read as one sentence, with the letters of the field in it as they are typed
+  const echo = () => { const v = input.value.trim().replace(/\s+/g, ' '), long = wise && v.split(' ').length > 3, [a, z] = chips.querySelectorAll('h3 span'); a.textContent = long ? tr('Look for the answer in') : tr('What the book says about'); chips.querySelector('b').textContent = long ? '' : v; z.textContent = long ? '' : tr('in'); };      // the title and the filters read as one sentence, with the letters of the field in it as they are typed
   async function load() {
     if (data) return; failed = false;
     try {
@@ -43,6 +44,10 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
       read = reader(lang === 'en' ? undefined : (await import(`./search-${lang}.js`)).default);
       data = raw.map((c, i) => ({ n: i + 1, t: CHAPTERS[i].t, w: read.words(CHAPTERS[i].t, true), s: c.s.map(t => ({ t, w: read.words(t, true) })), b: c.b.map(([id, sec, k, src, t, f = '']) => ({ id, sec, k, src, t, f, w: read.words(t, true), ws: read.words(k === 'a' ? '' : NAME[k] + ' ' + src, true) })) }));
     } catch { failed = true; }
+    if (data && SMART.includes(lang)) try {                                 // whole questions (js/search-smart.js); without it the search works as before
+      const [{ smart }, topics] = await Promise.all([import('./search-smart.js?v=1'), fetch(new URL(`search-topics-${lang}.json?v=1`, import.meta.url)).then(r => r.ok ? r.json() : Promise.reject())]);
+      wise = smart(read, data, topics, SMALL, wrong);
+    } catch {}
     draw();
   }
   /* a search is kept when it found something and the reader stays with it, opens a result or leaves; "divo" gives way to "divorce" */
@@ -56,6 +61,15 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
       + `<div class="sr-try"><h3>${tr('Try')}</h3>${TRY.map(t => `<button type="button" data-try="${t}">${t}</button>`).join('')}</div>`;
   };
   const link = c => `${ours}read/${CHAPTERS[c.n - 1].p}`;
+  function nothing(q) {
+    chips.querySelectorAll('button').forEach(k => { k.disabled = !!k.dataset.k; k.setAttribute('aria-pressed', !k.dataset.k); });
+    out.innerHTML = `<div class="sr-none">${PIC.none}<p>${tr('Nothing found for “{q}”. Try another word, or fewer words.', { q: esc(q) })}</p></div>`; say.textContent = tr('Nothing found');
+  }
+  /* the paragraphs of a section that say the most about the question; the first one when none uses its words */
+  function closest({ p }, about) {
+    const l = p.b.map(b => { let worth = 0; const at = about.words.flatMap(w => { const f = about.fits(b, w); if (f.length) worth += w.rare; return f; }).map(x => [x[0], x[1]]).sort((a, b) => a[0] - b[0]); return { c: p.c, b, at, worth, part: p }; });
+    return (l.some(x => x.worth) ? l.filter(x => x.worth).sort((a, b) => b.worth - a.worth).slice(0, 2) : l.slice(0, 1)).sort((a, b) => a.b.id - b.b.id);
+  }
   function draw() {
     const q = input.value.trim(); good = ''; clear.hidden = !input.value; if (q !== asked) { asked = q; open.clear(); }
     const ask = data && q ? read.ask(q) : null; chips.hidden = !q || failed; echo();
@@ -64,31 +78,43 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
     if (!q || data && !ask.terms.length) { out.innerHTML = start(); say.textContent = ''; return; }
     if (!data) { out.innerHTML = `<div class="sr-none"><p>${tr('Searching…')}</p></div>`; return; }
     /* every word has to be there; when no paragraph has them all, the ones that have the most */
-    const { terms } = ask, all = []; let need = terms.length;
+    const { terms } = ask, all = []; let need = terms.length, about = null;
     for (const c of data) for (const b of c.b) { const got = terms.filter(t => t.kind === b.k && b.k !== 'a' || t.in(b.w) || t.in(b.ws)).length; if (got) all.push({ c, b, got }); }
     const names = data.map(c => ({ c, title: terms.every(t => t.in(c.w)), parts: c.s.map((s, i) => ({ s, i })).filter(({ s }) => terms.every(t => t.in(s.w))) }));
     const full = all.some(x => x.got === need) || names.some(n => n.title || n.parts.length); if (!full) need = Math.max(0, ...all.map(x => x.got));
-    const found = all.filter(x => x.got === need); found.forEach(x => { x.at = read.spots(x.b.w, terms); });
+    /* one word, or two that stand together in the book, are looked up as they are; a question goes to the sections that are about it */
+    const said = q.split(/\s+/).length > 3 ? read.words(q).map(x => x[2]).join(' ') : '', quote = said && all.filter(x => (' ' + x.b.w.map(y => y[2]).join(' ') + ' ').includes(' ' + said + ' '));      // a sentence of the book itself
+    if (quote.length) { need = 0; all.length = 0; all.push(...quote.map(x => ({ ...x, got: 0 }))); }
+    const answer = quote.length || full && !/\S\s+\S/.test(q) ? null : wise?.(q);
+    if (answer?.empty && !names.some(n => n.title || n.parts.length)) { out.innerHTML = start(); say.textContent = ''; return; }
+    if (answer?.none && !full) return nothing(q);
+    if (answer?.list && !(full && answer.long < 3 && !answer.faith.size)) about = answer;
+    const found = about ? about.list.flatMap(x => closest(x, about)) : all.filter(x => x.got === need); if (!about) found.forEach(x => { x.at = read.spots(x.b.w, terms); });
     const has = Object.fromEntries(FAITHS.map(([k]) => [k, found.some(x => x.b.f.includes(k))])); if (faith && !has[faith]) faith = '';
     chips.querySelectorAll('button').forEach(k => { const f = k.dataset.k; k.setAttribute('aria-pressed', f === faith); k.disabled = !!f && !has[f]; });
     /* the chapter that is about the word comes first, then the chapters that speak of it most */
     const list = found.filter(x => !faith || x.b.f.includes(faith));
-    const groups = data.map((c, i) => ({ c, hits: list.filter(x => x.c === c), name: names[i] })).map(g => ({ ...g, worth: g.hits.length + (g.name.title ? 100 : 0) + g.name.parts.length * 4 }))
+    const groups = about ? about.list.reduce((l, x) => {
+      const hits = list.filter(h => h.part === x.p); if (faith && !hits.length) return l;
+      let g = l.find(g => g.c === x.p.c); if (!g) l.push(g = { c: x.p.c, hits: [], name: { parts: [] } });
+      g.hits.push(...hits); if (x !== about.list[0] || !about.sure || faith) g.name.parts.push({ s: x.p.s, i: x.p.i }); return l;
+    }, []) : data.map((c, i) => ({ c, hits: list.filter(x => x.c === c), name: names[i] })).map(g => ({ ...g, worth: g.hits.length + (g.name.title ? 100 : 0) + g.name.parts.length * 4 }))
       .filter(g => g.hits.length || !faith && (g.name.title || g.name.parts.length)).sort((a, b) => b.worth - a.worth || a.c.n - b.c.n);
-    const best = !faith && !terms.some(t => t.kind) && groups.length > 1 && (groups[0].name.title || groups[0].hits.length >= 3 && groups[0].worth > groups[1].worth) ? groups[0] : null;
+    const lead = about?.sure && !faith ? about.list[0].p : null, best = about ? (lead ? groups[0] : null) : !faith && !terms.some(t => t.kind) && groups.length > 1 && (groups[0].name.title || groups[0].hits.length >= 3 && groups[0].worth > groups[1].worth) ? groups[0] : null;
     const row = ({ c, b, at }) => `<a class="sr-hit" href="${link(c)}#at-${b.id}" data-c="${c.n}"><small>${b.k === 'a' ? esc(c.s[b.sec - 1].t) : `<i>${NAME[b.k]}</i>${b.k === 'h' ? '' : ' ' + esc(b.src)}`}</small><p>${piece(b.t, at)}</p></a>`;
     const body = groups.map(g => {
       const parts = faith ? '' : g.name.parts.map(({ s, i }) => `<a class="sr-name" href="${link(g.c)}#s${i + 1}" data-c="${g.c.n}"><b>${mark(s.t, read.spots(s.w, terms))}</b><small>${tr('Section')}</small></a>`).join('');
-      const short = !open.has(g.c.n) && g.hits.length > FEW + 1 && groups.length > 1;
+      const short = !about && !open.has(g.c.n) && g.hits.length > FEW + 1 && groups.length > 1;
       const top = short ? [...g.hits].sort((a, b) => b.at.length + (b.b.k !== 'a') - a.at.length - (a.b.k !== 'a')).slice(0, FEW).sort((a, b) => a.b.id - b.b.id) : g.hits;
       return `<h3><span>${pad(g.c.n)}</span>${g.c.t}</h3>${parts}${top.map(row).join('')}${short ? `<button type="button" class="sr-all" data-all="${g.c.n}">${tr('Show all {n} in this chapter', { n: g.hits.length })}</button>` : ''}`
         + (!g.hits.length && !parts ? `<a class="sr-name" href="${link(g.c)}" data-c="${g.c.n}"><b>${mark(g.c.t, read.spots(g.c.w, terms))}</b><small>${tr('Chapter')}</small></a>` : '');
     }).join('');
-    const card = best ? `<a class="sr-best" href="${link(best.c)}" data-c="${best.c.n}"><img src="${site}read/art/${best.c.n}-small.webp" alt="" decoding="sync"><span class="sr-txt"><small>${tr('Best place to start')}</small><b><span>${pad(best.c.n)}</span>${best.c.t}</b>${best.hits.length ? `<em>${tr(best.hits.length === 1 ? '{n} place in this chapter' : '{n} places in this chapter', { n: best.hits.length })}</em>` : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6l6 6-6 6"/></svg></a>` : '';
-    const tell = [...ask.notes, ...(full || !groups.length ? [] : [tr('No paragraph has all of these words. These are the closest.')])].map(t => `<p class="sr-note">${t}</p>`).join('');
+    const card = best ? `<a class="sr-best" href="${link(best.c)}${lead ? '#s' + (lead.i + 1) : ''}" data-c="${best.c.n}"><img src="${site}read/art/${best.c.n}-small.webp" alt="" decoding="sync"><span class="sr-txt"><small>${tr('Best place to start')}</small><b><span>${pad(best.c.n)}</span>${best.c.t}</b>${lead ? `<em>${esc(lead.s.t)}</em>` : best.hits.length ? `<em>${tr(best.hits.length === 1 ? '{n} place in this chapter' : '{n} places in this chapter', { n: best.hits.length })}</em>` : ''}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6l6 6-6 6"/></svg></a>` : '';
+    const tell = about ? (about.sure ? '' : `<p class="sr-note">${tr('The book may not answer this directly. These are the closest parts.')}</p>`) : [...ask.notes, ...(full || quote.length || !groups.length ? [] : [tr('No paragraph has all of these words. These are the closest.')])].map(t => `<p class="sr-note">${t}</p>`).join('');
     if (groups.length) good = q;
-    out.innerHTML = groups.length ? tell + card + body : `<div class="sr-none">${PIC.none}<p>${tr('Nothing found for “{q}”. Try another word, or fewer words.', { q: esc(q) })}</p></div>`;
-    say.textContent = groups.length ? `${tr(list.length === 1 ? '{n} result' : '{n} results', { n: list.length })}. ${ask.notes.map(t => t.replace(/<[^>]+>/g, '')).join(' ')}` : tr('Nothing found');
+    if (!groups.length) return nothing(q);
+    out.innerHTML = tell + card + body;
+    say.textContent = `${tr(list.length === 1 ? '{n} result' : '{n} results', { n: list.length })}. ${about ? '' : ask.notes.map(t => t.replace(/<[^>]+>/g, '')).join(' ')}`;
   }
   function set(on, back) {
     if (on === isOpen) return; if (!on) remember();

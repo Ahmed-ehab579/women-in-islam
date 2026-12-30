@@ -22,12 +22,12 @@ const SAME = {
   infanticide: [['bury', 'burying', 'buried'], true], feminism: [['feminist']], modest: [['modesty']], money: [['wealth', 'property']], poor: [['poverty']], widowed: [['widow']], menstrual: [['menstruation'], true],
 };
 const SAYINGS = ['hadith', 'hadeeth', 'hadiths', 'ahadith', 'sunnah', 'sunna'];                 // they find the sayings of the Prophet
-const SMALL = new Set('a an and are as at be been but by can did do does for from had has have how i if in into is it its of on or she he so than that the their them then there these they this to was were what when where which who whom why will with would'.split(' '));
+export const SMALL = new Set('a an and are as at be been but by can did do does for from had has have how i if in into is it its of on or she he so than that the their them then there these they this to was were what when where which who whom why will with would'.split(' '));
 
 const EN = { stem, same: SAME, sayings: SAYINGS, small: SMALL, hadith: 'hadith', show: w => w.replace('quran', 'Qur’an') };      // another language brings its own: js/search-es.js
 
 /* how many letters are wrong, missing, extra or swapped; stops counting after max */
-function wrong(a, b, max) {
+export function wrong(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return 9;
   let before = [], row = [...Array(b.length + 1).keys()];
   for (let i = 1; i <= a.length; i++) {

@@ -231,7 +231,7 @@ function paintCards(s) {
   });
 }
 /* the last two screens: the sheet rises over the story, then lifts to show the footer under it */
-const sheet = document.getElementById('contact'), foot = document.getElementById('foot');
+const sheet = document.getElementById('contact'), foot = document.getElementById('foot'), headOver = document.getElementById('head');
 function paintEnd(s) {
   const c = at('contact'), rise = inOut(clamp(s - (c - 1))), lift = inOut(clamp(s - c));
   const under = (portrait ? 572 : 440) * view.px, round = (portrait ? 56 : 110) * view.px;
@@ -243,6 +243,7 @@ function paintEnd(s) {
   foot.style.visibility = lift > .001 ? 'visible' : 'hidden';
   foot.style.setProperty('--drift', (70 * view.px * (1 - lift)).toFixed(1) + 'px');
   foot.classList.toggle('is-in', s > c + .3);
+  headOver.classList.toggle('over-sheet', rise > .001);             // the header stays above the sheet
 }
 /* keep the clickable parts exactly on the paper */
 const spread = document.getElementById('spread');
@@ -519,6 +520,7 @@ function headGo(dir) {
 function syncHead() {
   if (target !== headFrom) { const dir = target - headFrom; headFrom = target; return headGo(dir); }
   if (target < .5) headAway = false;                                // the first screen always has it
+  head.classList.toggle('at-foot', target > at('contact'));         // the form runs behind it there: it takes a background
   head.classList.toggle('at-summary', target === at('summary'));    // it sits a little lower there on a phone
   head.classList.toggle('is-away', headAway && !headPeek && !(byTab && head.contains(document.activeElement)));   // only the Tab key holds it; a click or a tap on the button must not
 }
@@ -710,6 +712,7 @@ function layout() {
   const s = portrait ? Math.min(w / 430, h / 780) : Math.min(w / 1440, h / 800);
   fit = Math.min(1, h / (792 * s));                                 // the open spread is the tallest thing
   stage.style.setProperty('--s', s.toFixed(4));
+  sheet.style.setProperty('--photo-top', Math.max(16, (66 - (h - 780 * s) / 2) / s).toFixed(1) + 'px');      // on a short phone the photo of the contact form starts under the header
   // the window's height in design pixels, and where the top of the screen falls inside the 900 px frame
   const H = h / s, off = 450 - H / 2;
   stage.style.setProperty('--H', H.toFixed(1)); stage.style.setProperty('--off', off.toFixed(1));

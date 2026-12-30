@@ -229,3 +229,10 @@ html:not(.is-portrait):lang(de) .sheet h2 { font-size: 66px; }
 
 /* the footer has four links in a column: a phone needs one more row */
 .is-portrait .foot { height: calc(621px * var(--s, 1)); } .is-portrait .foot-in { height: 621px; } .is-portrait .f-follow { top: 500.7px; } .is-portrait .f-legal { top: 571px; } html:not(.is-portrait) .f-follow { gap: 12px; }
+
+/* the header on the last two screens: above the sheet, and on a soft bar at the footer, where the form runs behind it */
+.stage > .site-head.over-sheet { z-index: 6; }
+.stage > .site-head::before { content: ""; position: absolute; z-index: -1; left: 50%; width: calc(100vw / var(--s, 1)); top: -40px; bottom: -14px; translate: -50% 0; background: rgb(239 238 236 / .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 #4a2a2024; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; pointer-events: none; }
+.stage > .site-head.at-foot::before { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+.is-portrait .stage > .site-head::before { width: 100vw; }
+.is-portrait .c-photo { top: var(--photo-top, 16px); height: calc(296px - var(--photo-top, 16px)); }
