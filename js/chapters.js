@@ -22,4 +22,5 @@ const EN = [
   { t: 'Epilogue', m: 10, p: 'chapter-epilogue.html', s: 'Do Muslim women enjoy these rights today? Often not, the author admits: many societies drifted into restrictive custom or imitation of the West. He calls for those rights to be restored.' },
 ];
 /* another language has its own names and summaries (words.js in its folder) */
+export const ENGLISH = EN;
 export const CHAPTERS = window.WII?.chapters ? EN.map((c, i) => ({ ...c, ...window.WII.chapters[i] })) : EN;

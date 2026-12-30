@@ -20,6 +20,7 @@ const TOUCH = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];     
 let tries = 0;
 function unlock(e) {
   if (!AC || self !== top) return;
+  if (!ctx && e?.target?.closest?.('#head, #pmenu')) return;      // the first start stops the browser for up to a quarter of a second: not while the menu or the language shelf opens. The next press starts it
   load();
   if (ctx && (ctx.state === 'closed' || (ctx.state !== 'running' && e && ++tries > 6))) { ctx.close?.().catch?.(() => {}); ctx = null; }   // it does not come back: a new one
   ctx ||= new AC();

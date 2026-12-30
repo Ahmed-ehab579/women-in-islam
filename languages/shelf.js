@@ -10,7 +10,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const q = new URLSearchParams(location.search), want = q.get('lang');
 const inside = parent !== self, tell = m => parent.postMessage({ shelf: m, n: q.get('n') }, location.origin);
 let hero = q.has('hero'), air = !inside || hero;       // the book travels between the homepage and the shelf; otherwise it stays with the others
-const cover = l => `covers/${l.id}.webp`;
+const cover = l => l.id === 'en' ? '../assets/book/cover-front.webp' : `covers/${l.id}.webp`;      // English: the very cover of the homepage's book
 const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden', true); dots.innerHTML = LANGS.map(() => '<i></i>').join(''); $('#shelf').append(dots);
 let cur = Math.max(0, LANGS.findIndex(l => l.id === want)), hov = -1, mode = 'hero', busy = false, W, V, s, phone, floor;
 let swipe, sc = 0; // swipe: on a phone the shelf is one long row, sc: how far it is swiped
@@ -49,7 +49,7 @@ const flowers = () => { const f = $('.flowers'); if (!f.src) f.src = f.dataset.s
 // ---------- where things stand ----------
 const rad = a => a * Math.PI / 180;
 // a pose is given by the middle of the spine, so a book turns on its spine and not on its centre
-const fromSpine = (b, x, y, z, rz, ry, k = 1) => ({ x: x - Math.sin(rad(ry)) * b.D / 2 * k, y, z: z - Math.cos(rad(ry)) * b.D / 2 * k, rz, ry, k });
+const fromSpine = (b, x, y, z, rz, ry, k = 1) => ({ x: x - Math.sin(rad(ry)) * b.D / 2 * k, y, z: z - Math.cos(rad(ry)) * b.D / 2 * k, rz, rx: 0, ry, k });
 // the book under the pointer rises and comes straight towards the eye. Coming nearer would also push it sideways over its
 // neighbour (perspective), so f takes that push back: it stays exactly above its own place on the shelf
 function slot(b) {
@@ -57,10 +57,11 @@ function slot(b) {
   if (on) { const z = 70 * s, f = 1 - z / 2000; return fromSpine(b, W / 2 + (x - W / 2) * f, V * .44 + (b.sy - 26 * s - V * .44) * f, z, 0, 0); }
   return fromSpine(b, x + (hov < 0 ? 0 : Math.sign(b.pos - books[hov].pos) * 9 * s), b.sy, 0, 0, 0);
 }
-// the homepage pose and the thin spine are measured from the published book (js/main.js HERO, js/book.js)
-const HOME = 69.4, THIN = .075, heroH = () => (phone ? 350 : 595) * s;
-const heroX = () => phone ? W / 2 : W / 2 + 297 * s, heroY = () => phone ? V / 2 - 111 * s : V / 2 + 19 * s;
-const heroPose = b => ({ x: heroX(), y: heroY(), z: 0, rz: 0, ry: -HOME, k: heroH() / b.H });
+// the homepage's book, measured on its own picture (read-build/tests/fitpose.mjs): the landed book covers it to the pixel, so nothing moves or changes when the page takes over.
+// x, y: from the middle of the screen; h: its height; thin: its spine; all in design pixels
+const LAND = { x: 296.73, y: 19.08, z: -18.5, ry: 71.188, rx: .339, h: 596.77, thin: .08229 }, PORT = { x: -1.81, y: -112.49, z: 25.9, ry: 70.456, rx: -.157, h: 344.47, thin: .09143 };
+const home = () => phone ? PORT : LAND;
+const heroPose = b => { const h = home(); return { x: W / 2 + h.x * s, y: V / 2 + h.y * s, z: h.z * s, rz: 0, rx: h.rx, ry: -h.ry, k: h.h * s / b.H }; };
 const sunk = p => ({ ...p, y: p.y + V * 1.11 - floor + 480 * s });
 let left = false;                                      // a phone's books wait in their places; they go down only when one was chosen
 const goal = b => mode === 'shelf' || phone && !left ? slot(b) : b.i === cur && air ? heroPose(b) : sunk(slot(b));
@@ -69,7 +70,7 @@ function layout() {
   W = innerWidth; V = innerHeight; phone = W / V < .8; s = phone ? Math.min(W / 430, V / 780) : Math.min(W / 1440, V / 800);
   swipe = phone; app.classList.toggle('phone', phone); if (!phone) { books.forEach(b => { whole(b); pic(b); }); flowers(); } app.style.setProperty('--s', s);
   const n = books.length, gap = 2.5 * s; const fl = phone ? 304 : 322; floor = V / 2 + fl * s; app.style.setProperty('--fl', fl);
-  books.forEach(b => { b.H = b.l.H * s; b.T = b.l.T * 1.14 * s; b.D = b.H * .7727; for (const k of 'HTD') b.el.style.setProperty('--' + k, b[k] + 'px'); b.el.style.setProperty('--thin', b.H * THIN + 'px'); b.el.style.setProperty('--sq', b.T / (b.H * THIN));
+  books.forEach(b => { b.H = b.l.H * s; b.T = b.l.T * 1.14 * s; b.D = b.H * .7727; for (const k of 'HTD') b.el.style.setProperty('--' + k, b[k] + 'px'); b.el.style.setProperty('--thin', b.H * home().thin + 'px'); b.el.style.setProperty('--sq', b.T / (b.H * home().thin));
     b.pos = swipe ? (b.i - cur + 6 + n) % n : b.i; }); // the swiped shelf starts with the current language in the middle, so there are books on both sides
   const line = [...books].sort((a, b) => a.pos - b.pos); line.forEach(b => slots.firstChild.append(b.b));
   let x = swipe ? W / 2 - line[0].T / 2 : (W - books.reduce((a, b) => a + b.T + gap, -gap)) / 2;
@@ -78,11 +79,11 @@ function layout() {
   sc = swipe ? books[near >= 0 && mode === 'shelf' ? near : cur].sx - W / 2 : 0; if (swipe) { slots.scrollLeft = sc; } else slots.scrollLeft = 0;
   // painted from the edges to the middle of the view, so a book never covers a neighbour that stands nearer to the eye
   [...books].sort((a, b) => Math.abs(b.sx - W / 2) - Math.abs(a.sx - W / 2)).forEach(b => scene.append(b.el));
+  back.forEach(({ el }) => { const e = seen(heroPose(books[cur]), books[cur]); el.style.transformOrigin = `${e.x - el.offsetLeft}px ${e.y - el.offsetTop}px`; });
   books.forEach(b => { b.p = goal(b); b.tw?.done(); b.tw = null; draw(b); });
   shelf.p = { y: mode === 'shelf' || phone && !left ? floor : V + 480 * s }; shelf.tw?.done(); shelf.tw = null; draw(shelf);
-  stack(); spot(); awake();
+  stack(); awake();
 }
-function spot() { app.style.setProperty('--hx', heroX() + 'px'); app.style.setProperty('--hy', heroY() + 'px'); app.style.setProperty('--hh', heroH() + 'px'); }
 const dress = i => { const b = books[i]; if (b?.hm && !b.dressed) { b.dressed = true; b.el.querySelector('.co').style.backgroundImage = `url(${cover(b.l)})`; } };   // a cover is loaded only when it may be seen
 
 // ---------- movement ----------
@@ -92,14 +93,24 @@ const soft = (v, a, b) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); ret
 // shelf spine fade, and the published spine (.hm) takes their place. Turning back plays the same thing the other way round.
 function draw(o) {
   const p = o.p; if (o === shelf) { o.el.style.transform = `translate3d(0,${p.y}px,0)`; return; }
+  if (o.i === cur) bloom(o);
   if (swipe) {      // only the books on the screen (and one more at each side) are drawn; each shows the one side that faces the middle
     const off = Math.abs(p.x - W / 2) > W / 2 + 130 * s, l = p.x > W / 2;
     if (off !== o.off) { o.off = off; o.el.style.display = off ? 'none' : ''; if (!off) pic(o); }
     if (off) return; if (l !== o.sl) { o.sl = l; o.sd.classList.toggle('l', l); }
   }
-  const c = Math.abs(p.ry) / HOME, kx = p.k * mix(1, o.H * THIN / o.T, soft(c, .05, .95));
-  o.el.style.transform = `translate3d(${p.x}px,${p.y}px,${p.z}px) rotateZ(${p.rz}deg) rotateY(${p.ry}deg) scale3d(${kx},${p.k},${p.k})`;
+  const c = Math.abs(p.ry) / home().ry, kx = p.k * mix(1, o.H * home().thin / o.T, soft(c, .05, .95));
+  o.el.style.transform = `translate3d(${p.x}px,${p.y}px,${p.z}px) rotateZ(${p.rz}deg) rotateX(${p.rx}deg) rotateY(${p.ry}deg) scale3d(${kx},${p.k},${p.k})`;
   if (c !== o.c && o.hm) { o.c = c; const a = 1 - soft(c, .12, .55), h = soft(c, .3, .8); o.rb.style.opacity = a; o.rb.style.visibility = a ? '' : 'hidden'; o.hm.style.opacity = h; o.hm.style.visibility = h ? 'visible' : 'hidden'; }
+}
+// the flowers belong to the homepage: they never move, they only come (all there well before the book arrives) and go (as soon as it leaves).
+// The shadow belongs to the book: it travels behind it and keeps to its width as it turns
+const blooms = $('.flowers'), back = [['.hshadow', .8, 1]].map(([q, k, n]) => ({ el: $(q), k, n }));      // k: how small it begins, n: how closely it keeps to the width of the turning book
+const seen = (p, o) => { const f = 2000 / (2000 - p.z); return { x: W / 2 + (p.x - W / 2) * f, y: V * .44 + (p.y - V * .44) * f, size: f * p.k * o.H }; };      // where the middle of a book appears on the screen, and how tall
+function bloom(o) {
+  const c = air ? Math.abs(o.p.ry) / home().ry : 0, at = seen(o.p, o), end = seen(heroPose(o), o), a = Math.max(.002, soft(c, .12, .42)), g = soft(c, .08, .5), wide = v => o.D * Math.sin(rad(v)) + o.H * home().thin * Math.cos(rad(v)), slim = Math.min(1, wide(Math.abs(o.p.ry)) / wide(home().ry));
+  blooms.style.opacity = Math.max(.002, mode === 'shelf' ? soft(c, .45, .97) : soft(c, .03, .4));
+  for (const { el, k, n } of back) { const z = at.size / end.size * (k + (1 - k) * g); el.style.transform = `translate3d(${at.x - end.x}px,${at.y - end.y}px,0) scale(${z * mix(1, slim, n)},${z})`; el.style.opacity = a; }
 }
 // via: the point a flying book bends towards, so it leaves (or enters) its slot straight before it travels
 function go(o, to, ms, { ease = out, delay = 0, via, turn = [0, 1] } = {}) { return new Promise(done => { o.tw?.done(); o.tw = { a: { ...o.p }, to, ms: calm ? 1 : ms, t0: performance.now() + (calm ? 0 : delay), ease, via, turn, done }; if (!raf) raf = requestAnimationFrame(tick); }); }
@@ -111,7 +122,7 @@ function tick(now) {
     const r = Math.min(1, Math.max(0, (now - w.t0) / w.ms)), t = w.ease(r), tr = io(Math.min(1, Math.max(0, (r - w.turn[0]) / (w.turn[1] - w.turn[0]))));
     for (const k in w.to) {
       if (w.via && k in w.via) o.p[k] = (1 - t) ** 2 * w.a[k] + 2 * (1 - t) * t * w.via[k] + t * t * w.to[k];
-      else o.p[k] = mix(w.a[k], w.to[k], w.via && (k === 'ry' || k === 'rz') ? tr : t);
+      else o.p[k] = mix(w.a[k], w.to[k], w.via && (k === 'ry' || k === 'rz' || k === 'rx') ? tr : t);
     }
     draw(o); if (r === 1) { o.tw = null; w.done(); }
   }
@@ -191,13 +202,15 @@ async function choose(i) {
   if (inside) tell({ choose: LANGS[i].id }); else try { localStorage.setItem('wii-lang', LANGS[i].id); } catch {}
   $('#shelf').inert = true; app.dataset.mode = 'leaving'; if (changed) $('#live').textContent = LANGS[i].name;
   books.forEach(o => o.el.classList.toggle('flat', !air || o !== b)); // moving away: spines only
+  if (air && changed && inside) parent.langStage?.(LANGS[i].id);
   if (air && !calm) await Promise.race([ahead(i), new Promise(r => setTimeout(r, 400))]);
   const gone = [go(shelf, { y: V + 480 * s }, 620, { ease: io, delay: 90 }), ...books.filter(o => o !== b || !air).map(o => go(o, sunk(slot(o)), 620, { ease: io, delay: 90 }))];
   if (air) {
     setTimeout(() => { app.dataset.mode = 'hero'; }, calm ? 0 : 400);      // the flowers are all there when the book lands
     const p = b.p; await go(b, heroPose(b), 1150, { ease: io, turn: [.12, .95], via: { x: p.x, y: p.y - 30 * s, z: p.z + 620 * s } });
     // The next page begins with a flat picture of this book, in this very place. It takes over here already: Safari leaves 3D things out of the picture it keeps between two pages
-    if (changed && still(i)) { const p = new Image(); p.className = 'stillbook'; p.alt = ''; p.src = still(i); let ok = true; await Promise.race([p.decode().catch(() => { ok = false; }), new Promise(r => setTimeout(() => { ok &&= p.complete; r(); }, 1500))]);
+    if (changed && inside) await parent.langSwap?.();      // the page under the shelf changes now, while everything stands still
+    if (changed && still(i) && !parent.langStaged) { const p = new Image(); p.className = 'stillbook'; p.alt = ''; p.src = still(i); let ok = true; await Promise.race([p.decode().catch(() => { ok = false; }), new Promise(r => setTimeout(() => { ok &&= p.complete; r(); }, 1500))]);
       if (ok) { app.append(p); void p.offsetWidth; app.classList.add('landed'); await new Promise(r => setTimeout(r, calm ? 0 : 190)); scene.style.visibility = 'hidden'; $('.hshadow').style.visibility = 'hidden'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); } }
   } else await Promise.all(gone);
   if (inside) tell('done'); else location.assign('../');
@@ -233,4 +246,7 @@ function leave() { if (mode === 'shelf') busy ? setTimeout(leave, 60) : choose(c
 // Wide screens: the words in their own letters, the book that flies and the ribbons, but not longer than a moment
 const latin = $('#latin'), letters = () => Promise.race([latin.media === 'all' ? Promise.resolve() : new Promise(r => latin.addEventListener('load', () => setTimeout(r))), new Promise(r => setTimeout(r, 1200))]).then(() => document.fonts.load('500 30px "EB Garamond"')).catch(() => {});
 const pics = () => [...books.map(b => b.rb.src), cover(LANGS[cur])].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); });
-(phone ? Promise.resolve() : Promise.race([Promise.all([letters(), ...pics()]), new Promise(r => setTimeout(r, 2500))])).then(() => { window.shelfReady = true; inside ? tell('ready') : open(); });
+(phone ? Promise.resolve() : Promise.race([Promise.all([letters(), ...pics()]), new Promise(r => setTimeout(r, 2500))])).then(async () => {
+  // wide screens: all the books stand ready, already drawn, before the shelf says so; laying them out while the first one flies would hold it back
+  if (!phone) { ready = true; awake(); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }
+  window.shelfReady = true; inside ? tell('ready') : open(); });

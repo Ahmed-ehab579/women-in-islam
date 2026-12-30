@@ -66,9 +66,10 @@ function fit() {
   const r = document.createRange(); r.selectNodeContents(h); const k = r.getBoundingClientRect().width / (h.getBoundingClientRect().width / h.offsetWidth || 1), room = port ? 390 : 560;
   if (k > room) h.style.setProperty('--fit', (room / k).toFixed(3));
   if (port) { const b = [...btns.children].filter(x => x.offsetWidth), sum = b.reduce((a, x) => a + x.offsetWidth, 12 * (b.length - 1)); if (sum > 392) btns.style.setProperty('--fit', Math.max(.7, 392 / sum).toFixed(3)); }
-  if (port && [note, hero.querySelector('.mk-stop')].some(e => e?.offsetWidth && e.getBoundingClientRect().bottom > innerHeight - 8)) hero.classList.add('lang-tight');
+  if (port && note?.offsetWidth && note.getBoundingClientRect().bottom > innerHeight - 8) hero.classList.add('lang-tight');
 }
 if (home) addEventListener('resize', () => setTimeout(fit, 60));
+if (home && PAGE !== 'en') document.fonts.ready.then(fit);      // before the page is shown (js/transitions.js waits for the letters too)
 /* the page gets its real size together with the 3D book: measure once more then */
 if (home) { let n = 0; const wait = setInterval(() => { if (window.story || ++n > 80) { clearInterval(wait); requestAnimationFrame(fit); } }, 100); }
 /* the 3D book wears the cover of the language (js/book.js) */
@@ -114,22 +115,60 @@ function end() {
 let landing = false, told = null;
 async function land() {
   landing = true;
-  const steps = (history.state?.lang ? 1 : 0) + (history.state?.pm || 0);      // the shelf, and the phone's menu under it: closed in one step, unseen
+  // the page under the shelf already looks like the next one: its words come in now, around the landed book. The rest happens behind that still picture
+  if (moveTo && window.langStaged) { view.classList.remove('on'); await new Promise(r => setTimeout(r, 300)); }
+  const steps = (history.state?.lang ? 1 : 0) + (history.state?.pm || 0);      // the shelf, and the phone's menu under it: closed in one step, unseen (never during the flight: the browser stops drawing for a moment)
   if (steps) await new Promise(r => { addEventListener('popstate', () => setTimeout(r), { once: true }); setTimeout(r, 600); history.go(-steps); });
-  if (moveTo) { const to = moveTo; moveTo = ''; setTimeout(end, 12000); return location.replace(to); }      // still here after 12 s: no connection, so back to the page
+  if (moveTo) { const to = moveTo; moveTo = ''; setTimeout(window.langStaged ? () => location.reload() : end, 12000); return location.replace(to); }      // still here after 12 s: no connection, so back to the page
   await Promise.race([told, new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   if (steps > 1) await new Promise(r => setTimeout(r, 450));                       // the menu has slid away
   end();
 }
+/* While the book is in the air, the first screen of the next page is got ready: its header, its words, the picture of its book. When the book has landed they take the place
+   of the old ones under the shelf (not earlier: it stops the browser for a moment), so they are there at once, however long the next page takes to load. That page then looks exactly the same */
+const texts = {}, text = url => texts[url] ||= fetch(url).then(r => r.ok ? r.text() : '').catch(() => '');
+async function stage(id, to) {
+  if (!home || !window.story || !document.querySelector('.stage.is-live')) return;
+  const [html, ui] = await Promise.race([Promise.all([text(to), id === 'en' ? '' : text(`${base}${id}/words.js`), words()]), new Promise(r => setTimeout(r, 900, []))]);
+  if (!html || !shown) return;
+  const page = new DOMParser().parseFromString(html, 'text/html'), hero = page.querySelector('.hero'), top = page.getElementById('head'), old = document.querySelector('.hero');
+  if (!hero || !top) return;
+  const pic = new Image(); pic.alt = ''; pic.src = stillOf(id);
+  for (const e of [top, hero]) e.querySelectorAll('[src], [srcset]').forEach(x => { for (const a of ['src', 'srcset']) if (x.hasAttribute(a)) x.setAttribute(a, new URL(x.getAttribute(a), to).href); });
+  let ok = false; await Promise.race([Promise.all([pic, ...[...top.querySelectorAll('img')].map(i => { const n = new Image(); n.src = i.src; return n; })].map(i => i.decode())).then(() => { ok = true; }, () => {}), new Promise(r => setTimeout(r, 500))]);
+  if (!ok || !shown) return;
+  // a returning reader has "Continue reading" and the chapter (js/marks.js)
+  const go = old.querySelector('.btns .go-on:not([hidden])');
+  if (go) {
+    const W = ui ? JSON.parse(ui.slice(ui.indexOf('{', ui.indexOf('window.WII')), ui.lastIndexOf('}') + 1)) : {}, { store } = await import('./marks.js'), { ENGLISH } = await import('./chapters.js'), p = store.place();
+    const start = hero.querySelector('.btn.fill'), g = go.cloneNode(true); g.removeAttribute('lang'); g.querySelector('b').textContent = W.ui?.['Continue reading'] ?? 'Continue reading'; if (p) g.querySelector('small').textContent = W.chapters?.[p.c - 1]?.t ?? ENGLISH[p.c - 1].t;
+    start.before(g); start.hidden = true;
+  }
+  // the letters of the new language, asked for during the flight: the buttons are measured with them (fit)
+  const letters = hero.querySelector('.btns').textContent + (hero.querySelector('.lang-note')?.textContent || '');
+  await Promise.race([Promise.all(['500 19px "EB Garamond"', '400 14px Manrope'].map(f => document.fonts.load(f, letters))).catch(() => {}), new Promise(r => setTimeout(r, 600))]);
+  return async () => {
+  // only these two parts change: a new class or language on the whole page would make the browser work it all out again
+  window.story.show(0); for (const c of ['deep', 'lang-other', 'lang-soon']) if (root.classList.contains(c)) root.classList.remove(c); old.lang = head.lang = id;
+  old.innerHTML = hero.innerHTML; head.className = top.className; head.innerHTML = top.innerHTML;
+  document.querySelector('.still').replaceChildren(pic); document.querySelector('.stage').classList.remove('is-live'); document.querySelector('.hero-flowers').style.translate = '';
+  note = old.querySelector('.lang-note'); cur = id; fit(); document.getElementById('pmenu').classList.add('lang-staged'); window.langStaged = true;
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));      // drawn once, under the shelf
+  };
+}
+/* the shelf calls these: when a book is picked, and when it has landed */
+let prepared = null;
+window.langStage = id => { prepared = (FULL.includes(id) || id === 'en') && id !== PAGE ? stage(id, pageIn(id)).catch(() => {}) : null; };
+window.langSwap = async () => { const swap = await prepared; if (swap && shown) await swap(); };
 let picked = false, moveTo = '';
 /* the same page in another language. A chapter that is not there yet: the homepage */
 const pageIn = id => { const link = document.querySelector(`link[rel="alternate"][hreflang="${id}"]`); return base + (id === 'en' ? '' : id + '/') + (home || !link ? '' : 'read/' + location.pathname.split('/').pop()); };
 /* the page of a language that is likely to be picked is fetched before it is asked for: its words and the picture of its book */
-const ahead = new Set();
+const ahead = new Set(), stillOf = id => `${base}${id === 'en' ? 'assets/book' : id + '/img'}/still-${port() ? 'port' : 'land'}.webp`;
 function fetchAhead(id) {
   if (!FULL.includes(id) && id !== 'en' || id === PAGE || ahead.has(id)) return; ahead.add(id);
-  fetch(pageIn(id)).catch(() => {}); if (id !== 'en') fetch(`${base}${id}/words.js`).catch(() => {});
-  if (home) new Image().src = `${base}${id === 'en' ? 'assets/book' : id + '/img'}/still-${port() ? 'port' : 'land'}.webp`;
+  text(pageIn(id)); if (id !== 'en') text(`${base}${id}/words.js`);
+  if (home) new Image().src = stillOf(id);
 }
 addEventListener('message', async e => {
   // the shelf is known by its number, not by e.source: Safari gives another e.source for a message sent after a promise, and the books never came
@@ -152,6 +191,7 @@ addEventListener('popstate', () => { if (shown && !landing && !history.state?.la
 if (history.state?.lang) history.replaceState(null, '');
 btn.addEventListener('click', show);
 btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') make(); }); btn.addEventListener('pointerdown', make);
+document.getElementById('menu-btn')?.addEventListener('click', () => setTimeout(() => { if (!port()) make(); }, 650));      // a computer: when the menu has opened, so the shelf is ready before the pointer gets there
 document.getElementById('pburger')?.addEventListener('click', () => setTimeout(() => { if (port()) make(); }, 500));      // after the menu has slid in, so it stays smooth
 
 /* on a chapter page the words of the book stay English, so the new language says it once */

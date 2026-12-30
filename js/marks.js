@@ -107,12 +107,10 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
 /* ---- homepage: "Continue" takes the place of "Read for free" once there is somewhere to go back to ---- */
 export function initContinue({ CHAPTERS }) {
   const start = document.querySelector('.hero .btn.fill'); if (!start) return;
-  const go = document.createElement('a'); go.className = 'btn fill'; go.innerHTML = RIBBON + tr('Continue'); go.hidden = true; start.before(go);
-  const line = document.createElement('p'); line.className = 'mk-stop'; line.hidden = true; line.innerHTML = `<span></span> <button type="button">${tr('Start again')}</button>`; start.parentNode.after(line);
-  line.lastChild.onclick = () => start.click();
+  const go = document.createElement('a'); go.className = 'btn fill go-on'; go.hidden = true; go.innerHTML = `<span><b>${tr('Continue reading')}</b><small></small></span>`; go.prepend(start.querySelector('svg').cloneNode(true)); start.before(go);
   store.on(() => {
-    const p = store.place(); go.hidden = line.hidden = !p; start.hidden = !!p; if (!p) return;
+    const p = store.place(); go.hidden = !p; start.hidden = !!p; if (!p) return;
     const t = CHAPTERS[p.c - 1].t; go.href = placeOf(CHAPTERS, p); go.setAttribute('aria-label', tr('Continue: {name}. {place}', { name: t, place: where(p) }));
-    line.firstChild.innerHTML = p.s ? tr('You stopped at <b>{name}</b>, section {n}.', { name: t, n: p.s }) : tr('Next chapter: <b>{name}</b>', { name: t });
+    go.querySelector('small').textContent = t;
   });
 }
