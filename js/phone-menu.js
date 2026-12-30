@@ -64,7 +64,6 @@ export function initPhoneMenu({ CHAPTERS, THEMES, current, openChapter, jump, on
   if (history.state?.pm) history.replaceState(null, '');      // a reload starts closed
 
   burger.addEventListener('click', () => go(1));
-  addEventListener('lang-picked', () => back(0));                // a new language: show the page in it
   box.addEventListener('keydown', e => { if (e.key === 'Escape') back(level - 1); });
   box.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

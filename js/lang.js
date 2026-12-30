@@ -82,7 +82,7 @@ function make() {                                         // prepared before the
   if (view) return;
   const dialog = document.createElement('iframe');
   dialog.className = 'lang-view'; dialog.title = PAGE === 'en' ? 'Choose your language' : btn.getAttribute('aria-label'); dialog.tabIndex = -1; dialog.setAttribute('aria-hidden', true);
-  dialog.src = `${base}languages/?n=${++turn}&lang=${cur}${home ? '&home=1' : ''}${atHero() && !port() ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
+  dialog.src = `${base}languages/?n=${++turn}&lang=${cur}&full=en,${FULL}${home ? '&home=1' : ''}${atHero() && !port() ? '&hero=1' : ''}`; view = dialog; state = 'loading'; document.body.append(dialog);
 }
 let wanted = false, shown = false, slow = 0, ask = 0;
 const ready = () => { if (state !== 'loading') return; state = 'ready'; if (wanted) start(); };
@@ -103,33 +103,52 @@ function start() {
   const how = atHero() && !port() ? 'open-hero' : 'open'; port() ? post(how) : setTimeout(() => post(how), 160);
 }
 function end() {
-  if (!shown) return; shown = wanted = false; state = ''; clearTimeout(slow); btn.classList.remove('is-busy'); const v = view; view = null;
-  wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
-  if (moveTo) { const to = moveTo, go = () => location.replace(to); history.state?.lang ? (addEventListener('popstate', () => setTimeout(go), { once: true }), history.back()) : go(); return; }
-  if (picked) history.state?.lang ? addEventListener('popstate', () => dispatchEvent(new Event('lang-picked')), { once: true }) : dispatchEvent(new Event('lang-picked'));
+  if (!shown) return; shown = wanted = landing = false; state = ''; clearTimeout(slow); btn.classList.remove('is-busy'); const v = view; view = null;
+  wasInert.forEach(e => { e.inert = false; }); root.classList.remove('lang-lock'); window.story?.wake?.(); v.classList.remove('on'); setTimeout(() => v.remove(), 400);
   if (history.state?.lang) history.back();
   (btn.closest('[inert]') ? document.getElementById('menu-btn') : btn).focus({ preventScroll: true });      // the menu may have folded meanwhile
   if (!home && picked) toast(); picked = false;
 }
+/* A new language was picked and its book has landed. The shelf stays on top, with the book in its place, until the page under it is completely ready:
+   a language with its own pages is opened from here (the browser holds this picture until the new page is drawn, js/transitions.js), for the others the words and the cover change behind it. */
+let landing = false, told = null;
+async function land() {
+  landing = true;
+  const steps = (history.state?.lang ? 1 : 0) + (history.state?.pm || 0);      // the shelf, and the phone's menu under it: closed in one step, unseen
+  if (steps) await new Promise(r => { addEventListener('popstate', () => setTimeout(r), { once: true }); setTimeout(r, 600); history.go(-steps); });
+  if (moveTo) { const to = moveTo; moveTo = ''; setTimeout(end, 12000); return location.replace(to); }      // still here after 12 s: no connection, so back to the page
+  await Promise.race([told, new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+  if (steps > 1) await new Promise(r => setTimeout(r, 450));                       // the menu has slid away
+  end();
+}
 let picked = false, moveTo = '';
 /* the same page in another language. A chapter that is not there yet: the homepage */
 const pageIn = id => { const link = document.querySelector(`link[rel="alternate"][hreflang="${id}"]`); return base + (id === 'en' ? '' : id + '/') + (home || !link ? '' : 'read/' + location.pathname.split('/').pop()); };
+/* the page of a language that is likely to be picked is fetched before it is asked for: its words and the picture of its book */
+const ahead = new Set();
+function fetchAhead(id) {
+  if (!FULL.includes(id) && id !== 'en' || id === PAGE || ahead.has(id)) return; ahead.add(id);
+  fetch(pageIn(id)).catch(() => {}); if (id !== 'en') fetch(`${base}${id}/words.js`).catch(() => {});
+  if (home) new Image().src = `${base}${id === 'en' ? 'assets/book' : id + '/img'}/still-${port() ? 'port' : 'land'}.webp`;
+}
 addEventListener('message', async e => {
   // the shelf is known by its number, not by e.source: Safari gives another e.source for a message sent after a promise, and the books never came
   if (!view || e.origin !== location.origin || !e.data?.shelf || e.data.n && +e.data.n !== turn) return;
   const m = e.data.shelf;
   if (m === 'hello') { if (shown && state === 'loading') post('wait'); }
   else if (m === 'ready') ready();
-  else if (m === 'done') end();
+  else if (m === 'done') picked ? land() : end();
+  else if (m.near) fetchAhead(m.near);
   else if (m.choose && m.choose !== cur) {
     picked = true; try { localStorage.setItem(KEY, m.choose); } catch {}
     const to = FULL.includes(m.choose) ? m.choose : 'en';
-    if (to !== PAGE) { moveTo = pageIn(to); const f = document.createElement('link'); f.rel = 'prefetch'; f.href = moveTo; document.head.append(f); if (PAGE !== 'en' && home) root.classList.add('lang-soon'); }
+    if (to !== PAGE) { moveTo = pageIn(to); fetchAhead(m.choose); return; }      // nothing else to do here: this page is left as soon as the book lands
     if (home) window.story?.show(0);                       // behind the shelf: the first screen, in the new language
-    if (PAGE === 'en') await apply(m.choose); else if (home) window.story?.face?.(m.choose);
+    // painting the new cover is heavy, so it waits until the flight is over (land waits for it)
+    told = new Promise(r => setTimeout(r, home && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 1250 : 0)).then(() => PAGE === 'en' ? apply(m.choose) : 0).then(() => home && window.story?.face?.(m.choose));
   }
 });
-addEventListener('popstate', () => { if (shown && !history.state?.lang) state === 'open' ? post('close') : end(); });
+addEventListener('popstate', () => { if (shown && !landing && !history.state?.lang) state === 'open' ? post('close') : end(); });
 if (history.state?.lang) history.replaceState(null, '');
 btn.addEventListener('click', show);
 btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') make(); }); btn.addEventListener('pointerdown', make);

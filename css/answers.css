@@ -1,0 +1,28 @@
+/* The short answers on the homepage's questions (js/answers.js). The card is Figma 1045:5468 */
+.an-q { position: absolute; inset: -14px -12px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.questions li.is-on .an-q { pointer-events: auto; } .questions li:not(.is-on) .an-q { visibility: hidden; }
+.an-q:focus-visible { outline: 2px solid #953d25; outline-offset: -4px; }
+.is-portrait .an-q { inset: -9px -10px; }
+.questions li { transition: opacity .3s ease; } .questions.asking li:not(.asked) { opacity: .38; }
+
+.an-card { position: fixed; left: 0; top: 0; z-index: 6; box-sizing: border-box; width: var(--w, 278px); padding: 16px 12px 23px; border-radius: 10px; background: #fdfbf9; color: #4a2a20; box-shadow: 0 0 0 1px #4a2a201a, 0 18px 44px -8px rgba(74, 41, 31, .3); transform-origin: var(--ox, 0) var(--oy, 0); opacity: 0; visibility: hidden; transform: scale(.94); outline: 0; }
+.an-card.on { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .34s cubic-bezier(.2, .8, .2, 1); }
+.an-pic { height: 128px; border-radius: 6px; background: #f5ebe4; } .an-pic img { display: block; width: 100%; height: 100%; padding: 12px; box-sizing: border-box; object-fit: contain; }
+.an-ch { margin: 22px 6px 0; font: 500 14px/16px var(--sans); color: #953d25; white-space: pre-wrap; }
+.an-card h3 { margin: 8px 6px 0; font: 600 23px/25.2px var(--serif); color: #4a2a20; text-wrap: balance; }
+.an-b { margin: 15px 6px 0; font: 400 16px/1.6 var(--sans); color: #4d4845; }
+.an-go { display: inline-flex; align-items: center; gap: 9px; margin: 17px 6px 0; padding: 4px 0 7px; border-bottom: 1px solid #4d4845; font: 700 18.5px/24px var(--serif); color: #953d25; text-decoration: none; }
+.an-go:focus-visible { outline: 2px solid #953d25; outline-offset: 4px; } @media (hover: hover) { .an-go:hover svg { translate: 3px 0; } } .an-go svg { width: 15.3px; height: 9.8px; transition: translate .25s ease; }
+.an-x { display: none; position: absolute; right: 20px; top: 20px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; place-items: center; background: rgba(120, 120, 128, .16); color: #6c6c70; cursor: pointer; } .an-x::before { content: ""; position: absolute; inset: -8px; } .an-x:focus-visible { outline: 2px solid #953d25; }
+.an-card:is(.pin, .sheet) .an-x { display: grid; }
+
+/* a phone: the same card in the middle of the screen, narrower than the page, "Read more" on the right */
+.an-scrim { position: fixed; inset: 0; z-index: 7; background: rgba(74, 42, 32, .42); opacity: 0; pointer-events: none; transition: opacity .3s ease; } .an-scrim.on { opacity: 1; pointer-events: auto; }
+.an-card.sheet { left: 50%; top: 50%; right: auto; bottom: auto; translate: -50% -50%; z-index: 8; width: min(270px, calc(100% - 48px)); max-height: calc(100% - 32px); overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px 16px; border-radius: 14px; box-shadow: 0 18px 50px -8px rgba(74, 41, 31, .45); transform-origin: 50% 50%; transition: opacity .2s ease, transform .2s ease, visibility 0s .2s; }
+.an-card.sheet.on { transition: opacity .22s ease, transform .36s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+.an-card.sheet .an-x { right: 17px; top: 17px; width: 32px; height: 32px; background: #fdfbf9e6; }
+.sheet .an-pic { height: 116px; } .sheet .an-ch { margin-top: 16px; } .an-card.sheet h3 { font-size: 21px; line-height: 24px; } .sheet .an-b { margin-top: 10px; font-size: 15px; line-height: 1.55; }
+.sheet .an-go { display: flex; width: fit-content; margin: 10px 6px 0 auto; padding: 9px 0 8px; font-size: 18px; }
+/* a very small phone */
+@media (max-width: 349px) { .sheet .an-pic { height: 104px; } .an-card.sheet h3 { font-size: 20px; line-height: 23px; } .sheet .an-b { line-height: 1.5; } }
+@media (prefers-reduced-motion: reduce) { .an-card, .an-card.on, .an-card.sheet, .an-scrim, .questions li, .an-go svg { width: 15.3px; height: 9.8px; transition: none; } .an-card { transform: none; } }

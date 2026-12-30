@@ -414,3 +414,9 @@ html, body { overscroll-behavior: none; }
 .is-portrait .card blockquote { font-size: 14.8px; line-height: 23.6px; }
 .is-portrait .source { top: 745px; }
 html:not(.is-portrait) .pg-r[data-layer="chapter"] .leaf:first-child { --x: 262 !important; }      /* clear of the big chapter number */
+
+/* the title and the author's name in the longer languages: smaller, so they fill the same box as in English */
+html:not(.is-portrait):lang(es) .intro h2 { font-size: 66px; } html:not(.is-portrait):lang(fr) .intro h2 { font-size: 54px; }
+html:not(.is-portrait):is(:lang(es), :lang(de), :lang(it)) .written h2 { font-size: 66px; } html:not(.is-portrait):lang(ru) .written h2 { font-size: 51px; }
+.is-portrait:is(:lang(es), :lang(fr)) .intro h2 { font-size: 31px; } .is-portrait:lang(de) .intro h2 { font-size: 34px; } .is-portrait:lang(it) .intro h2 { font-size: 36px; }
+.is-portrait:lang(ru) .written h2 { font-size: 28px; }

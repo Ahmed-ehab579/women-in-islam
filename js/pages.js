@@ -160,12 +160,12 @@ function drawLink(x) {
   x.fillStyle = '#4d4845'; x.fillRect(left, top + 43, 188 + more, 1);
 }
 /* wide screens: the link stands in one place on every page, under the longest summary */
-const DESK = { L: 118, W: 379, num: 104, title: 233, link: 24 };
-const deskTitle = (x, t) => { font(x, `500 56px ${SERIF}`, -1.68); return para(x, t, DESK.L, DESK.title, DESK.W, 58.24, 56, GA); };
+const DESK = { L: 118, W: 379, num: 134, title: 233, link: 24 };
+const deskTitle = (x, t) => { font(x, `500 47px ${SERIF}`, -1.41); return para(x, t, DESK.L, DESK.title, DESK.W, 48.9, 47, GA); };
 function deskLow(x) {
   if (inkEnd.desk) return inkEnd.desk;
   x.save(); x.globalAlpha = 0; let low = 0;
-  for (const c of CHAPTERS) { const after = deskTitle(x, c.t); font(x, `400 19px ${SERIF}`); low = Math.max(low, para(x, c.s, DESK.L, after + 26, DESK.W, 27.55, 19, GA)); }
+  for (const c of CHAPTERS) { const after = deskTitle(x, c.t); font(x, `400 21px ${SERIF}`); low = Math.max(low, para(x, c.s, DESK.L, after + 26, DESK.W, 30.5, 21, GA)); }
   x.restore(); inkEnd.link = low + DESK.link;
   return inkEnd.desk = low;
 }
@@ -188,11 +188,11 @@ export function drawChapterInk(canvas, k, i) {
     drawLink(x);
     return;
   }
-  // wide screens (Figma 178:1616): a big pale number, a 56px title, and the reading time on the same line as 'Read the chapter'
+  // wide screens (Figma 178:1616): a pale 100px number, a 47px title, a 21px text (sizes from the user, 2026-12-30), and the reading time on the same line as 'Read the chapter'
   const top = deskLow(x) + DESK.link;
-  x.save(); x.globalAlpha = .28; x.fillStyle = PRIMARY; font(x, `400 140px ${SERIF}`, -8.4); x.fillText(String(i + 1).padStart(2, '0'), DESK.L - 4, base(DESK.num, 112, 140, GA)); x.restore();
+  x.save(); x.globalAlpha = .28; x.fillStyle = PRIMARY; font(x, `400 100px ${SERIF}`, -6); x.fillText(String(i + 1).padStart(2, '0'), DESK.L - 3, base(DESK.num, 80, 100, GA)); x.restore();
   x.fillStyle = HEAD; const after = deskTitle(x, c.t);
-  x.fillStyle = '#5a5755'; font(x, `400 19px ${SERIF}`); para(x, c.s, DESK.L, after + 26, DESK.W, 27.55, 19, GA);
+  x.fillStyle = '#5a5755'; font(x, `400 21px ${SERIF}`); para(x, c.s, DESK.L, after + 26, DESK.W, 30.5, 21, GA);
   const time = t('{n} min read', { n: c.m }); x.fillStyle = MUTED; font(x, `500 12.5px ${SANS}`); x.fillText(time, DESK.L + DESK.W - x.measureText(time).width, base(top + 10, 23, 18, GA));
 }
 

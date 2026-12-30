@@ -131,8 +131,11 @@ slots.addEventListener('scroll', () => {
 }, { passive: true });
 
 // ---------- what the visitor does ----------
+// the cover and the flowers of a likely choice are fetched and unpacked beforehand, so nothing appears late or stops the flight
+const full = (q.get('full') || '').split(','), still = i => air && full.includes(LANGS[i].id) ? new URL(`../${LANGS[i].id === 'en' ? 'assets/book' : LANGS[i].id + '/img'}/still-${phone ? 'port' : 'land'}.webp`, location.href).href : '';
+const made = {}, ahead = i => made[i] ||= (flowers(), Promise.all([cover(LANGS[i]), $('.flowers').src, still(i)].filter(Boolean).map(u => { const p = new Image(); p.src = u; return p.decode().catch(() => {}); })));
 let rested = 0;
-function lift(i, ms = 340) { if (i < 0) i = match; if (busy || mode !== 'shelf' || i === hov) return; hov = i; clearTimeout(rested); if (swipe) rested = setTimeout(() => new Image().src = cover(LANGS[i]), 700); else dress(i); books.forEach(b => go(b, slot(b), ms)); say(i); }      // on a phone the cover is fetched only when the swipe has come to rest
+function lift(i, ms = 340) { if (i < 0) i = match; if (busy || mode !== 'shelf' || i === hov) return; hov = i; clearTimeout(rested); if (i >= 0) rested = setTimeout(() => { ahead(i); if (inside) tell({ near: LANGS[i].id }); }, swipe ? 500 : 180); if (!swipe) dress(i); books.forEach(b => go(b, slot(b), ms)); say(i); }      // on a phone the cover is fetched only when the swipe has come to rest
 // the big title is the search field. Its placeholder is the question, or the name of the language under the pointer (on a phone: of the book in the middle)
 function say(i) {
   if (field.dataset.i == i) return; field.dataset.i = i; const l = LANGS[i], f = l || LANGS[cur];
@@ -188,10 +191,14 @@ async function choose(i) {
   if (inside) tell({ choose: LANGS[i].id }); else try { localStorage.setItem('wii-lang', LANGS[i].id); } catch {}
   $('#shelf').inert = true; app.dataset.mode = 'leaving'; if (changed) $('#live').textContent = LANGS[i].name;
   books.forEach(o => o.el.classList.toggle('flat', !air || o !== b)); // moving away: spines only
+  if (air && !calm) await Promise.race([ahead(i), new Promise(r => setTimeout(r, 400))]);
   const gone = [go(shelf, { y: V + 480 * s }, 620, { ease: io, delay: 90 }), ...books.filter(o => o !== b || !air).map(o => go(o, sunk(slot(o)), 620, { ease: io, delay: 90 }))];
   if (air) {
-    setTimeout(() => { app.dataset.mode = 'hero'; }, calm ? 0 : phone ? 800 : 640);
+    setTimeout(() => { app.dataset.mode = 'hero'; }, calm ? 0 : 400);      // the flowers are all there when the book lands
     const p = b.p; await go(b, heroPose(b), 1150, { ease: io, turn: [.12, .95], via: { x: p.x, y: p.y - 30 * s, z: p.z + 620 * s } });
+    // The next page begins with a flat picture of this book, in this very place. It takes over here already: Safari leaves 3D things out of the picture it keeps between two pages
+    if (changed && still(i)) { const p = new Image(); p.className = 'stillbook'; p.alt = ''; p.src = still(i); let ok = true; await Promise.race([p.decode().catch(() => { ok = false; }), new Promise(r => setTimeout(() => { ok &&= p.complete; r(); }, 1500))]);
+      if (ok) { app.append(p); void p.offsetWidth; app.classList.add('landed'); await new Promise(r => setTimeout(r, calm ? 0 : 190)); scene.style.visibility = 'hidden'; $('.hshadow').style.visibility = 'hidden'; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); } }
   } else await Promise.all(gone);
   if (inside) tell('done'); else location.assign('../');
 }

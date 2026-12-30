@@ -3,6 +3,7 @@
 import { initPhoneMenu } from './phone-menu.js';
 import { initDeskIndex } from './desk-index.js';
 import { initMarks } from './marks.js';
+import { initAnswers } from './answers.js';
 import { initSearch } from './search.js';
 import { createBook } from './book.js';
 import { CHAPTERS, ENTRY, PAGE_W, PAGE_H, inkEnd } from './pages.js';
@@ -97,8 +98,8 @@ const CHANGES = {
   // the camera comes in first, then the photo is uncovered and the words take their ink, slowly
   'back>author': { ms: 4600, calm: true, x: [0, .4], y: [0, .4], scale: [0, .4], ry: [0, .4], rx: [0, .4], author: [.44, 1] },
   // half a turn, spine passing in front, while it draws back and is set down on the left
-  'author>r1': { ms: 2600, scale: [0, .62], y: [.04, .8], ry: [.12, .86], rx: [.12, .86], x: [.3, .95] },
-  'r1>r2': { ms: 1200 }, 'r2>r3': { ms: 1200 },
+  'author>r1': { ms: 1350, scale: [0, .62], y: [.04, .8], ry: [.12, .86], rx: [.12, .86], x: [.3, .95] },
+  'r1>r2': { ms: 700 }, 'r2>r3': { ms: 700 },
   'r3>contact': { ms: 1150 }, 'contact>footer': { ms: 950 },
 };
 
@@ -346,19 +347,14 @@ const scrollsItself = (el, dir) => {
 const PACE = 340, MORE = 150;          // at least this long, and this much further, between two stops of one gesture
 let lastWheel = 0, stepped = 0, travelled = 0, peak = 0, level = 0, dirNow = 0;
 const arrived = () => Math.abs(target - now) < .4;                 // a long change (the cover opening) is seen first
-/* Among the cards the scroll is not stepped: the card moves with the hand, and settles when the hand stops. */
-const PER_CARD = 520;                  // wheel distance for one card
+/* Among the cards one swipe brings one card, at once: it never waits for the hand, or the trackpad's dying tail, to stop. */
+const PER_CARD = 300;                  // a hand that keeps scrolling: this much further brings the next card
 let single = false;                    // this gesture has had its one step among the chapters
-let free = false, from = 0, settle = 0, spare = 0, began = 0;
+let free = false, sent = false, spare = 0, began = 0;
 const lastCard = () => at('r3');
 const inCards = v => v >= at('r1') - 1e-6 && v <= lastCard() + 1e-6;
 const onCards = dir => inCards(target) && !(dir < 0 && target <= at('r1')) && !(dir > 0 && target >= lastCard());
-function drag(to) { target = clamp(to, at('r1'), lastCard()); wake(); }
-function rest() {                      // go on to the next card if it was clearly moving there, else fall back
-  const moved = target - from;
-  if (inCards(target)) target = clamp(Math.abs(moved) > .12 ? (moved > 0 ? Math.ceil(target - .12) : Math.floor(target + .12)) : Math.round(target), at('r1'), lastCard());
-  wake();
-}
+function card(dir) { target = clamp(Math.round(target) + dir, at('r1'), lastCard()); wake(); }
 addEventListener('wheel', e => {
   if (e.ctrlKey) return;
   if (sheetOpen) return;                                           // pinch zoom stays the browser's
@@ -373,14 +369,13 @@ addEventListener('wheel', e => {
   // a new gesture that starts once the cards are on screen moves them directly
   if (fresh) free = onCards(dir) && arrived();
   if (free) {
-    if (fresh) { from = Math.round(target); spare = 0; peak = size; began = t; }
+    if (fresh) { sent = false; spare = 0; peak = size; began = t; }
     peak = Math.max(size, peak * .99);
     lastWheel = t; dirNow = dir; level = fresh ? size : level * .7 + size * .3; stepped = 0; travelled = 0;
-    // one swipe brings one card, however long its momentum; a hand that keeps scrolling brings the next
-    const to = target + d / PER_CARD, held = clamp(to, from - 1, from + 1);
-    if (to !== held && t - began > 700 && size >= peak * .6 && (spare += size) > PER_CARD * .8) { from += dir; spare = 0; }
-    drag(held);
-    clearTimeout(settle); settle = setTimeout(rest, 170);
+    spare += size;
+    if (!sent) { if (spare >= 8) { card(dir); sent = true; spare = 0; } }
+    else if (size < peak * .6 || t - began < 600) spare = 0;       // momentum, not the hand
+    else if (spare > PER_CARD && arrived()) { card(dir); spare = 0; }
     return;
   }
   lastWheel = t; level = fresh ? size : level * .7 + size * .3;
@@ -407,7 +402,7 @@ addEventListener('touchstart', e => {
   if (sheetOpen) { touch = null; return; }
   touch = e.touches.length === 1 && !scrollsItself(e.target) ? e.touches[0].clientY : null; dragged = 0; dragAt = 0;
   swipe = touch !== null && portrait ? { x: e.touches[0].clientX, y: e.touches[0].clientY, lock: '', mode: '' } : null;
-  grip = touch !== null && inCards(target) && arrived() ? { y: touch, at: Math.round(target) } : null;
+  grip = touch !== null && inCards(target) && arrived() ? { y: touch } : null;
 }, { passive: true });
 addEventListener('touchmove', e => {
   if (sheetOpen) return;
@@ -422,9 +417,10 @@ addEventListener('touchmove', e => {
     if (swipe.lock === 'x') { swipe.dx = dx; if (!swipe.done && Math.abs(dx) > 40) { swipe.done = true; flip(dx < 0 ? 1 : -1); } return; }
   }
   if (grip) {
-    const d = (grip.y - y) / (innerHeight * .42);
-    if ((d < 0 && grip.at === at('r1')) || (d > 0 && grip.at === lastCard())) { if (Math.abs(grip.y - y) > 36) { move(Math.sign(d)); grip = null; touch = null; } return; }
-    from = grip.at; drag(grip.at + d);
+    const d = grip.y - y;                                         // a short swipe is enough: the card goes the whole way by itself
+    if (Math.abs(d) < 18) return;
+    if (onCards(Math.sign(d))) card(Math.sign(d)); else move(Math.sign(d));
+    grip = null; touch = null;
     return;
   }
   const d = touch - y, need = dragAt ? 110 : 36;
@@ -434,7 +430,7 @@ addEventListener('touchmove', e => {
   }
 }, { passive: false });
 addEventListener('touchend', () => {
-  if (grip) { grip = null; rest(); }
+  grip = null;
   if (swipe && !swipe.done && swipe.lock === 'x' && Math.abs(swipe.dx) > 22) flip(swipe.dx < 0 ? 1 : -1);   // a short flick counts too
   swipe = null;
 }, { passive: true });
@@ -596,6 +592,7 @@ const deskIndex = initDeskIndex({                                               
 });
 initMarks({ CHAPTERS, phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: on => { sheetOpen = on; queued = 0; } });   // My bookmarks (Continue is in js/home-start.js)
 initSearch({ CHAPTERS, phone: phoneMenu, onToggle: on => { sheetOpen = on; queued = 0; } });
+initAnswers({ CHAPTERS, isPhone: () => portrait, onToggle: on => { sheetOpen = on; queued = 0; } });   // a short answer for each question
 psel.addEventListener('click', openSheet);                          // two indexes on purpose: this button keeps its own sheet
 /* from another screen: fade, cut to the chapter page, then leaf to the one asked for */
 function openChapter(i) {
@@ -639,11 +636,12 @@ function lean(p, dt) {
 /* ---- the clock ---- */
 let book = null, running = false, last = 0, born = 0, drawnAt = null;
 function frame(t) {
+  if (root.classList.contains('lang-lock')) { running = false; last = 0; return; }      // the language shelf covers everything: the whole computer is for its books (js/lang.js wakes the story again)
   syncHead();
   const dt = Math.min(100, t - (last || t)); last = t;
   if (now !== target && inCards(now) && inCards(target)) {   // among the cards: follow softly, ease to rest
-    if (!reduced.matches) {                                        // a slow, soft spring: gentle off the mark, gentle to rest, never faster than one card's worth
-      const w = .004, aim = now + clamp(target - now, -1, 1), x = now - aim, k = (vel + w * x) * dt, fall = Math.exp(-w * dt);
+    if (!reduced.matches) {                                        // a soft spring, about 0.4 s for a card: gentle off the mark, gentle to rest, never faster than one card's worth
+      const w = .0105, aim = now + clamp(target - now, -1, 1), x = now - aim, k = (vel + w * x) * dt, fall = Math.exp(-w * dt);
       now = aim + (x + k) * fall; vel = (vel - w * k) * fall;
       if (Math.abs(now - target) < .002 && Math.abs(vel) < .00005) { now = target; vel = 0; }
     } else now = target;
@@ -730,9 +728,9 @@ function layout() {
 }
 
 /* the book in the language of the site: cover and spine (js/lang.js, pictures: languages/covers) */
-let faced = 'en';
-async function face(id, b = book) {
-  if (id === faced) return; faced = id;
+let faced = 'en', facing = null;
+function face(id, b = book) { if (id !== faced) { faced = id; facing = paintFace(id, b); } return facing; }
+async function paintFace(id, b) {
   if (id === 'en') { b.face(); return wake(); }
   const { LANGS } = await import('../languages/langs.js'), l = LANGS.find(x => x.id === id); if (!l) return;
   const pic = new Image(); pic.src = new URL(`../languages/covers/${id}.webp`, import.meta.url).href;
@@ -753,6 +751,7 @@ createBook(canvas).then(async b => {
     show(s) { if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
     get at() { return scenes[Math.round(now)][0]; },
     face,
+    wake() { born = 0; last = 0; wake(); },                          // from rest, where the flying book has just landed
     snap() { draw(drawnAt || poseAt(now)); const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0); return c; },   // a still picture of the book, for the page that turns (js/page-turn.js)
   };
   // a chapter page links back here: #author, #contact, #q1, #r1, or #chapter-4 for that chapter in the book

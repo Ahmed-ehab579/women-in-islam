@@ -12,9 +12,13 @@ button { font:inherit; color:inherit; background:none; border:0; cursor:pointer;
 .wash { width:calc(443*var(--u)); opacity:.22; left:calc(50% + (var(--x) - 720)*var(--u)); top:calc(50% + (var(--y) - 400)*var(--u)); }
 .flowers { width:calc(581*var(--u)); height:calc(586*var(--u)); left:var(--hx); top:var(--hy); translate:-50% -50%; object-fit:contain; clip-path:inset(6% 0 11%); transition:opacity .7s ease, scale .9s cubic-bezier(.2,.7,.2,1); }
 .hshadow { left:var(--hx); top:var(--hy); width:calc(var(--hh)*.76); height:calc(var(--hh)*.95); translate:-48% -47%; background:#52302233; filter:blur(calc(30*var(--u))); border-radius:8px; }
-[data-mode=hero] .flowers, [data-mode=hero] .hshadow { transition-delay:.3s; }
-:is([data-mode=shelf],[data-mode=leaving]) :is(.flowers,.hshadow) { opacity:0; } [data-mode=shelf] .flowers { scale:.92; }
+/* they come only when the book is nearly over them (its flight is 1.15 s), and are all there when it lands */
+[data-mode=hero] :is(.flowers,.hshadow) { transition:opacity .34s ease .4s; } .flowers, .hshadow { will-change:opacity; }
+:is([data-mode=shelf],[data-mode=leaving]) :is(.flowers,.hshadow) { opacity:.002; }      /* not 0: they stay drawn, so they cost nothing in the middle of the flight */
 [data-mode=shelf] .bg .hshadow { transition-duration:.2s; }
+
+/* the picture of the landed book, the same numbers as .still in css/story.css */
+.stillbook { position:absolute; left:calc(50% + 39*var(--u)); top:calc(50% - 294*var(--u)); width:calc(505*var(--u)); height:calc(683*var(--u)); opacity:0; transition:opacity .18s linear; pointer-events:none; } .phone .stillbook { left:calc(50% - 151*var(--u)); top:calc(50% - 298*var(--u)); width:calc(302*var(--u)); height:calc(405*var(--u)); } .landed .stillbook { opacity:1; }
 
 /* the 3D scene: every book is a real box; the book on the homepage is the same object as the one on the shelf */
 .scene { position:absolute; inset:0; perspective:2000px; perspective-origin:50% 44%; pointer-events:none; }

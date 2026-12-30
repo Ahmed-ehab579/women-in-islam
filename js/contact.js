@@ -1,8 +1,8 @@
 // The contact form: one question at a time. Works without the 3D story.
-const SEND_URL = '';   // where messages are posted as JSON. Empty: nothing is sent yet.
 const VIDEO = '';      // e.g. 'assets/video/contact.mp4'. Empty: the still photo.
 
-import { t } from './words.js';
+import { t, here } from './words.js';
+import { SEND_URL, SEND_KEY } from './send.js';
 const sheet = document.getElementById('contact'), flow = sheet.querySelector('.c-left'), count = sheet.querySelector('.c-count');
 const steps = [...sheet.querySelectorAll('.c-step')];
 const answers = {};
@@ -16,6 +16,16 @@ const rules = {
 
 steps.forEach((el, i) => { el.inert = i !== 0; });
 flow.dataset.step = 0; count.textContent = '01/03';
+
+/* no address for the messages yet: say so before anyone types, and offer the book instead */
+if (!SEND_KEY) {
+  const soon = document.createElement('div'); soon.className = 'c-step is-on c-soon';
+  const add = (tag, name, words, d, into = soon) => { const el = document.createElement(tag); el.className = name; el.textContent = words; el.dataset.rise = ''; el.style.setProperty('--d', d + 'ms'); into.append(el); return el; };
+  add('p', 'c-q', t('Messages are coming soon.'), 280);
+  add('p', 'c-note', t('We can’t receive messages yet. Until then, the whole book is here for you to read.'), 340);
+  add('a', 'c-btn', t('Start reading'), 400).href = here + 'read/chapter-introduction.html';
+  sheet.querySelector('.c-steps').replaceChildren(soon); sheet.querySelector('.c-progress').remove();
+}
 
 function show(next) {
   const from = steps[step], to = steps[next];
@@ -43,12 +53,19 @@ async function advance() {
   if (problem) return;
   answers[field.name] = value;
   if (field.name === 'name') sheet.querySelectorAll('[data-name]').forEach(n => { n.textContent = value.split(/\s+/)[0]; });
-  if (step === 2 && SEND_URL) {
+  if (step === 2) {
     const button = form.querySelector('.c-btn');
     busy = true; button.disabled = true; button.textContent = t('Sending…');
     try {
-      const reply = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(answers) });
-      if (!reply.ok) throw new Error(reply.status);
+      const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000);
+      try {
+        const reply = await fetch(SEND_URL, {
+          method: 'POST', signal: stop.signal,
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ access_key: SEND_KEY, subject: 'Women in Islam website: message from ' + answers.name, from_name: 'Women in Islam website', ...answers, language: document.documentElement.lang || 'en' }),
+        });
+        if (!reply.ok || !(await reply.json()).success) throw new Error(reply.status);
+      } finally { clearTimeout(late); }
     } catch {
       complain(field, t('It could not be sent. Please try again.')); return;
     } finally { busy = false; button.disabled = false; button.textContent = t('Send'); }
@@ -60,12 +77,11 @@ steps.forEach(form => {
   form.addEventListener('submit', e => { e.preventDefault(); advance(); });
   form.querySelector('input, textarea')?.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') === 'true') complain(e.target, ''); });
 });
-sheet.querySelector('textarea').addEventListener('keydown', e => {
+sheet.querySelector('textarea')?.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); advance(); }
 });
 sheet.querySelectorAll('.c-back').forEach(b => b.addEventListener('click', () => show(step - 1)));
-sheet.querySelector('.c-again').addEventListener('click', () => { sheet.querySelector('textarea').value = ''; show(0); });
-document.querySelectorAll('[data-social]').forEach(a => a.addEventListener('click', e => e.preventDefault()));   // no accounts given yet
+sheet.querySelector('.c-again')?.addEventListener('click', () => { sheet.querySelector('textarea').value = ''; show(0); });
 
 /* the photo becomes a short silent loop once there is a video file */
 if (VIDEO && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

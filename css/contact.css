@@ -51,6 +51,8 @@
 .hint { font: 400 16px var(--serif); color: #8a776d; }
 .done .c-q { color: #522d22; font-weight: 500; }
 .c-note { font: 400 20px/1.5 var(--serif); color: #8a776d; }
+/* the form is closed (js/send.js) */
+.c-soon .c-note { color: #6d5b52; } a.c-btn { text-decoration: none; text-align: center; } .is-portrait .c-soon .c-btn { flex: none; align-self: stretch; box-sizing: border-box; padding-block: 12px; margin-top: 10px; }
 .tick { width: 96px; height: 96px; }
 .tick circle { fill: var(--primary); }
 .tick path { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60; stroke-dashoffset: 60; }
@@ -89,11 +91,11 @@
 .f-col { position: absolute; top: 92px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .f-read { left: 560px; } .f-about { left: 832px; } .f-follow { left: 1112px; gap: 16px; }
 .f-col h3 { font-size: 13px; font-weight: 600; letter-spacing: 1.56px; text-transform: uppercase; color: #e1c0a8; }
-.f-col > a { font-size: 18px; font-weight: 500; text-decoration: none; color: #fff; background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .35s cubic-bezier(.16,1,.3,1), color .2s; }
-.f-col > a:hover { background-size: 100% 1px; color: #e1c0a8; }
+.f-col > :is(a, button) { font-size: 18px; font-weight: 500; text-decoration: none; color: #fff; background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size .35s cubic-bezier(.16,1,.3,1), color .2s; }
+.f-col > :is(a, button):hover { background-size: 100% 1px; color: #e1c0a8; }
 .f-follow p { display: flex; gap: 14px; }
-.f-follow p a { display: block; width: 24px; height: 24px; transition: transform .25s cubic-bezier(.16,1,.3,1); }
-.f-follow p a:hover { transform: translateY(-3px); }
+.f-follow p button { display: block; width: 24px; height: 24px; transition: transform .25s cubic-bezier(.16,1,.3,1); }
+.f-follow p button:hover { transform: translateY(-3px); }
 .foot :focus-visible { outline-color: #e1c0a8; }
 .f-legal { position: absolute; left: 0; right: 0; top: 371px; padding-top: 27px; border-top: 1px solid rgba(225,192,168,.35); text-align: center; font-size: 14px; color: #e1c0a8; }
 
@@ -131,7 +133,7 @@
 .is-portrait .f-col { top: 188px; gap: 10px; }
 .is-portrait .f-read { left: 24px; } .is-portrait .f-about { left: 200px; }
 .is-portrait .f-follow { left: 24px; top: 350px; gap: 12px; }
-.is-portrait .f-col > a { font-size: 17px; }
+.is-portrait .f-col > :is(a, button) { font-size: 17px; }
 .is-portrait .f-legal { left: 24px; right: 24px; top: 440px; padding-top: 18px; font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -162,14 +164,14 @@
 .is-portrait .f-tag { margin: 10px auto 0; width: 242px; font-size: 16px; line-height: 23.5px; }
 .is-portrait .f-col { top: 280px; align-items: center; text-align: center; gap: 9px; }
 .is-portrait .f-read { left: 66px; width: 74px; } .is-portrait .f-about { left: 246px; width: 80px; }
-.is-portrait .f-col > a { font-size: 18px; }
+.is-portrait .f-col > :is(a, button) { font-size: 18px; }
 .is-portrait .f-follow { left: 0; right: 0; width: auto; top: 439px; gap: 10px; }
 .is-portrait .f-follow::before { content: ""; position: absolute; left: 24px; right: 24px; top: -23px; height: 1px; background: rgba(225,192,168,.3); }
 .is-portrait .f-follow p { gap: 14px; }
-.is-portrait .f-follow p a { width: 21px; height: 21px; }
-.is-portrait .f-follow p a img { width: 21px; height: 21px; }
+.is-portrait .f-follow p button { width: 21px; height: 21px; }
+.is-portrait .f-follow p button img { width: 21px; height: 21px; }
 .is-portrait .f-legal { left: 24px; right: 24px; top: 539px; padding-top: 9px; font-size: 13px; }
-.is-portrait .f-col > a, .is-portrait .f-col h3 { white-space: nowrap; }
+.is-portrait .f-col > :is(a, button), .is-portrait .f-col h3 { white-space: nowrap; }
 .is-portrait .f-about { left: 236px; width: 100px; }
 .is-portrait .f-read { left: 56px; width: 94px; }
 
@@ -206,8 +208,16 @@
 .is-portrait .f-about { left: 247.5px; width: 100px; gap: 7.7px; }
 .is-portrait .f-col h3 { line-height: 17px; }
 .is-portrait .f-about h3 { line-height: 21.7px; }
-.is-portrait .f-col > a { font-size: 17.5px; font-weight: 400; line-height: 23px; }
+.is-portrait .f-col > :is(a, button) { font-size: 17.5px; font-weight: 400; line-height: 23px; }
 .is-portrait .f-follow { left: 0; right: 0; width: auto; top: 468.7px; align-items: center; gap: 10px; }
 .is-portrait .f-follow::before { top: -25px; }
 .is-portrait .f-follow p { gap: 14.2px; }
 .is-portrait .f-legal { top: 539px; padding-top: 9px; line-height: 17px; }
+
+/* the footer's links that do something here are buttons; they look the same */
+.foot button { appearance: none; margin: 0; padding: 0; border: 0; border-radius: 0; background-color: transparent; font-family: inherit; color: #fff; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.f-follow p button { position: relative; } .f-follow p button::before { content: ""; position: absolute; inset: -10px -7px; }      /* easier to press */
+.f-say { position: absolute; z-index: 2; translate: -50% calc(-100% - 6px); padding: 9px 14px 10px; border-radius: 6px; background: #fdfbf9; color: #4a2a20; font: 500 15px/1.2 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 8px 22px -6px #0006; opacity: 0; visibility: hidden; transition: opacity .2s ease, translate .25s ease, visibility 0s .25s; }
+.f-say.on { opacity: 1; visibility: visible; translate: -50% calc(-100% - 12px); transition: opacity .2s ease, translate .3s cubic-bezier(.2, .8, .2, 1); }
+.is-portrait .f-read { left: 45px; width: auto; } .is-portrait .f-about { left: 221px; width: auto; gap: 9px; } .is-portrait .f-about h3 { line-height: 17px; }
+.is-portrait .f-tag:is(:lang(ru), :lang(it)) { width: 336px; margin-left: 4px; font-size: 17.5px; line-height: 25px; } .is-portrait .f-about:lang(ru) { left: 214px; } .is-portrait .f-read:lang(ru) { left: 39px; }
