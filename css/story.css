@@ -92,10 +92,10 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 .wd { display: inline-block; white-space: nowrap; }
 .intro.is-on .ch, .written.is-on .ch, .questions li.is-on .ch { opacity: 1; transform: none; transition: opacity .45s ease-out, transform .5s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d); }
 
-/* readers' reviews: tilted cards that come up one by one and pile at the top of the stack */
-.reviews h2 { position: absolute; left: 690px; width: 620px; top: 62px; text-align: center; font: 500 40px/1.15 var(--serif); color: var(--dark); }
+/* readers' reviews: tilted cards that come up one by one and pile at the top of the stack. The title stands 48px under the header, on every window height */
+.reviews h2 { position: absolute; left: 690px; width: 620px; top: 182px; text-align: center; font: 500 40px/1.15 var(--serif); color: var(--dark); }
 /* one card design for every reader, as tall as its own words; --k scales its decorations on narrow screens */
-.card { --k: 1px; position: absolute; left: 690px; top: 250px; width: 620px; min-height: 256px; padding: 32px 40px; display: flex; flex-direction: column; gap: 20px; overflow: hidden; background: #fbfaf8; border: 1px solid rgba(74,42,32,.1); border-radius: 18px; box-shadow: 0 -2px 12px rgba(74,42,32,.05), 0 22px 44px -18px rgba(74,42,32,.3); transform-origin: 50% 0; will-change: transform; pointer-events: auto; z-index: 1; }
+.card { --k: 1px; position: absolute; left: 690px; top: 326px; width: 620px; min-height: 256px; padding: 32px 40px; display: flex; flex-direction: column; gap: 20px; overflow: hidden; background: #fbfaf8; border: 1px solid rgba(74,42,32,.1); border-radius: 18px; box-shadow: 0 -2px 12px rgba(74,42,32,.05), 0 22px 44px -18px rgba(74,42,32,.3); transform-origin: 50% 0; will-change: transform; pointer-events: auto; z-index: 1; }
 /* the two washes of watercolour and the quote mark lie behind the words */
 .card::before, .card::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
 .card::before { left: calc(52.7 * var(--k)); top: calc(-26 * var(--k)); width: calc(570 * var(--k)); height: calc(278 * var(--k)); opacity: .175; transform-origin: 0 0; transform: rotate(2.4deg); background: url(../assets/img/review-wash.webp) 0 0 / calc(417 * var(--k)) calc(236 * var(--k)) no-repeat, url(../assets/img/review-wash.webp) calc(139 * var(--k)) calc(22 * var(--k)) / calc(430 * var(--k)) calc(250 * var(--k)) no-repeat; }
@@ -106,7 +106,7 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 .card h3 { font: 600 26px/1.1 var(--serif); color: var(--dark); }
 .stars { margin-top: 4px; font-size: 16px; line-height: 21px; letter-spacing: 3px; color: var(--primary); }
 .card blockquote { font-size: 16px; line-height: 26.55px; color: #3d3d3d; }
-.source { position: absolute; left: 690px; width: 620px; top: 620px; text-align: center; font-size: 15px; color: #6f6862; }
+.source { position: absolute; left: 690px; width: 620px; top: 696px; text-align: center; font-size: 15px; color: #6f6862; }
 .source a { pointer-events: auto; color: var(--primary); }
 
 /* over the open book: 0,0 is the fold, half way down the page; units are the book's own */

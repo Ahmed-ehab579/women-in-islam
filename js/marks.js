@@ -53,7 +53,7 @@ export function initMarks({ CHAPTERS, here = 0, goHere, phone, onToggle, closeIn
     btn?.classList.toggle('has', all.length > 0);
     btn?.setAttribute('aria-label', all.length ? tr('My bookmarks, {n} saved', { n: all.length }) : tr('My bookmarks'));
     document.querySelectorAll('[data-mark-count]').forEach(n => { n.textContent = all.length || ''; n.hidden = !all.length; });
-    const go = p ? `<h3>${tr('Continue reading')}</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${site}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span>${all.length ? '' : GO}</a>` : '';
+    const go = p ? `<h3>${tr('Continue reading')}</h3><a class="mk-go" href="${placeUrl(p)}"><img src="${site}read/art/${p.c}-small.webp" alt="" decoding="sync"><span><b>${CHAPTERS[p.c - 1].t}</b><small>${where(p)}</small></span>${GO}</a>` : '';
     let last = 0;
     const rows = all.map(({ c, s }) => { const t = SECTIONS[c - 1][s - 1], first = c !== last; last = c; return `${first ? `${s && c !== all[0].c ? '</ul>' : ''}<h4><span>${pad(c)}</span>${CHAPTERS[c - 1].t}</h4><ul>` : ''}<li><a href="${url(c, '#s' + s)}">${t}</a><button type="button" class="on" data-off="${c}-${s}" aria-label="${tr('Remove the bookmark: {name}', { name: t })}">${RIBBON}</button></li>`; }).join('') + (all.length ? '</ul>' : '');
     const html = `<h3>${tr('Saved sections')}</h3>` + (rows || `<p class="mk-none">${NONE}${tr('Nothing saved yet. In a chapter, press the ribbon beside a section’s title to keep it here.')}</p>`);
