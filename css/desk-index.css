@@ -13,6 +13,8 @@ html:not(.is-portrait) .is-collapsed .nav-body { margin-right: 0; }
 html:not(.is-portrait) .links { gap: 34px; }
 html:not(.is-portrait) .tools { color: #5a5653; } html:not(.is-portrait) .tools .ic svg { stroke: currentColor; } html:not(.is-portrait) .tools .ic.has svg { fill: #953d25; stroke: #953d25; }
 html:not(.is-portrait) .tools :is(.ic, .lang-btn) { color: inherit; transition: color .25s ease; } html:not(.is-portrait) .tools :is(.ic, .lang-btn):is(:hover, :focus-visible, [aria-expanded="true"]) { color: #953d25; }
+/* the links are always there on a computer: no "Menu", no button to fold them */
+html:not(.is-portrait) .nav-open :is(.menu-word, .menu-wrap, .nav-row > .tools + .sep) { display: none; } html:not(.is-portrait) .nav-open .head-nav { padding: 0 14px 0 20px; }
 .menu-word { display: grid; grid-template-columns: 0fr; transition: grid-template-columns .65s var(--ease); } .is-collapsed .menu-word { grid-template-columns: 1fr; }
 html:not(.is-portrait) .menu-label { position: static; min-width: 0; overflow: hidden; line-height: 1.5; translate: none; } html:not(.is-portrait) .is-collapsed .menu-label { padding-right: 6px; translate: none; }
 html:not(.is-portrait) .tools .lang-btn { height: 44px; margin: 0; padding: 0; gap: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 20px; }

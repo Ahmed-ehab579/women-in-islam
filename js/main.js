@@ -525,6 +525,7 @@ function syncHead() {
 /* the capsule starts folded to a square, as on the chapter pages, and opens when asked */
 const menuBtn = document.getElementById('menu-btn'), navBody = document.getElementById('nav-body');
 function setMenu(open) {
+  if (head.classList.contains('nav-open')) return;      // a computer always shows the links; phones have their own menu
   head.classList.toggle('is-collapsed', !open);
   menuBtn.setAttribute('aria-expanded', open);
   menuBtn.setAttribute('aria-label', open ? t('Close menu') : t('Open menu'));

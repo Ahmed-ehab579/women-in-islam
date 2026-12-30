@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
   <link rel="modulepreload" href="../js/main.js">
   <link rel="stylesheet" href="../css/story.css?v=11">
-  <link rel="stylesheet" href="../css/contact.css?v=8">
+  <link rel="stylesheet" href="../css/contact.css?v=9">
   <link rel="stylesheet" href="../css/menu.css?v=7">
-  <link rel="stylesheet" href="../css/desk-index.css?v=8">
+  <link rel="stylesheet" href="../css/desk-index.css?v=9">
   <link rel="stylesheet" href="../css/marks.css?v=8">
   <link rel="stylesheet" href="../css/search.css?v=9">
   <link rel="stylesheet" href="../css/answers.css?v=2">
@@ -94,19 +94,20 @@
 
   <!-- the header: logo and a glass capsule. Folded it is only the word Menu and its button; a click slides out the links and the three icons.
        It steps aside when the story moves on and returns when it goes back. -->
-  <header class="site-head is-collapsed" id="head">
+  <header class="site-head nav-open" id="head">
     <a class="logo" href="#hero" data-jump="hero" aria-label="Die Frau im Islam, zurück zum Anfang">
       <img src="../assets/icons/logo-mark.svg" width="31" height="50" alt="">
       <span aria-hidden="true"><b>Frau  <i>IM</i></b><em>Islam</em></span>
     </a>
     <button class="pburger" id="pburger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Menü öffnen"><i></i><i></i><i></i></button>
     <nav class="head-nav" aria-label="Website">
-      <div class="nav-body" id="nav-body" inert>
+      <div class="nav-body" id="nav-body">
         <div class="nav-row">
           <div class="links">
             <a class="lnk" href="#hero" data-jump="hero">Startseite</a>
-            <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Inhalt</button>
+            <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Kapitel</button>
             <a class="lnk" href="#author" data-jump="author">Der Autor</a>
+            <a class="lnk" href="#contact" data-jump="contact">Kontakt</a>
           </div>
           <i class="sep"></i>
           <div class="tools">
@@ -233,12 +234,12 @@
     <div class="pm-panel pm-main" role="dialog" aria-modal="true" aria-label="Menü" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-x" type="button" data-close aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <button class="pm-find" type="button" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Im Buch suchen</button>
-      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Startseite</button><button class="pm-link" type="button" data-index>Inhalt <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="q1">Fragen</button><button class="pm-link" type="button" data-to="r1">Rezensionen</button><button class="pm-link" type="button" data-to="contact">Kontakt</button></div>
+      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Startseite</button><button class="pm-link" type="button" data-index>Kapitel <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="author">Der Autor</button><button class="pm-link" type="button" data-to="contact">Kontakt</button></div>
       <div class="pm-foot"><button type="button" data-bookmarks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Meine Lesezeichen</span> <i data-mark-count hidden></i></button><span class="lang-slot-m"></span></div>
     </div>
-    <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Inhalt" tabindex="-1" inert>
+    <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Kapitel" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menü</button><button class="pm-x" type="button" data-close aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
-      <h2 class="pm-title">Inhalt</h2>
+      <h2 class="pm-title">Kapitel</h2>
       <div class="pm-list"></div>
     </div>
     <div class="pm-panel pm-marks" role="dialog" aria-modal="true" aria-label="Meine Lesezeichen" tabindex="-1" inert>
@@ -254,7 +255,7 @@
   <!-- desktop: the Index panel (Figma 743:7702), js/desk-index.js -->
   <div class="dindex" id="dindex" inert>
     <div class="dx-scrim"></div>
-    <div class="dx-panel" role="dialog" aria-label="Inhalt">
+    <div class="dx-panel" role="dialog" aria-label="Kapitel">
       <nav class="dx-cols" aria-label="Kapitel"></nav>
       <aside class="dx-card" aria-live="polite">
         <img class="w1" src="../assets/book/qb/deco-c.webp" alt=""><img class="w2" src="../assets/book/qb/deco-c.webp" alt="">
@@ -286,7 +287,7 @@
 
   <div class="cscrim" id="cscrim"></div>
   <section class="csheet" id="csheet" role="dialog" aria-modal="true" aria-label="Alle Kapitel" tabindex="-1">
-    <div class="sgrab" id="sgrab"><i></i><header><h1>Inhalt</h1><button class="x" id="sclose" type="button" aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></header></div>
+    <div class="sgrab" id="sgrab"><i></i><header><h1>Kapitel</h1><button class="x" id="sclose" type="button" aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></header></div>
     <div class="tchips" id="tchips" role="group" aria-label="Nach Thema filtern"></div>
     <div class="csc" id="csc"><ul class="clist" id="clist"></ul></div>
     <div class="cbar" id="cbar" aria-hidden="true"></div>
@@ -343,7 +344,7 @@
 </article>
 
 <script type="module" src="../js/home-start.js"></script>
-<script type="module" src="../js/lang.js?v=15"></script>
+<script type="module" src="../js/lang.js?v=16"></script>
 <script type="module" src="../js/foot.js?v=3"></script>
 </body>
 </html>

@@ -221,3 +221,8 @@
 .f-say.on { opacity: 1; visibility: visible; translate: -50% calc(-100% - 12px); transition: opacity .2s ease, translate .3s cubic-bezier(.2, .8, .2, 1); }
 .is-portrait .f-read { left: 45px; width: auto; } .is-portrait .f-about { left: 221px; width: auto; gap: 9px; } .is-portrait .f-about h3 { line-height: 17px; }
 .is-portrait .f-tag:is(:lang(ru), :lang(it)) { width: 336px; margin-left: 4px; font-size: 17.5px; line-height: 25px; } .is-portrait .f-about:lang(ru) { left: 214px; } .is-portrait .f-read:lang(ru) { left: 39px; }
+
+/* the title as big as the other section titles; the question under it is one step smaller */
+.sheet h2 { font-size: 68px; line-height: 1.1; white-space: nowrap; } .c-progress { margin-top: 20px; } .c-flow { top: 222px; } .c-q { font-size: 30px; line-height: 1.2; }
+.is-portrait .sheet h2 { font-size: 39px; line-height: 1.15; } .is-portrait .c-progress { margin-top: 0; } .is-portrait .c-flow { top: 122px; } .is-portrait .c-q { font-size: 24px; }
+html:not(.is-portrait):lang(de) .sheet h2 { font-size: 66px; }

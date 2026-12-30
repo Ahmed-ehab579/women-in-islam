@@ -146,6 +146,7 @@ if (self === top) { const near = new IntersectionObserver(es => { if (!es.some(e
 /* header: folds to a square like on the homepage. Every chapter page starts with it closed */
 const menuBtn = $('#menu-btn');
 function setMenu(open) {
+  if (head.classList.contains('nav-open')) return;      // as on the homepage: the links are always shown
   head.classList.toggle('is-collapsed', !open); menuBtn.setAttribute('aria-expanded', open); menuBtn.setAttribute('aria-label', open ? t('Close menu') : t('Open menu')); $('#nav-body').inert = !open;
 }
 setMenu(false); menuBtn.onclick = () => setMenu(head.classList.contains('is-collapsed')); $('.menu-label').onclick = () => setMenu(true);

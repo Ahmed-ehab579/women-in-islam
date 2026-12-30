@@ -41,10 +41,10 @@ async function apply(id) {
   root.classList.toggle('lang-other', !!l);
   if (FONTS[cur] && !document.getElementById('font-' + cur)) { const f = document.createElement('link'); f.id = 'font-' + cur; f.rel = 'stylesheet'; f.href = `https://fonts.googleapis.com/css2?family=${FONTS[cur]}&display=swap`; document.head.append(f); }
   const say = (q, x) => put(typeof q === 'string' ? document.querySelector(q) : q, x, l), links = document.querySelectorAll('.links .lnk');
-  if (links.length === 3) [w?.[0], t?.[1], t?.[2]].forEach((x, i) => say(links[i], x));
+  if (links.length === 4) [w?.[0], t?.[1], t?.[2], t?.[3]].forEach((x, i) => say(links[i], x));
   say('.menu-label', w?.[5]);
   const p = q => `.pm-main .pm-link${q}`, first = document.querySelector(p('')); say(first, w?.[0]); say(p('[data-index]'), t?.[1]); say('.pm-foot [data-bookmarks] span', w?.[4]);
-  [...document.querySelectorAll(p(''))].filter(b => b !== first).forEach(b => { const to = b.dataset.to || b.getAttribute('href')?.split('#')[1]; if (to === 'q1') say(b, w?.[2]); if (to === 'r1') say(b, w?.[3]); if (to === 'contact') say(b, t?.[3]); });
+  [...document.querySelectorAll(p(''))].filter(b => b !== first).forEach(b => { const to = b.dataset.to || b.getAttribute('href')?.split('#')[1]; if (to === 'author') say(b, t?.[2]); if (to === 'contact') say(b, t?.[3]); });
   if (home) {
     const h = document.querySelector('.hero'), btns = h.querySelector('.btns');
     say(h.querySelector('h1'), t?.[4]); say(h.querySelector('h1 + p'), t?.[5]);
@@ -191,7 +191,7 @@ addEventListener('popstate', () => { if (shown && !landing && !history.state?.la
 if (history.state?.lang) history.replaceState(null, '');
 btn.addEventListener('click', show);
 btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') make(); }); btn.addEventListener('pointerdown', make);
-document.getElementById('menu-btn')?.addEventListener('click', () => setTimeout(() => { if (!port()) make(); }, 650));      // a computer: when the menu has opened, so the shelf is ready before the pointer gets there
+document.querySelector('.head-nav')?.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !port()) make(); });      // a computer: when the pointer reaches the menu, so the shelf is ready before it gets to the button
 document.getElementById('pburger')?.addEventListener('click', () => setTimeout(() => { if (port()) make(); }, 500));      // after the menu has slid in, so it stays smooth
 
 /* on a chapter page the words of the book stay English, so the new language says it once */

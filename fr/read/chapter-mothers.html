@@ -9,13 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap">
   <link rel="stylesheet" href="../../css/menu.css?v=7">
-  <link rel="stylesheet" href="../../css/desk-index.css?v=8">
+  <link rel="stylesheet" href="../../css/desk-index.css?v=9">
   <link rel="stylesheet" href="../../css/marks.css?v=8">
   <link rel="stylesheet" href="../../css/search.css?v=9">
   <link rel="stylesheet" href="../../css/transitions.css">
   <link rel="stylesheet" href="../../css/lang.css?v=7">
   <script src="../../js/transitions.js" data-page="12"></script>
-  <link rel="stylesheet" href="../../css/contact.css?v=8"><!-- the footer -->
+  <link rel="stylesheet" href="../../css/contact.css?v=9"><!-- the footer -->
   <link rel="stylesheet" href="../../read/chapter.css?v=31">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
   <link rel="alternate" hreflang="en" href="https://ahmed-ehab579.github.io/women-in-islam/read/chapter-mothers.html">
@@ -41,19 +41,20 @@
   <nav class="toc-card" id="toc-card" aria-label="Sections" inert><ol><li><a href="#s1">Dans l’Ancien Testament</a></li><li><a href="#s2">Dans le Nouveau Testament</a></li><li><a href="#s3">Dans l’islam</a></li></ol></nav>
 </div>
 
-  <header class="site-head is-collapsed" id="head">
+  <header class="site-head nav-open" id="head">
     <a class="logo" href="../index.html" aria-label="La femme dans l’Islam, accueil">
       <img src="../../assets/icons/logo-mark.svg" width="31" height="50" alt="">
       <span aria-hidden="true"><b>Femme <i>DANS</i></b><em>l’Islam</em></span>
     </a>
     <button class="pburger" id="pburger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Ouvrir le menu"><i></i><i></i><i></i></button>
     <nav class="head-nav" aria-label="Site">
-      <div class="nav-body" id="nav-body" inert>
+      <div class="nav-body" id="nav-body">
         <div class="nav-row">
           <div class="links">
             <a class="lnk" href="../index.html">Accueil</a>
-            <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Sommaire</button>
+            <button class="lnk" id="dindex-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Chapitres</button>
             <a class="lnk" href="../index.html#author">L’auteur</a>
+            <a class="lnk" href="../index.html#contact">Contact</a>
           </div>
           <i class="sep"></i>
           <div class="tools">
@@ -169,12 +170,12 @@
     <div class="pm-panel pm-main" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-x" type="button" data-close aria-label="Fermer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
       <button class="pm-find" type="button" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></svg>Chercher dans le livre</button>
-      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Accueil</button><button class="pm-link" type="button" data-index><span>Sommaire<small>Vous lisez : Les mères</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="q1">Questions</button><button class="pm-link" type="button" data-to="r1">Avis</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
+      <div class="pm-scroll"><button class="pm-link" type="button" data-to="hero">Accueil</button><button class="pm-link" type="button" data-index><span>Chapitres<small>Vous lisez : Les mères</small></span> <svg width="27" height="22" viewBox="0 0 27 22" aria-hidden="true"><path d="M1 10.75h24.5M16.3 1.1l9.6 9.63-9.6 9.6" fill="none" stroke="#4a2a20" stroke-width="2.07" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="pm-link" type="button" data-to="author">L’auteur</button><button class="pm-link" type="button" data-to="contact">Contact</button></div>
       <div class="pm-foot"><button type="button" data-bookmarks><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg><span>Mes signets</span> <i data-mark-count hidden></i></button><span class="lang-slot-m"></span></div>
     </div>
-    <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Sommaire" tabindex="-1" inert>
+    <div class="pm-panel pm-index" role="dialog" aria-modal="true" aria-label="Chapitres" tabindex="-1" inert>
       <div class="pm-bar"><button class="pm-back" type="button" data-back><svg width="16" height="13" viewBox="0 0 16 13" aria-hidden="true"><path d="M15.4 6.5H.9M6.6.7L.8 6.5l5.8 5.8" fill="none" stroke="#5e3d32" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button><button class="pm-x" type="button" data-close aria-label="Fermer"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></div>
-      <h2 class="pm-title">Sommaire</h2>
+      <h2 class="pm-title">Chapitres</h2>
       <button class="pm-here" type="button" id="pm-here"><span class="sr">La voir dans la liste. </span>Vous lisez : <b>Les mères</b></button>
       <div class="pm-list"></div>
     </div>
@@ -189,7 +190,7 @@
   </div>
   <div class="dindex" id="dindex" inert>
     <div class="dx-scrim"></div>
-    <div class="dx-panel" role="dialog" aria-label="Sommaire">
+    <div class="dx-panel" role="dialog" aria-label="Chapitres">
       <nav class="dx-cols" aria-label="Chapitres"></nav>
       <aside class="dx-card" aria-live="polite">
         <img class="w1" src="../../assets/book/qb/deco-c.webp" alt=""><img class="w2" src="../../assets/book/qb/deco-c.webp" alt="">
@@ -214,8 +215,8 @@
       <p class="sr" role="status"></p>
     </div>
   </div>
-<script type="module" src="../../read/chapter.js?v=21"></script>
-<script type="module" src="../../js/lang.js?v=15"></script>
+<script type="module" src="../../read/chapter.js?v=22"></script>
+<script type="module" src="../../js/lang.js?v=16"></script>
 <script type="module" src="../../js/foot.js?v=3"></script>
 </body>
 </html>
