@@ -1,4 +1,4 @@
-/* The footer, on the homepage and under every chapter: share the book, open the bookmarks or the languages, and "Coming soon" on the social icons (no accounts yet). */
+/* The footer, on the homepage and under every chapter: share the book, open the chapters, the bookmarks or the languages. The social icons come back when there are accounts (they were here until 79c4889). */
 import { t, here } from './words.js';
 const foot = document.getElementById('foot'), $ = q => document.querySelector(q);
 const box = document.createElement('span'); box.className = 'f-say'; box.setAttribute('role', 'status'); foot.querySelector('.foot-in').append(box);
@@ -13,7 +13,6 @@ function say(el, words) {
 }
 foot.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if ('social' in b.dataset) return say(b, t('Coming soon'));
   if ('share' in b.dataset) {
     const url = here;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: document.querySelector('meta[property="og:title"]')?.content || document.title, url }); } catch {} return; }
@@ -21,5 +20,6 @@ foot.addEventListener('click', async e => {
     return;
   }
   if (b.dataset.open === 'lang') $('#lang-btn')?.click();
+  if (b.dataset.open === 'index') (document.documentElement.classList.contains('is-portrait') ? $('.pmenu [data-index]') : $('#dindex-btn'))?.click();
   if (b.dataset.open === 'marks') (document.documentElement.classList.contains('is-portrait') ? $('.pmenu [data-bookmarks]') : $('#marks-btn'))?.click();
 });

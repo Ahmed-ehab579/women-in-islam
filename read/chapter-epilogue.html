@@ -22,8 +22,8 @@
   <script>try { const l = localStorage.getItem('wii-lang'), a = l && l !== 'en' && document.querySelector(`link[hreflang="${l}"]`); if (a) location.replace(a.dataset.to + location.hash); } catch {}</script>
   <link rel="stylesheet" href="../css/lang.css?v=7">
   <script src="../js/transitions.js" data-page="17"></script>
-  <link rel="stylesheet" href="../css/contact.css?v=9"><!-- the footer -->
-  <link rel="stylesheet" href="chapter.css?v=31">
+  <link rel="stylesheet" href="../css/contact.css?v=10"><!-- the footer -->
+  <link rel="stylesheet" href="chapter.css?v=32">
   <script>/* narrow screens get the phone header and menu */ { const mq = matchMedia('(max-width: 999px)'), port = () => document.documentElement.classList.toggle('is-portrait', mq.matches); port(); mq.onchange = port; }</script>
 </head>
 <body data-chapter="17">
@@ -164,12 +164,12 @@
         <p class="f-tag" data-rise style="--d:70ms">A free book comparing how Judaism, Christianity and Islam see women.</p>
       </div>
       <nav class="f-col f-read" aria-label="The book" data-rise style="--d:140ms">
-        <h3>The book</h3><a href="chapter-introduction.html">Start reading</a><a href="../assets/book/women-in-islam.pdf" download="Women in Islam.pdf">Download the PDF</a><button type="button" data-share>Share the book</button>
+        <h3>The book</h3><a href="chapter-introduction.html">Start reading</a><button type="button" data-open="index">Chapters</button><a href="../assets/book/women-in-islam.pdf" download="Women in Islam.pdf">Download the PDF</a><a href="../index.html#author">About the author</a>
       </nav>
-      <nav class="f-col f-about" aria-label="For you" data-rise style="--d:200ms">
-        <h3>For you</h3><button type="button" data-open="marks">My bookmarks</button><button type="button" data-open="lang">Change language</button><a href="../index.html#contact">Report a mistake</a>
+      <nav class="f-col f-about" aria-label="Help" data-rise style="--d:200ms">
+        <h3>Help</h3><a href="../index.html#contact">Contact us</a><a href="../index.html#contact">Report a mistake</a><button type="button" data-open="lang">Change language</button><button type="button" data-open="marks">My bookmarks</button>
       </nav>
-      <div class="f-col f-follow" data-rise style="--d:260ms"><h3>Follow</h3><p><button type="button" aria-label="YouTube" data-social><img src="../assets/icons/youtube.svg" width="24" height="24" alt=""></button><button type="button" aria-label="Facebook" data-social><img src="../assets/icons/facebook.svg" width="24" height="24" alt=""></button><button type="button" aria-label="Twitter" data-social><img src="../assets/icons/twitter.svg" width="24" height="24" alt=""></button><button type="button" aria-label="Instagram" data-social><img src="../assets/icons/instagram.svg" width="24" height="24" alt=""></button></p></div>
+      <div class="f-col f-follow" data-rise style="--d:260ms"><h3>Share</h3><button type="button" data-share>Share the book</button></div>
       <p class="f-legal" data-rise style="--d:320ms">Women in Islam © 2026. All rights reserved.</p>
     </div>
   </footer>
@@ -229,6 +229,6 @@
   </div>
 <script type="module" src="chapter.js?v=22"></script>
 <script type="module" src="../js/lang.js?v=16"></script>
-<script type="module" src="../js/foot.js?v=3"></script>
+<script type="module" src="../js/foot.js?v=4"></script>
 </body>
 </html>

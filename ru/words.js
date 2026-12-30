@@ -14,7 +14,6 @@ window.WII = {
 "Christianity": "Христианство",
 "Clear all": "Очистить всё",
 "Close menu": "Закрыть меню",
-"Coming soon": "Скоро",
 "Comparing the Bible, the Talmud and the Qur’an on Eve, education, marriage, divorce, inheritance and the veil, this short, clear study separates long-held myths from what the scriptures actually teach.": "Это краткое и ясное исследование сравнивает, что Библия, Талмуд и Коран говорят о Еве, образовании, браке, разводе, наследстве и покрывале, и отделяет старые мифы от того, чему действительно учат писания.",
 "Contents": "Содержание",
 "Continue": "Далее",

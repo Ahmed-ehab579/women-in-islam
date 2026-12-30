@@ -226,3 +226,6 @@
 .sheet h2 { font-size: 68px; line-height: 1.1; white-space: nowrap; } .c-progress { margin-top: 20px; } .c-flow { top: 222px; } .c-q { font-size: 30px; line-height: 1.2; }
 .is-portrait .sheet h2 { font-size: 39px; line-height: 1.15; } .is-portrait .c-progress { margin-top: 0; } .is-portrait .c-flow { top: 122px; } .is-portrait .c-q { font-size: 24px; }
 html:not(.is-portrait):lang(de) .sheet h2 { font-size: 66px; }
+
+/* the footer has four links in a column: a phone needs one more row */
+.is-portrait .foot { height: calc(621px * var(--s, 1)); } .is-portrait .foot-in { height: 621px; } .is-portrait .f-follow { top: 500.7px; } .is-portrait .f-legal { top: 571px; } html:not(.is-portrait) .f-follow { gap: 12px; }

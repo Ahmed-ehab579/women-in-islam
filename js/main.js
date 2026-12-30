@@ -234,7 +234,7 @@ function paintCards(s) {
 const sheet = document.getElementById('contact'), foot = document.getElementById('foot');
 function paintEnd(s) {
   const c = at('contact'), rise = inOut(clamp(s - (c - 1))), lift = inOut(clamp(s - c));
-  const under = (portrait ? 540 : 440) * view.px, round = (portrait ? 56 : 110) * view.px;
+  const under = (portrait ? 572 : 440) * view.px, round = (portrait ? 56 : 110) * view.px;
   sheet.style.visibility = rise > .001 ? 'visible' : 'hidden';
   sheet.style.transform = `translate3d(0, ${((1 - rise) * view.h - lift * under).toFixed(1)}px, 0)`;
   const top = (44 * view.px * (1 - rise)).toFixed(1), bottom = (round * clamp(lift * 3)).toFixed(1);

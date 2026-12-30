@@ -171,7 +171,7 @@ a.now, .toc-card a.now { color: var(--primary); }
 .foot, .is-portrait .foot { --s: var(--fs, 1); margin-top: calc(-110px * var(--s)); } .is-portrait .foot { margin-top: calc(-56px * var(--s)); }   /* tucked under the round corners */
 
 /* more air between the page above and what is written in the footer */
-.foot { height: calc(590px * var(--s, 1)); } .is-portrait .foot { height: calc(645px * var(--s, 1)); }
+.foot { height: calc(590px * var(--s, 1)); } .is-portrait .foot { height: calc(677px * var(--s, 1)); }
 
 /* the menu says which chapter is open: under Index in the phone menu, under the Index title (it stays there while the list moves), and on the line itself */
 .pm-link small { display: block; margin-top: 4px; font: 500 14px/1.3 var(--sans); color: var(--primary); } .pm-link:has(small) { height: 98px; }
