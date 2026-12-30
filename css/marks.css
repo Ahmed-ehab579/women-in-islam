@@ -9,6 +9,7 @@ article > section > h2 { position: relative; } .acc > span { flex: 1; min-width:
 .mark[aria-pressed="true"] { color: var(--primary); } .mark[aria-pressed="true"] path { fill: var(--primary); d: path("M.7 0h18.600v40l-9.300-7.500-9.300 7.500z"); }
 .mark:focus-visible { outline-offset: -2px; } @media (hover: hover) { .mark:hover { color: var(--primary); } .mark:not([aria-pressed="true"]):hover path { fill: #f3e2da; } }
 .is-portrait .acc > span { padding-left: 48px; } .is-portrait .mark svg { left: 7px; transform: scaleY(1.18); transform-origin: top; }   /* Figma 993:4346: a longer ribbon on a phone */
+html:not(.is-portrait) .acc > span { padding: 0 40px 0 0; } html:not(.is-portrait) .mark { left: auto; right: 22px; }   /* Figma 948:2271: on a desktop the title starts at the edge and the ribbon hangs just before the arrow */
 /* the same sign in the lists of sections */
 .side a.saved::after, .toc-card a.saved::after { content: ""; flex: none; width: 10px; height: 15px; margin-left: auto; background: var(--primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); } .side a.saved { gap: 14px; }
 /* back again: the lines where the reader stopped light up for a moment */
