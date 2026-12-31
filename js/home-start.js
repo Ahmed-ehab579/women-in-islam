@@ -3,6 +3,7 @@
 import { CHAPTERS } from './chapters.js';
 import { initContinue } from './marks.js';
 initContinue({ CHAPTERS });
-const go = () => { import('./contact.js'); import('./main.js'); };
+const menu = self === top && import('./home-menu.js').catch(() => {});      // the menu answers first; it does not wait for the 3D book
+const go = async () => { await menu; import('./contact.js'); import('./main.js?v=2'); };
 /* the 3D book takes the whole computer for a moment, so it waits until the page has landed (js/transitions.js). A later screen needs it at once */
 if (self === top) document.documentElement.classList.contains('deep') || !window.landed ? go() : Promise.race([window.landed, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(go, 60));

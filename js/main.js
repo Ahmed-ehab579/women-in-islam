@@ -1,10 +1,7 @@
 // The story is one fixed screen. Scrolling only picks the scene; each change then plays on its own clock,
 // so a hard flick cannot make the book jump, and going back takes the same path in reverse.
-import { initPhoneMenu } from './phone-menu.js';
-import { initDeskIndex } from './desk-index.js';
-import { initMarks } from './marks.js';
+import { meet, bookIsThere } from './home-menu.js';
 import { initAnswers } from './answers.js';
-import { initSearch } from './search.js';
 import { createBook } from './book.js';
 import { CHAPTERS, ENTRY, PAGE_W, PAGE_H, inkEnd } from './pages.js';
 import { sound } from './sound.js';
@@ -583,19 +580,8 @@ csc.addEventListener('scroll', () => {
   cbar.style.transform = `translateY(${csc.offsetTop + 4 + (track - size) * at01}px)`;
   cbar.classList.add('on'); clearTimeout(barTimer); barTimer = setTimeout(() => cbar.classList.remove('on'), 700);
 }, { passive: true });
-/* 'Read the chapter' in either Index opens that chapter's own page */
-const openPage = i => (window.openWith || (u => location.assign(u)))('read/' + CHAPTERS[i].p);
-/* the menu and its own Index (Figma 732:9139) */
-const phoneMenu = initPhoneMenu({
-  CHAPTERS, THEMES, current: () => chosen, openChapter: openPage, jump: jumpTo,
-  onToggle: on => { sheetOpen = on; queued = 0; },                  // the story holds still behind it
-});
-const deskIndex = initDeskIndex({                                                    // the same Index on a desktop (Figma 743:7702)
-  CHAPTERS, THEMES, current: () => chosen, openChapter: openPage,
-  onToggle: on => { sheetOpen = on; queued = 0; },
-});
-initMarks({ CHAPTERS, phone: phoneMenu, closeIndex: deskIndex?.close, onToggle: on => { sheetOpen = on; queued = 0; } });   // My bookmarks (Continue is in js/home-start.js)
-initSearch({ CHAPTERS, phone: phoneMenu, onToggle: on => { sheetOpen = on; queued = 0; } });
+/* the menus are there already (js/home-menu.js) */
+meet({ current: () => chosen, jump: jumpTo, ready: () => !!book || root.classList.contains('no-webgl'), hold: on => { sheetOpen = on; queued = 0; } });
 initAnswers({ CHAPTERS, isPhone: () => portrait, onToggle: on => { sheetOpen = on; queued = 0; } });   // a short answer for each question
 psel.addEventListener('click', openSheet);                          // two indexes on purpose: this button keeps its own sheet
 /* from another screen: fade, cut to the chapter page, then leaf to the one asked for */
@@ -762,6 +748,6 @@ createBook(canvas).then(async b => {
   // a chapter page links back here: #author, #contact, #q1, #r1, or #chapter-4 for that chapter in the book
   const to = location.hash.slice(1), ch = /^chapter-(\d+)$/.exec(to);
   if (ch && CHAPTERS[ch[1]]) openChapter(+ch[1]); else if (at(to) > 0) window.story.show(to);
-  wake();
+  wake(); bookIsThere();
   setTimeout(() => requestAnimationFrame(() => stage.classList.add('is-live')), 180);   // the 3D book is drawn: the picture that stood in for it goes
-}).catch(err => { console.error(err); root.classList.add('no-webgl'); });
+}).catch(err => { console.error(err); root.classList.add('no-webgl'); bookIsThere(); });
