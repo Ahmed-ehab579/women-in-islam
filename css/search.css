@@ -48,3 +48,4 @@
 
 
 @media (max-width: 374px) { .pm-search .sr-best { gap: 10px; padding: 12px 44px 12px 10px; } .pm-search .sr-best img { width: 60px; } .pm-search .sr-best b { font-size: 22px; } .pm-search .sr-best svg { right: 12px; width: 22px; } }
+.sr-try.ask button { width: 100%; padding: 9px 16px; text-align: left; line-height: 1.35; }      /* whole questions, one under the other */

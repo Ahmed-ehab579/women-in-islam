@@ -6,7 +6,9 @@ const SMART = ['en', 'es'];                                                     
 import { t as tr, site, here as ours, lang } from './words.js';
 const FAITHS = [['', tr('All')], ['i', tr('Islam')], ['c', tr('Christianity')], ['j', tr('Judaism')]];
 const NAME = { q: tr('The Qur’an'), h: tr('Saying of the Prophet Muhammad'), b: tr('The Bible'), t: tr('The Talmud') };
-const TRY = tr('divorce, inheritance, mothers, hijab, education').split(', '), FEW = 3;
+/* what to try: whole questions where they are understood, single words elsewhere */
+const ASK = { en: ['Can a wife keep her own money?', 'Why do Muslim women wear a veil?', 'What does Islam say about divorce?'], es: ['¿Puede una esposa tener su propio dinero?', '¿Por qué las musulmanas llevan velo?', '¿Qué dice el islam sobre el divorcio?'] }[lang];
+const TRY = ASK || tr('divorce, inheritance, mothers, hijab, education').split(', '), FEW = 3;
 /* the last searches, kept on this device only */
 const PAST = 'wii-searches', MANY = 6;
 const past = () => { try { const l = JSON.parse(localStorage.getItem(PAST)); return Array.isArray(l) ? l.filter(t => typeof t === 'string').slice(0, MANY) : []; } catch { return []; } };
@@ -58,7 +60,7 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
   const start = () => {
     const l = past(), icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.500v5l3.200 2"/></svg>';
     return (l.length ? `<div class="sr-past"><div class="sr-past-top"><h3>${tr('Recent searches')}</h3><button type="button" data-forget>${tr('Clear all')}</button></div>${l.map((t, i) => `<div><button type="button" data-past="${i}">${icon}<span>${esc(t)}</span></button><button type="button" data-drop="${i}" aria-label="${tr('Remove {name}', { name: esc(t) })}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>`).join('')}</div>` : '')
-      + `<div class="sr-try"><h3>${tr('Try')}</h3>${TRY.map(t => `<button type="button" data-try="${t}">${t}</button>`).join('')}</div>`;
+      + `<div class="sr-try${ASK ? ' ask' : ''}"><h3>${ASK ? tr('Ask a question, for example') : tr('Try')}</h3>${TRY.map(t => `<button type="button" data-try="${t}">${t}</button>`).join('')}</div>`;
   };
   const link = c => `${ours}read/${CHAPTERS[c.n - 1].p}`;
   function nothing(q) {

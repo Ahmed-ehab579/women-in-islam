@@ -206,6 +206,7 @@ function paintLayers(s) {
     if (el.classList.contains('q-decor') || el.classList.contains('r-decor') || el.classList.contains('t-decor') || el.classList.contains('a-decor')) el.classList.toggle('is-run', a > .01);
     if (name === 'hero') { const g = smooth(clamp(s / .5)); el.style.setProperty('--g', g.toFixed(3)); el.style.setProperty('--lift', (-44 * g).toFixed(1) + 'px'); el.style.setProperty('--bl', (4 * g).toFixed(1) + 'px'); }
   }
+  if (s > .6) root.classList.add('moved');                         // they know how to go on: the first screen's "Scroll" has done its work
   paintCards(s);
   paintEnd(s);
   // the title writes itself as the book arrives; each scroll then writes the next question

@@ -8,6 +8,7 @@ const FULL = ['es', 'de', 'ru', 'it', 'fr'], PAGE = document.documentElement.lan
 const saved = () => { try { return localStorage.getItem(KEY) || 'en'; } catch { return 'en'; } };
 if (PAGE !== 'en') try { localStorage.getItem(KEY) || localStorage.setItem(KEY, PAGE); } catch {}      // came straight to a page of this language, from a search for example: it stays the language
 let cur = PAGE, data = null;
+import { tip } from './tips.js';
 const words = () => data ||= import(base + 'languages/langs.js');
 
 /* ---------- the button: beside the menu button, so it is one tap away on every page ---------- */
@@ -203,5 +204,16 @@ async function toast() {
 }
 if (PAGE !== 'en') words().then(({ LANGS }) => sign(LANGS.find(l => l.id === PAGE)));
 else if (saved() !== 'en') apply(saved()); else root.classList.remove('lang-soon');
+/* a first visit with a browser in one of the finished languages: a tip on the language button (the menu button on a phone) offers it, in that language */
+if (PAGE === 'en') {
+  const OFFER = { es: 'Leer el libro en español', de: 'Das Buch auf Deutsch lesen', ru: 'Читать книгу на русском', it: 'Leggi il libro in italiano', fr: 'Lire le livre en français' }, test = new URLSearchParams(location.search).get('tips');
+  const mine = test !== null ? (OFFER[test] ? test : 'es') : (navigator.languages || [navigator.language]).map(l => l.slice(0, 2).toLowerCase()).find(l => l === 'en' || OFFER[l]);
+  let chosen = null; try { chosen = localStorage.getItem(KEY); } catch {}
+  if (OFFER[mine] && (!chosen || test !== null)) {
+    const offer = tip({ id: 'language', text: OFFER[mine], lang: mine, spots: [btn, document.getElementById('pburger')].filter(Boolean), band: [0, .3], fixed: true, below: true, soon: 2600, life: 20000,
+      busy: () => shown || head.classList.contains('has-index') || root.classList.contains('menu-open') || !!document.querySelector('.pmenu.open, .is-open'), act: () => { try { localStorage.setItem(KEY, mine); } catch {} location.assign(pageIn(mine)); } });
+    btn.addEventListener('click', offer.stop);
+  }
+}
 /* another tab, or a page kept by the browser's Back, may have changed it */
 addEventListener('pageshow', e => { if (e.persisted && PAGE === 'en' && saved() !== cur) FULL.includes(saved()) ? location.replace(pageIn(saved())) : apply(saved()); });

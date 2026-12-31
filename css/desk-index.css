@@ -61,3 +61,9 @@ html:not(.is-portrait) .site-head.has-index .head-nav { background: #fdfbf9; } h
 /* the round close button of the panels under the header */
 .round-x { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #6d6763; cursor: pointer; }
 .round-x::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #3e3e3e1a; transition: background-color .2s; } .round-x svg { position: relative; width: 11px; height: 11px; } .round-x:hover { color: #953d25; } .round-x:hover::before { background: #3e3e3e2b; } .round-x:focus-visible { outline: 2px solid #953d25; outline-offset: -2px; }
+/* the names of the three signs, for a mouse and for the Tab key (their names for a screen reader, shown) */
+@media (hover: hover) {
+  html:not(.is-portrait) .nav-open :is(.nav-row, .nav-body, .head-nav) { overflow: visible; } html:not(.is-portrait) .tools :is(.ic, .lang-btn) { position: relative; }
+  html:not(.is-portrait) .tools :is(.ic, .lang-btn)::after { content: attr(aria-label); position: absolute; z-index: 3; left: 50%; top: calc(100% + 17px); translate: -50% -4px; padding: 7px 12px; border-radius: 6px; background: #4a2a20; color: #fdf9f5; font: 500 15px/1.35 var(--sans); white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, translate .18s ease, visibility 0s .18s; }
+  html:not(.is-portrait) .tools :is(.ic, .lang-btn):is(:hover, :focus-visible):not([aria-expanded="true"], .tipped)::after { opacity: 1; visibility: visible; translate: -50% 0; transition: opacity .18s ease .35s, translate .18s ease .35s, visibility 0s .35s; }
+}

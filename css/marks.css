@@ -55,3 +55,18 @@ button.ic:hover svg, button.ic[aria-expanded="true"] svg { stroke: #953d25; } bu
 body:has(.pmenu.open:not(.deep)) .mk-toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }      /* above the two buttons at the foot of the phone menu */
 body:has(.pmenu.deep.marks) .mk-toast { bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important; }      /* above the note at the foot of My bookmarks */
 @media (max-width: 480px) { html:not([lang="en"]) .mk-toast { padding: 4px 4px 4px 16px; font-size: 15px; } html:not([lang="en"]) .mk-toast p { padding-right: 0; line-height: 1.45; } }      /* longer words than in English: one line on most phones, and room for two on the smallest */
+
+/* a teaching tip (js/tips.js): a dark bubble, its point on the thing it is about */
+.teach-home { position: relative; }
+.teach { position: absolute; z-index: 6; display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(340px, 100vw - 24px); padding: 6px 6px 6px 16px; border-radius: 8px; background: #4a2a20; color: #fdf9f5; box-shadow: 0 8px 22px rgba(74,42,32,.22); animation: teach-in .35s cubic-bezier(.2,.7,.2,1); transition: opacity .2s; }
+.teach.fixed { position: fixed; z-index: 30; }
+.teach::after { content: ""; position: absolute; left: calc(var(--ax, 26px) - 7px); bottom: -6px; width: 14px; height: 14px; border-radius: 2px; background: inherit; transform: rotate(45deg); } .teach.below::after { bottom: auto; top: -6px; }
+.teach p { position: relative; z-index: 1; margin: 0; font: 500 15px/1.4 var(--sans); letter-spacing: 0; text-align: left; text-wrap: balance; }
+.teach button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } .teach p button { min-height: 36px; text-align: left; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.teach .x { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; }
+.teach svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; } .teach button:focus-visible { outline: 2px solid #fdf9f5; outline-offset: -4px; } @media (hover: hover) { .teach .x:hover { background: rgba(253,249,245,.14); } }
+.teach.out { opacity: 0; pointer-events: none; }
+.mark.tipped::before { content: ""; position: absolute; left: 1px; top: -1px; width: 46px; height: 46px; border-radius: 50%; background: rgba(149,61,37,.13); animation: teach-in .35s ease; } .is-portrait .mark.tipped::before { left: -6px; top: 2px; }
+.fn.tipped { background: #f3dfd5; }
+@keyframes teach-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .teach, .mark.tipped::before { animation: none; } } @media print { .teach, .tipped::before { display: none !important; } }

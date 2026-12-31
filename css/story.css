@@ -420,3 +420,18 @@ html:not(.is-portrait):lang(es) .intro h2 { font-size: 66px; } html:not(.is-port
 html:not(.is-portrait):is(:lang(es), :lang(de), :lang(it)) .written h2 { font-size: 66px; } html:not(.is-portrait):lang(ru) .written h2 { font-size: 51px; }
 .is-portrait:is(:lang(es), :lang(fr)) .intro h2 { font-size: 31px; } .is-portrait:lang(de) .intro h2 { font-size: 34px; } .is-portrait:lang(it) .intro h2 { font-size: 36px; }
 .is-portrait:lang(ru) .written h2 { font-size: 28px; }
+
+/* two quiet hints. Under the questions: they can be pressed. On the first screen: there is more below, until the reader has gone on once */
+.q-hint { position: absolute; left: 647px; top: 806px; display: flex; align-items: center; gap: 9px; font: 400 18px/24px var(--sans); color: #6d5a52; opacity: 0; transition: opacity .2s; }
+.q-hint svg, .cue svg { flex: none; fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.questions:has(li.is-on) .q-hint { opacity: 1; transition: opacity .6s ease 1.3s; }
+.is-portrait .q-hint { left: 0; width: 430px; top: calc(752px + (var(--H, 780) - 780) * .25px); justify-content: center; font-size: 15.500px; }
+.cue { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; min-width: 64px; min-height: 44px; padding: 6px 12px; display: grid; justify-items: center; align-content: center; gap: 3px; border: 0; border-radius: 6px; background: none; font: 500 14px/18px var(--sans); color: #6d5a52; cursor: pointer; animation: cue-in .7s ease 1.6s backwards; }
+.cue svg { animation: cue-dip 1.9s ease-in-out infinite; }
+.cue:hover { color: var(--primary); } .cue:focus-visible { outline: 2px solid var(--primary); }
+.moved .cue { display: none; }
+/* a short phone has only a narrow strip under the buttons: one line, and the finger scrolls as it does anywhere */
+@media (min-aspect-ratio: 430/860) and (max-aspect-ratio: 9/10) { .cue { bottom: 2px; min-height: 0; padding: 0; display: flex; align-items: center; gap: 5px; font-size: 12.500px; line-height: 16px; pointer-events: none; } .cue svg { width: 12px; height: 12px; } }
+@keyframes cue-in { from { opacity: 0; } }
+@keyframes cue-dip { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .cue, .cue svg { animation: none; } }

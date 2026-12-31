@@ -7,6 +7,7 @@ import { initDeskIndex } from '../js/desk-index.js';
 import { initMarks, store, toggle } from '../js/marks.js';
 import { initSearch } from '../js/search.js';
 import { t } from '../js/words.js';
+import { tip } from '../js/tips.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const toc = $('#toc'), btn = $('#toc-btn'), list = $('#toc-card'), pop = $('#pop');
 const sections = $$('article > section'), titles = sections.map(s => s.querySelector('.acc b').textContent), body = s => s.querySelector('.body');
@@ -166,6 +167,19 @@ const ribbons = sections.map((s, i) => {
   s.querySelector('h2').append(b); s.querySelector('.acc b').id = `t${i + 1}`; s.setAttribute('aria-labelledby', `t${i + 1}`); return b;
 });
 store.on(() => sections.forEach((s, i) => { const on = store.has(HERE + 1, i + 1); ribbons[i].setAttribute('aria-pressed', on); $$(`.side a[href="#s${i + 1}"], #toc-card a[href="#s${i + 1}"]`).forEach(a => a.classList.toggle('saved', on)); }));
+
+/* teaching tips (js/tips.js): the ribbon and the small numbers are signs without words, and so is the round button of a phone */
+{
+  const busy = () => !!from || toc.classList.contains('open') || head.classList.contains('has-index') || document.documentElement.classList.contains('menu-open') || !!document.querySelector('.is-open'), used = [];
+  // at the first title only when it stands high enough: "In short" above it has been read by then
+  const ribbonTip = tip({ id: 'ribbon', text: t('Press the ribbon to save this section.'), spots: ribbons, band: [[.16, .5], [.2, .8]], within: r => r.closest('h2'), used: () => store.list().length > 0, busy });
+  ribbons.forEach(r => r.addEventListener('click', ribbonTip.stop));
+  const numbers = $$('article .fn'), numberTip = tip({ id: 'source', text: t('Press the number to see the source.'), spots: numbers, band: [.25, .75], within: a => a.closest('[data-b]'),
+    below: a => a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom < 30, busy });
+  numbers.forEach(a => a.addEventListener('click', numberTip.stop));
+  const listTip = tip({ id: 'sections', text: t('All the sections of this chapter are here.'), spots: [btn], band: [.3, 1], fixed: true, ready: () => toc.classList.contains('on') && scrollY > innerHeight * 1.5, busy });
+  btn.addEventListener('click', listTip.stop);
+}
 
 /* start: the first section open, plus the one named in the address */
 const id = location.hash.slice(1), named = sectionOf(id);
