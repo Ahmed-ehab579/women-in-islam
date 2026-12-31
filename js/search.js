@@ -2,7 +2,7 @@
    paragraph and quote, and can be narrowed to one of the three faiths the book compares. The words come from js/search-data.json, made by read-build/chapter.py,
    loaded when the panel first opens. A result opens its chapter at that very paragraph (#at-12). */
 import { reader, SMALL, wrong } from './search-words.js?v=2';
-const SMART = ['en'];                                                     // languages with a list of how people ask: js/search-topics-<language>.json
+const SMART = ['en', 'es'];                                                     // languages with a list of how people ask: js/search-topics-<language>.json
 import { t as tr, site, here as ours, lang } from './words.js';
 const FAITHS = [['', tr('All')], ['i', tr('Islam')], ['c', tr('Christianity')], ['j', tr('Judaism')]];
 const NAME = { q: tr('The Qur’an'), h: tr('Saying of the Prophet Muhammad'), b: tr('The Bible'), t: tr('The Talmud') };
@@ -34,19 +34,19 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
   if (!root || !btn) return null;
   const input = root.querySelector('input'), clear = root.querySelector('.sr-clear'), chips = root.querySelector('.sr-chips'), out = root.querySelector('.sr-out'), say = root.querySelector('[role="status"]');
   const pad = n => String(n).padStart(2, '0');
-  let wise = null, isOpen = false, data = null, read = null, faith = '', failed = false, asked = '', good = '', mine = ''; const open = new Set();
+  let wise = null, rules, isOpen = false, data = null, read = null, faith = '', failed = false, asked = '', good = '', mine = ''; const open = new Set();
   chips.innerHTML = `<h3><span>${tr('What the book says about')}</span><b></b><span>${tr('in')}</span></h3>` + FAITHS.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${!k}">${t}</button>`).join('');
   const echo = () => { const v = input.value.trim().replace(/\s+/g, ' '), long = wise && v.split(' ').length > 3, [a, z] = chips.querySelectorAll('h3 span'); a.textContent = long ? tr('Look for the answer in') : tr('What the book says about'); chips.querySelector('b').textContent = long ? '' : v; z.textContent = long ? '' : tr('in'); };      // the title and the filters read as one sentence, with the letters of the field in it as they are typed
   async function load() {
     if (data) return; failed = false;
     try {
       const r = await fetch(lang === 'en' ? new URL('search-data.json?v=3', import.meta.url) : ours + 'search-data.json?v=1'); if (!r.ok) throw r.status; const raw = await r.json();
-      read = reader(lang === 'en' ? undefined : (await import(`./search-${lang}.js`)).default);
+      rules = lang === 'en' ? undefined : (await import(`./search-${lang}.js?v=2`)).default; read = reader(rules);
       data = raw.map((c, i) => ({ n: i + 1, t: CHAPTERS[i].t, w: read.words(CHAPTERS[i].t, true), s: c.s.map(t => ({ t, w: read.words(t, true) })), b: c.b.map(([id, sec, k, src, t, f = '']) => ({ id, sec, k, src, t, f, w: read.words(t, true), ws: read.words(k === 'a' ? '' : NAME[k] + ' ' + src, true) })) }));
     } catch { failed = true; }
     if (data && SMART.includes(lang)) try {                                 // whole questions (js/search-smart.js); without it the search works as before
-      const [{ smart }, topics] = await Promise.all([import('./search-smart.js?v=1'), fetch(new URL(`search-topics-${lang}.json?v=1`, import.meta.url)).then(r => r.ok ? r.json() : Promise.reject())]);
-      wise = smart(read, data, topics, SMALL, wrong);
+      const [{ smart }, topics] = await Promise.all([import('./search-smart.js?v=2'), fetch(new URL(`search-topics-${lang}.json?v=1`, import.meta.url)).then(r => r.ok ? r.json() : Promise.reject())]);
+      wise = smart(read, data, topics, rules?.small || SMALL, wrong);
     } catch {}
     draw();
   }

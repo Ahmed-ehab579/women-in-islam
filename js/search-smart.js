@@ -1,15 +1,15 @@
 /* A whole question in the search ("What does Islam say about divorce?") finds the sections that are about it, also when they never use its words.
    js/search-topics-en.json says how people ask about each section; it holds no answers, the results are always the book's own words. No AI, no server. */
-const ASKING = new Set(`about say says said saying tell tells explain explains explained think thinks mean means meaning meant thing things something anything someone anyone view views opinion opinions position know want need please question answer talk talks
+const ASKING = `about say says said saying tell tells explain explains explained think thinks mean means meaning meant thing things something anything someone anyone view views opinion opinions position know want need please question answer talk talks
   allow allows allowed allowing permitted permit permissible haram halal forbidden forbid ok okay right wrong sin true really actually ever exactly always often much many lot get gets got getting make makes let lets just only like also even still any some all you your yours me my mine her hers it its we our us him his not no yes dont doesnt didnt cant isnt arent am shall may might must should could
-  according religion religious according see sees seen consider considered believe believes rule rules ruling law teach teaches teaching give gives given happen happens happened find look long way kind case`.split(/\s+/));
+  according religion religious according see sees seen consider considered believe believes rule rules ruling law teach teaches teaching give gives given happen happens happened find look long way kind case`;
 const FAITH = { i: 'islam islamic muslim muslims quran quranic koran prophet muhammad mohammed hadith sunnah allah', c: 'christian christians christianity church catholic jesus gospel testament bible biblical', j: 'jew jews jewish judaism torah talmud talmudic rabbi rabbis israel bible biblical testament' };
-const faithOf = {}; for (const [k, l] of Object.entries(FAITH)) for (const w of l.split(' ')) faithOf[w] = (faithOf[w] || '') + k;
 
 /* read: js/search-words.js; data: the chapters as js/search.js holds them */
-export function smart(read, data, topics, small, wrong) {
+export function smart(read, data, topics, small, wrong) {      // another language brings its own words for asking and for the faiths, in its topics file
+  const asking = new Set(topics.filler || ASKING.split(/\s+/)), faithOf = {}; for (const [k, l] of Object.entries(topics.faith || FAITH)) for (const w of l.split(' ')) faithOf[w] = (faithOf[w] || '') + k;
   const apart = new Set(topics.apart), key = w => apart.has(w[2]) ? w[2] : w[3],      // "wives" is not only more than one "wife"
-    plain = t => read.words(t).filter(w => !small.has(w[2]) && !ASKING.has(w[2]));
+    plain = t => read.words(t).filter(w => !small.has(w[2]) && !asking.has(w[2]));
   const same = {}; for (const [w, l] of Object.entries(topics.same)) { const k = key(read.words(w)[0]); same[k] = new Set([...(same[k] || []), ...l.map(x => key(read.words(x)[0]))]); }
   const parts = [], vocab = new Map(), count = new Map();
   for (const c of data) c.s.forEach((s, i) => {
@@ -28,13 +28,13 @@ export function smart(read, data, topics, small, wrong) {
     const all = read.words(q), faith = new Set(), list = new Map();
     all.forEach((w, n) => {
       if (faithOf[w[2]] || faithOf[w[3]]) return [...(faithOf[w[2]] || faithOf[w[3]])].forEach(f => faith.add(f));
-      if (small.has(w[2]) || ASKING.has(w[2])) return;
+      if (small.has(w[2]) || asking.has(w[2])) return;
       const typing = n === all.length - 1 && all.length > 1 && !/[^\p{L}\p{N}]$/u.test(q); if (typing && w[2].length < 3) return;
       let k = key(w), fix = ''; const one = k.replace(/([^aeiou])\1$/, '$1'); if (!count.has(k) && !same[k] && (count.has(one) || same[one])) k = one;      // hitting: hit
       if (!count.has(k) && !same[k]) {
         const last = typing && [...vocab.keys()].filter(x => x.startsWith(w[2])).sort((a, b) => (count.get(vocab.get(b)) || 0) - (count.get(vocab.get(a)) || 0))[0];
         if (last) k = vocab.get(last);
-        else if (w[2].length > 4) { let best = 9; for (const [x, s] of vocab) if (x[0] === w[2][0] && x.length > 4) { const d = wrong(w[2], x, w[2].length > 6 ? 2 : 1); if (d < best && d < 3) { best = d; k = s; fix = x; } } }
+        else if (w[2].length > 4) { let best = 9; for (const [x, s] of vocab) if (x[0] === w[2][0] && x.length > 4) { const max = w[2].length > 6 ? 2 : 1, d = wrong(w[2], x, max); if (d < best && d <= max) { best = d; k = s; fix = x; } } }
       }
       if (!list.has(k)) list.set(k, { k, fix, rare: rare(k), kin: same[k] || new Set() });
     });
@@ -43,7 +43,7 @@ export function smart(read, data, topics, small, wrong) {
 
   /* 0 to about 1.5: how much a section is about these words */
   function ask(q) {
-    const { words, faith, long } = subject(q); if (!words.length) return long > 2 ? faith.size ? ask(q.replace(/\s\S{1,2}$/, '') + ' women') : { empty: true } : null;      // "what does Islam say": about women, the subject of the book
+    const { words, faith, long } = subject(q); if (!words.length) return long > 2 ? faith.size ? ask(q.replace(/\s\S{1,2}$/, '') + ' ' + (topics.main || 'women')) : { empty: true } : null;      // "what does Islam say": about women, the subject of the book
     const sum = words.reduce((n, w) => n + w.rare, 0), has = (set, w) => set.has(w.k) ? 1 : [...w.kin].some(k => set.has(k)) ? .7 : 0;
     const list = parts.map(p => {
       const topic = words.reduce((n, w) => n + w.rare * has(p.topic, w), 0) / sum, text = words.reduce((n, w) => n + w.rare * has(p.text, w), 0) / sum;

@@ -1,6 +1,6 @@
 /* How the search understands Spanish (js/search-words.js holds the English rules and explains each part) */
 const flat = t => t.normalize('NFD').replace(/[\u0300-\u036f'’‘`]/g, '').toLowerCase();
-const FAMILY = { mujeres: 'mujer', hombres: 'hombre', padres: 'padre', madres: 'madre', dios: 'dios', caso: 'caso', casos: 'caso', casa: 'casa', casas: 'casa', casar: 'matrimoni', casarse: 'matrimoni', casado: 'matrimoni', casada: 'matrimoni', casados: 'matrimoni', casadas: 'matrimoni', matrimonio: 'matrimoni', matrimonios: 'matrimoni', matrimonial: 'matrimoni', boda: 'matrimoni', ley: 'ley', leyes: 'ley', legal: 'ley', luz: 'luz' };
+const FAMILY = { hombre: 'hombre', padre: 'padre', madre: 'madre', mujeres: 'mujer', hombres: 'hombre', padres: 'padre', madres: 'madre', dios: 'dios', caso: 'caso', casos: 'caso', casa: 'casa', casas: 'casa', casar: 'matrimoni', casarse: 'matrimoni', casado: 'matrimoni', casada: 'matrimoni', casados: 'matrimoni', casadas: 'matrimoni', matrimonio: 'matrimoni', matrimonios: 'matrimoni', matrimonial: 'matrimoni', boda: 'matrimoni', ley: 'ley', leyes: 'ley', legal: 'ley', luz: 'luz' };
 function stem(w) {
   if (FAMILY[w]) return FAMILY[w];
   if (/^\d/.test(w) || w.length < 5) return w.replace(/^(\w{3})s$/, '$1');
