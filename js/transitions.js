@@ -27,4 +27,13 @@
   window.warmUp = url => { if (real()) load().then(t => t.warm(new URL(url, location.href).href)); };                                    // or earlier, when it is likely to be asked for
   let over = 0; addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; clearTimeout(over); const a = linkOf(e); if (a) over = setTimeout(() => window.warmUp(a.href), 90); }, { passive: true });
   if (real()) addEventListener('load', load);
+
+  /* The opening (js/opening.js): the first screen stays hidden until it plays. Once in a visit, and only for a visit that starts on the first screen of the homepage; not in a language whose cover is painted later (js/lang.js) */
+  const get = (box, k) => { try { return window[box].getItem(k); } catch { return '1'; } }, again = /[?&]opening\b/.test(location.search), tongue = get('localStorage', 'wii-lang');
+  const starts = !page && real() && !(location.hash.length > 1 && location.hash !== '#hero') && !(root.lang === 'en' && tongue && tongue !== 'en');
+  if (starts && (again || !get('sessionStorage', 'opened') && !get('sessionStorage', 'turned')) && Element.prototype.animate) {
+    root.classList.add('opening'); window.opening = new Promise(r => { window.openingDone = r; });
+    const css = document.createElement('style'); css.textContent = `.opening:not(.opening-page) .stage { opacity: 0; } .opening .still { display: block; } .opening #book { opacity: .001 !important; } .cue { animation: none !important; } html:not(.no-webgl) .stage:not(.is-live) #contact, html:not(.no-webgl) .stage:not(.is-live) #contact * { pointer-events: none !important; }`; document.head.append(css);
+    const js = document.createElement('script'), give = () => { root.classList.remove('opening'); window.openingDone(); }; js.src = base + 'js/opening.js'; js.onerror = give; document.head.append(js); setTimeout(() => { if (!window.endOpening) { js.onload = null; give(); } }, 4000);
+  } else if (self === top && (page || location.hash.length > 1)) try { sessionStorage.setItem('opened', '1'); } catch {}
 }

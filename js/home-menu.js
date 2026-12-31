@@ -23,3 +23,5 @@ initSearch({ CHAPTERS, phone, onToggle });
 export function meet(s) { story = s; if (held) s.hold(true); }
 /* the book is there: go to the place that was asked for meanwhile */
 export function bookIsThere() { if (asked) { const to = asked; asked = ''; story.jump(to); } }
+/* "Read for free", the header's links and Scroll, pressed in the moment before the book is there: remembered in the same way */
+addEventListener('click', e => { const a = e.target.closest?.('[data-go], [data-jump]'); if (!a || story?.ready()) return; e.preventDefault(); asked = a.dataset.go || a.dataset.jump; });

@@ -6,4 +6,5 @@ initContinue({ CHAPTERS });
 const menu = self === top && import('./home-menu.js').catch(() => {});      // the menu answers first; it does not wait for the 3D book
 const go = async () => { await menu; import('./contact.js'); import('./main.js?v=2'); };
 /* the 3D book takes the whole computer for a moment, so it waits until the page has landed (js/transitions.js). A later screen needs it at once */
-if (self === top) document.documentElement.classList.contains('deep') || !window.landed ? go() : Promise.race([window.landed, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(go, 60));
+if (window.opening) window.opening.then(go);                              // the opening draws first (js/opening.js); a tap hurries it on
+else if (self === top) document.documentElement.classList.contains('deep') || !window.landed ? go() : Promise.race([window.landed, new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(go, 60));

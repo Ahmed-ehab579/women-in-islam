@@ -25,7 +25,7 @@ const arm = ms => { clearTimeout(timer); timer = setTimeout(rest, ms); };
 const rect = e => (e.querySelector?.('svg') && e.classList.contains('mark') ? e.querySelector('svg') : e).getBoundingClientRect();
 const seenAt = (e, [a, b]) => { const r = rect(e); return r.width > 0 && r.top >= innerHeight * a && r.top <= innerHeight * b; };
 function rest() {                                                          // the page stands still
-  if (now || !tips.length || document.hidden) return;
+  if (now || !tips.length || document.hidden) return; if (document.documentElement.classList.contains('opening')) return arm(1200);      // the opening of the homepage comes first
   const wait = TRY ? 1200 : REST, left = last + wait - performance.now(); if (left > 0) return arm(left + 50);
   if (!TRY && (get(visit, KEY) || 0) >= MOST) return;
   for (const o of tips) {
