@@ -24,7 +24,7 @@ window.WII = {
 "Continue: {name}. {place}": "Continuer : {name}. {place}",
 "Copy my message": "Copier mon message",
 "Did Eve cause the fall?": "Ève a-t-elle causé la chute ?",
-"Does Islam oppress women?": "L’islam opprime-t-il les femmes ?",
+"Does Islam oppress women?": "L’Islam opprime-t-il les femmes ?",
 "Eve & her daughters": "Ève et ses filles",
 "Family & society": "Famille et société",
 "From the start": "Depuis le début",
@@ -99,11 +99,11 @@ window.WII = {
 "chapters": [
 {
 "t": "Introduction",
-"s": "Un colloque tenu à Montréal en 1990, avec un vif débat sur la façon dont l’islam traite la femme, amène l’auteur à se demander ce que chaque religion enseigne vraiment. Il compare les sources, non le comportement des croyants.",
-"m": 5
+"s": "Un colloque tenu à Montréal en 1990, avec un vif débat sur la façon dont l’Islam traite la femme, amène l’auteur à se demander ce que chaque religion enseigne vraiment. Il compare les sources, non le comportement des croyants.",
+"m": 6
 },
 {
-"t": "La faute d’Ève ?",
+"t": "La faute d’Ève",
 "s": "Dans la Genèse, Ève est tentée, puis elle tente Adam, et de là viennent les douleurs de l’enfantement. Le Coran les blâme tous deux à égalité, ne fait jamais d’Ève la tentatrice et dit que tous deux se sont repentis et ont été pardonnés.",
 "m": 3
 },
@@ -113,18 +113,18 @@ window.WII = {
 "m": 8
 },
 {
-"t": "Filles, une honte ?",
+"t": "Des filles indignes ?",
 "s": "L’auteur compare le regret que cause la naissance d’une fille dans les textes bibliques et rabbiniques avec le Coran, qui condamne ceux qui enterrent les petites filles, et avec le Prophète, qui promit le Paradis à qui élève bien ses filles.",
 "m": 3
 },
 {
-"t": "L’éducation des femmes ?",
+"t": "L’éducation des femmes",
 "s": "Certains rabbins interdisaient aux femmes l’étude de la Torah, et saint Paul leur dit de se taire à l’église. Le Coran raconte comment Khawlah plaida sa cause devant le Prophète, et sa requête fut acceptée.",
 "m": 3
 },
 {
 "t": "Femme impure ?",
-"s": "Selon la loi biblique, la femme qui avait ses règles était impure et transmettait l’impureté par le contact. Dans l’islam, elle mène sa vie normale : seuls les rapports sexuels et certains actes de culte sont suspendus.",
+"s": "Selon la loi biblique, la femme qui avait ses règles était impure et transmettait l’impureté par le contact. Dans l’Islam, elle mène sa vie normale : seuls les rapports sexuels et certains actes de culte sont suspendus.",
 "m": 2
 },
 {
@@ -138,19 +138,19 @@ window.WII = {
 "m": 3
 },
 {
-"t": "Les vœux",
-"s": "Dans la Bible, le père ou le mari peut annuler le vœu d’une femme. Dans l’islam, son vœu est à elle et l’engage, et aucun homme de sa famille ne peut le faire ni l’annuler à sa place.",
-"m": 3
+"t": "Le serment",
+"s": "Dans la Bible, le père ou le mari peut annuler le serment d’une femme. Dans l’Islam, son serment est à elle et l’engage, et aucun homme de sa famille ne peut le faire ni l’annuler à sa place.",
+"m": 4
 },
 {
-"t": "Les biens de l’épouse ?",
-"s": "La loi juive et, pendant des siècles, la loi chrétienne donnaient au mari les biens et les revenus de sa femme. L’islam les laisse entre ses mains à elle, avec son don nuptial, son nom de famille et sa personnalité juridique.",
+"t": "Les propriétés de l’épouse",
+"s": "La loi juive et, pendant des siècles, la loi chrétienne donnaient au mari les biens et les revenus de sa femme. L’Islam les laisse entre ses mains à elle, avec son don nuptial, son nom de famille et sa personnalité juridique.",
 "m": 6
 },
 {
 "t": "Le divorce",
-"s": "Le christianisme rejette le divorce, et la loi juive le laisse entre les mains du mari. L’islam le permet au mari comme à la femme, mais seulement en dernier recours, après toutes les tentatives de réconciliation.",
-"m": 13
+"s": "Le christianisme rejette le divorce, et la loi juive le laisse entre les mains du mari. L’Islam le permet au mari comme à la femme, mais seulement en dernier recours, après toutes les tentatives de réconciliation.",
+"m": 14
 },
 {
 "t": "Les mères",
@@ -158,19 +158,19 @@ window.WII = {
 "m": 4
 },
 {
-"t": "L’héritage des femmes ?",
+"t": "La question de l’héritage de la femme",
 "s": "La loi biblique ne donnait aucune part aux épouses ni aux mères, et n’en donnait aux filles qu’en l’absence de fils. Le Coran fixe une part pour les femmes de la famille ; la part plus grande du fils s’accompagne de devoirs plus grands.",
 "m": 4
 },
 {
 "t": "Le sort des veuves",
 "s": "Dans la loi biblique, la veuve sans enfant n’héritait de rien et était liée au frère de son mari. Le Coran interdit d’hériter des femmes comme de biens, et laisse les veuves libres de se remarier.",
-"m": 3
+"m": 4
 },
 {
 "t": "La polygamie",
 "s": "La Bible ne fixe aucune limite au nombre d’épouses. Le Coran en permet jusqu’à quatre, seulement avec justice, et l’auteur soutient que cela peut répondre à des besoins réels, comme le manque d’hommes après une guerre.",
-"m": 13
+"m": 14
 },
 {
 "t": "Le voile",
@@ -186,7 +186,7 @@ window.WII = {
 "sections": [
 [
 "Une dispute à Montréal",
-"Comment l’Occident voit l’islam",
+"Comment l’Occident voit l’Islam",
 "La question à l’origine du livre",
 "Avec équité, et d’après les sources"
 ],
@@ -212,7 +212,7 @@ window.WII = {
 ],
 [
 "Dans la Bible et le Talmud",
-"Dans l’islam"
+"Dans l’Islam"
 ],
 [
 "Dans le Coran",
@@ -227,13 +227,13 @@ window.WII = {
 [
 "Dans la Bible",
 "Ce qui en a découlé en Occident",
-"Dans l’islam"
+"Dans l’Islam"
 ],
 [
 "Diriger la famille ou posséder l’épouse ?",
 "Dans la loi juive",
 "Dans l’Occident chrétien",
-"Dans l’islam"
+"Dans l’Islam"
 ],
 [
 "Christianisme et judaïsme",
@@ -245,7 +245,7 @@ window.WII = {
 [
 "Dans l’Ancien Testament",
 "Dans le Nouveau Testament",
-"Dans l’islam"
+"Dans l’Islam"
 ],
 [
 "Dans la Bible",
@@ -267,7 +267,7 @@ window.WII = {
 [
 "Dans le judaïsme",
 "Dans le christianisme",
-"Dans l’islam",
+"Dans l’Islam",
 "La pudeur est-elle encore utile ?"
 ],
 [
