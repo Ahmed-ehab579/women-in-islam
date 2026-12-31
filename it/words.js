@@ -103,22 +103,22 @@ window.WII = {
 "m": 5
 },
 {
-"t": "Colpa di Eva?",
+"t": "La colpa di Eva?",
 "s": "Nella Genesi Eva è tentata, poi tenta Adamo, e da qui viene il dolore del parto. Il Corano incolpa entrambi allo stesso modo, non fa mai di Eva la tentatrice e dice che tutti e due si pentirono e furono perdonati.",
 "m": 2
 },
 {
-"t": "Il lascito di Eva",
+"t": "L’eredità di Eva",
 "s": "Autori ebrei e cristiani, dai rabbini ad Agostino e Lutero, fecero pesare la colpa di Eva su tutte le donne. Il Corano chiede la stessa fede e le stesse buone opere a uomini e donne, e promette a entrambi la stessa ricompensa.",
 "m": 7
 },
 {
-"t": "Figlie, una vergogna?",
+"t": "Figlie della vergogna?",
 "s": "L’autore confronta il rammarico per la nascita di una figlia nei testi biblici e rabbinici con il Corano, che condanna chi seppellisce le bambine, e con il Profeta, che promise il Paradiso a chi cresce bene le figlie.",
-"m": 3
+"m": 2
 },
 {
-"t": "Istruzione per la donna?",
+"t": "L’educazione femminile?",
 "s": "Alcuni rabbini vietarono alle donne lo studio della Torah, e san Paolo disse loro di tacere in chiesa. Il Corano racconta come Khawla difese la sua causa davanti al Profeta, e la sua richiesta fu accolta.",
 "m": 2
 },
@@ -140,17 +140,17 @@ window.WII = {
 {
 "t": "I voti",
 "s": "Nella Bibbia il padre o il marito possono annullare il voto di una donna. Nell’Islam il voto è suo e la vincola, e nessun uomo della famiglia può farlo o annullarlo al posto suo.",
-"m": 3
+"m": 5
 },
 {
-"t": "I beni della moglie?",
+"t": "La proprietà della moglie?",
 "s": "La legge ebraica e, per secoli, quella cristiana davano al marito i beni e i guadagni della moglie. L’Islam li lascia nelle mani di lei, insieme al dono nuziale, al cognome e alla personalità giuridica.",
 "m": 6
 },
 {
 "t": "Il divorzio",
 "s": "Il cristianesimo rifiuta il divorzio e la legge ebraica lo lascia nelle mani del marito. L’Islam lo permette sia al marito sia alla moglie, ma solo come ultima risorsa, dopo ogni tentativo di riconciliazione.",
-"m": 12
+"m": 13
 },
 {
 "t": "Le madri",
@@ -158,14 +158,14 @@ window.WII = {
 "m": 4
 },
 {
-"t": "L’eredità della donna?",
+"t": "L’eredità femminile?",
 "s": "La legge biblica non dava alcuna parte a mogli e madri, e alle figlie solo se mancavano figli maschi. Il Corano fissa una parte per le donne della famiglia; la parte maggiore del figlio comporta doveri maggiori.",
-"m": 3
+"m": 4
 },
 {
-"t": "La sorte delle vedove",
+"t": "La situazione difficile delle vedove",
 "s": "Nella legge biblica la vedova senza figli non ereditava nulla ed era legata al fratello del marito. Il Corano vieta di ereditare le donne come beni e lascia le vedove libere di risposarsi.",
-"m": 3
+"m": 4
 },
 {
 "t": "La poligamia",
@@ -175,7 +175,7 @@ window.WII = {
 {
 "t": "Il velo",
 "s": "Coprirsi il capo era un’antica usanza tra ebrei e cristiani. Nel Corano, dice l’autore, il velo non indica rango né sottomissione all’uomo, ma un pudore che protegge la donna.",
-"m": 8
+"m": 9
 },
 {
 "t": "Epilogo",
