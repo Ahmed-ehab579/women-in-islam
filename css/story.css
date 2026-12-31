@@ -34,7 +34,7 @@ html:not(.deep) [data-layer="hero"] { --a: 1; --v: visible; }
 .logo span { display: grid; gap: 2px; }
 .logo b { font-size: 13px; font-weight: 700; }
 .logo i { font-style: normal; font-weight: 800; color: #a73a16; }
-.logo em { font-style: normal; font-weight: 500; font-size: 22px; letter-spacing: .9px; }
+.logo em { font-style: normal; font-weight: 500; font-size: 22px; letter-spacing: 1.72px; }   /* the spacing puts the right edge of the M exactly under the N of "in" */
 /* the capsule: links, two icons that are not active yet, and a button that folds it to a square (and back) */
 .head-nav { margin-left: auto; --ease: cubic-bezier(.65, 0, .25, 1); display: flex; align-items: center; height: 62px; padding: 0 9px 0 24px; background: rgba(254,254,253,.5); border: 1px solid rgba(74,42,32,.2); border-radius: 4px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font: 500 20px/1 var(--serif); color: var(--dark); transition: padding .65s var(--ease); }
 .nav-body { display: grid; grid-template-columns: 1fr; margin-right: 18px; transition: grid-template-columns .65s var(--ease), margin .65s var(--ease); }
@@ -151,7 +151,7 @@ html:not(.is-portrait) .written .by { margin-bottom: 18px; }
 .is-portrait .site-head.at-summary { top: 21.5px; }
 .is-portrait .logo img { width: 24px; height: 39px; }
 .is-portrait .logo b { font-size: 10px; }
-.is-portrait .logo em { font-size: 17px; }
+.is-portrait .logo em { font-size: 17px; letter-spacing: 1.26px; }
 .is-portrait .head-nav { font-size: 16px; height: 54px; }
 .is-portrait .links { gap: 16px; }
 .is-portrait .nav-row { gap: 12px; }
@@ -325,10 +325,10 @@ html, body { overscroll-behavior: none; }
 .is-portrait .questions li[data-q="1"] { left: 127px; top: 125px; }
 .is-portrait .questions li[data-q="2"] { left: 26px; top: 170px; }
 .is-portrait .questions li[data-q="7"] { left: 127px; top: 216px; }
-.is-portrait .questions li[data-q="3"] { left: 26px; top: 577px; }
-.is-portrait .questions li[data-q="4"] { left: 125px; top: 618px; }
-.is-portrait .questions li[data-q="5"] { left: 27px; top: 669px; }
-.is-portrait .questions li[data-q="6"] { left: 69px; top: 720px; }
+.is-portrait .questions li[data-q="3"] { left: 26px; top: 572px; }
+.is-portrait .questions li[data-q="4"] { left: 125px; top: 611px; }
+.is-portrait .questions li[data-q="5"] { left: 27px; top: 650px; }
+.is-portrait .questions li[data-q="6"] { left: 69px; top: 689px; }
 
 /* skip, the chapter counter and the button that opens the index */
 .is-portrait .skip { right: 11px; bottom: 12px; font-size: 16px; padding: 8px 12px; background: rgba(243,241,238,.9); }
@@ -421,11 +421,19 @@ html:not(.is-portrait):is(:lang(es), :lang(de), :lang(it)) .written h2 { font-si
 .is-portrait:is(:lang(es), :lang(fr)) .intro h2 { font-size: 31px; } .is-portrait:lang(de) .intro h2 { font-size: 34px; } .is-portrait:lang(it) .intro h2 { font-size: 36px; }
 .is-portrait:lang(ru) .written h2 { font-size: 28px; }
 
-/* two quiet hints. Under the questions: they can be pressed. On the first screen: there is more below, until the reader has gone on once */
-.q-hint { position: absolute; left: 647px; top: 806px; display: flex; align-items: center; gap: 9px; font: 400 18px/24px var(--sans); color: #6d5a52; opacity: 0; transition: opacity .2s; }
+/* two hints. Under the questions: a paper label that says how to see the answers (a mouse hovers, a finger taps). On the first screen: there is more below, until the reader has gone on once */
+.q-hint { position: absolute; left: 947px; top: 788px; translate: -50% 0; box-sizing: border-box; height: 46px; padding: 0 22px 0 7px; display: flex; align-items: center; gap: 12px; border-radius: 23px; background: #fdfbf9; box-shadow: 0 0 0 1px #953d2547, 0 8px 22px -8px #4a291f4d; font: 500 18px/24px var(--sans); color: var(--dark); white-space: nowrap; opacity: 0; transition: opacity .2s; }
+.q-hint i { flex: none; position: relative; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); }
+.q-hint i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--primary); opacity: 0; }
+.questions:has(li.is-on) .q-hint i::after { animation: hint-ring 1.7s ease-out 2.2s 3; }      /* three soft rings, then it rests */
+.q-hint .by-touch { display: none; } .is-portrait .q-hint .by-mouse { display: none; } .is-portrait .q-hint .by-touch { display: block; }
+@media (hover: none) { .q-hint .by-mouse { display: none; } .q-hint .by-touch { display: block; } }
+.questions.asking:has(li.is-on) .q-hint { opacity: .35; transition: opacity .3s; }
+@keyframes hint-ring { from { opacity: .55; transform: none; } to { opacity: 0; transform: scale(1.75); } }
 .q-hint svg, .cue svg { flex: none; fill: none; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.q-hint svg { stroke: #fdfbf9; stroke-width: 1.8; }
 .questions:has(li.is-on) .q-hint { opacity: 1; transition: opacity .6s ease 1.3s; }
-.is-portrait .q-hint { left: 0; width: 430px; top: calc(752px + (var(--H, 780) - 780) * .25px); justify-content: center; font-size: 15.500px; }
+.is-portrait .q-hint { left: 215px; top: calc(729px + (var(--H, 780) - 780) * .25px); height: 38px; padding: 0 17px 0 5px; gap: 9px; font-size: 15.500px; } .is-portrait .q-hint i { width: 28px; height: 28px; }
 .cue { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; min-width: 64px; min-height: 44px; padding: 6px 12px; display: grid; justify-items: center; align-content: center; gap: 3px; border: 0; border-radius: 6px; background: none; font: 500 14px/18px var(--sans); color: #6d5a52; cursor: pointer; animation: cue-in .7s ease 1.6s backwards; }
 .cue svg { animation: cue-dip 1.9s ease-in-out infinite; }
 .cue:hover { color: var(--primary); } .cue:focus-visible { outline: 2px solid var(--primary); }
@@ -434,4 +442,4 @@ html:not(.is-portrait):is(:lang(es), :lang(de), :lang(it)) .written h2 { font-si
 @media (min-aspect-ratio: 430/860) and (max-aspect-ratio: 9/10) { .cue { bottom: 2px; min-height: 0; padding: 0; display: flex; align-items: center; gap: 5px; font-size: 12.500px; line-height: 16px; pointer-events: none; } .cue svg { width: 12px; height: 12px; } }
 @keyframes cue-in { from { opacity: 0; } }
 @keyframes cue-dip { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
-@media (prefers-reduced-motion: reduce) { .cue, .cue svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cue, .cue svg, .questions:has(li.is-on) .q-hint i::after { animation: none; } }

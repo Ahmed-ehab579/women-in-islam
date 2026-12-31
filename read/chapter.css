@@ -19,7 +19,7 @@ body { position: relative; }
 .logo span { display: grid; gap: 2px; }
 .logo b { font-size: 13px; font-weight: 700; }
 .logo i { font-style: normal; font-weight: 800; color: #a73a16; }
-.logo em { font-style: normal; font-weight: 500; font-size: 22px; letter-spacing: .9px; }
+.logo em { font-style: normal; font-weight: 500; font-size: 22px; letter-spacing: 1.72px; }   /* the spacing puts the right edge of the M exactly under the N of "in" */
 /* the capsule: links, two icons that are not active yet, and a button that folds it to a square (and back) */
 .head-nav { margin-left: auto; --ease: cubic-bezier(.65, 0, .25, 1); display: flex; align-items: center; height: 62px; padding: 0 9px 0 24px; background: rgba(254,254,253,.5); border: 1px solid rgba(74,42,32,.2); border-radius: 4px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font: 500 20px/1 var(--serif); color: var(--dark); transition: padding .65s var(--ease); }
 .nav-body { display: grid; grid-template-columns: 1fr; margin-right: 18px; transition: grid-template-columns .65s var(--ease), margin .65s var(--ease); }
@@ -57,7 +57,7 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 .is-portrait .site-head { position: fixed; top: 20px; width: calc(100% - 48px); }
 .is-portrait .site-head::before { bottom: -14px; }
 .is-portrait .site-head.solid { top: 14px; } .is-portrait .pburger { top: -2.5px; }   /* the same space above and below the menu button */
-.is-portrait .logo img { width: 24px; height: 39px; } .is-portrait .logo b { font-size: 10px; } .is-portrait .logo em { font-size: 17px; }
+.is-portrait .logo img { width: 24px; height: 39px; } .is-portrait .logo b { font-size: 10px; } .is-portrait .logo em { font-size: 17px; letter-spacing: 1.26px; }
 .is-portrait .pmenu { position: fixed; } .dx-panel { top: 96px; } .dx-scrim { position: fixed; } .menu-open { overflow: hidden; }
 
 /* banner */
