@@ -103,7 +103,7 @@ window.WII = {
 "m": 5
 },
 {
-"t": "War Eva schuld?",
+"t": "Evas Fehler?",
 "s": "In der Genesis wird Eva verführt, dann verführt sie Adam, und daher kommt der Schmerz der Geburt. Der Koran gibt beiden die gleiche Schuld, macht Eva nie zur Verführerin und sagt, dass beide bereuten und ihnen vergeben wurde.",
 "m": 2
 },
@@ -113,72 +113,72 @@ window.WII = {
 "m": 7
 },
 {
-"t": "Töchter als Schande?",
+"t": "Beschämende Töchter?",
 "s": "Der Autor vergleicht das Bedauern über die Geburt einer Tochter in biblischen und rabbinischen Texten mit dem Koran, der es verurteilt, Mädchen zu begraben, und mit dem Propheten, der allen das Paradies versprach, die ihre Töchter gut großziehen.",
-"m": 2
+"m": 3
 },
 {
 "t": "Bildung für Frauen?",
 "s": "Einige Rabbiner verboten Frauen, die Tora zu studieren, und Paulus verlangte, dass sie in der Kirche schweigen. Der Koran berichtet, wie Chaula ihren Fall vor dem Propheten vertrat und ihre Klage angenommen wurde.",
-"m": 2
+"m": 3
 },
 {
-"t": "Die unreine Frau?",
+"t": "Unsaubere unreine Frau?",
 "s": "Nach biblischem Gesetz war eine menstruierende Frau unrein und übertrug ihre Unreinheit durch Berührung. Im Islam führt sie ihr normales Leben; nur der Geschlechtsverkehr und einige gottesdienstliche Handlungen ruhen.",
 "m": 2
 },
 {
-"t": "Frauen als Zeuginnen",
+"t": "Zeugenaussagen",
 "s": "Der Koran verlangt bei finanziellen Verträgen zwei Frauen anstelle eines Mannes, doch in einem anderen Fall kann der Eid der Frau den ihres Mannes aufheben. Das frühe jüdische Recht ließ Frauen nicht als Zeuginnen zu.",
 "m": 3
 },
 {
-"t": "Ehebruch",
+"t": "Der Ehebruch",
 "s": "Alle drei Religionen verurteilen den Ehebruch. In der Bibel hängt alles davon ab, ob die Frau verheiratet ist; der Koran wendet auf verheiratete Männer und verheiratete Frauen dieselbe Regel an.",
-"m": 2
+"m": 3
 },
 {
-"t": "Gelübde",
+"t": "Die Gelübde",
 "s": "In der Bibel kann der Vater oder der Ehemann das Gelübde einer Frau aufheben. Im Islam gehört ihr Gelübde ihr und bindet sie, und kein Mann ihrer Familie kann es für sie ablegen oder aufheben.",
 "m": 3
 },
 {
-"t": "Der Besitz der Ehefrau?",
+"t": "Das Eigentum der Ehefrau?",
 "s": "Das jüdische Recht und jahrhundertelang auch das christliche gaben Eigentum und Verdienst der Frau dem Mann. Der Islam lässt beides in ihren Händen, zusammen mit ihrer Brautgabe, ihrem Familiennamen und ihrer Rechtspersönlichkeit.",
-"m": 5
+"m": 6
 },
 {
-"t": "Scheidung",
+"t": "Die Scheidung",
 "s": "Das Christentum lehnt die Scheidung ab, und das jüdische Recht überlässt sie dem Mann. Der Islam erlaubt sie sowohl dem Mann als auch der Frau, aber nur als letzten Ausweg, nachdem alles für eine Versöhnung versucht wurde.",
-"m": 12
+"m": 13
 },
 {
-"t": "Mütter",
+"t": "Die Mütter",
 "s": "Der Autor findet in der Bibel kaum eine besondere Ehre für die Mutter. Der Koran stellt die Güte gegenüber den Eltern gleich nach die Anbetung Gottes, und der Prophet nannte die Mutter dreimal vor dem Vater.",
 "m": 4
 },
 {
-"t": "Das Erbe der Frauen?",
+"t": "Die Erbschaft der Frau?",
 "s": "Das biblische Gesetz gab Ehefrauen und Müttern keinen Anteil und Töchtern nur dann, wenn es keine Söhne gab. Der Koran legt für die Frauen der Familie einen Anteil fest; der größere Anteil des Sohnes bringt größere Pflichten mit sich.",
 "m": 3
 },
 {
-"t": "Das Los der Witwen",
+"t": "Die Not der Witwen",
 "s": "Nach biblischem Gesetz erbte eine kinderlose Witwe nichts und war an den Bruder ihres Mannes gebunden. Der Koran verbietet es, Frauen wie Besitz zu erben, und lässt Witwen die Freiheit, wieder zu heiraten.",
 "m": 3
 },
 {
-"t": "Polygamie",
+"t": "Die Polygamie",
 "s": "Die Bibel setzt der Zahl der Ehefrauen keine Grenze. Der Koran erlaubt bis zu vier, nur mit Gerechtigkeit, und der Autor argumentiert, dass dies auf echte Nöte antworten kann, etwa auf den Mangel an Männern nach einem Krieg.",
-"m": 11
+"m": 12
 },
 {
-"t": "Der Schleier",
+"t": "Das Kopftuch",
 "s": "Den Kopf zu bedecken war bei Juden und Christen ein alter Brauch. Im Koran, so der Autor, steht der Schleier nicht für Rang oder Unterwerfung unter den Mann, sondern für eine Sittsamkeit, die die Frau schützt.",
 "m": 8
 },
 {
-"t": "Nachwort",
+"t": "Schlusswort",
 "s": "Genießen muslimische Frauen diese Rechte heute? Oft nicht, räumt der Autor ein: Viele Gesellschaften sind in einengende Bräuche oder in die Nachahmung des Westens abgeglitten. Er fordert, ihnen diese Rechte zurückzugeben.",
 "m": 10
 }
