@@ -103,7 +103,7 @@ window.WII = {
 "m": 5
 },
 {
-"t": "¿La culpa fue de Eva?",
+"t": "¿Por culpa de Eva?",
 "s": "En el Génesis, Eva es tentada, luego tienta a Adán, y de ahí viene el dolor del parto. El Corán culpa a ambos por igual, nunca hace de Eva la tentadora y dice que los dos se arrepintieron y fueron perdonados.",
 "m": 2
 },
@@ -118,57 +118,57 @@ window.WII = {
 "m": 3
 },
 {
-"t": "¿Educación para la mujer?",
+"t": "¿Educación femenina?",
 "s": "Algunos rabinos prohibieron a las mujeres estudiar la Torá, y san Pablo les pidió que callaran en la iglesia. El Corán recoge cómo Jawla defendió su caso ante el Profeta, y su queja fue aceptada.",
 "m": 2
 },
 {
-"t": "¿Mujer impura?",
+"t": "¿Mujer sucia e impura?",
 "s": "Según la ley bíblica, la mujer con la menstruación era impura y transmitía su impureza por contacto. En el islam hace su vida normal; solo se interrumpen las relaciones sexuales y algunos actos de culto.",
 "m": 2
 },
 {
-"t": "El testimonio de la mujer",
+"t": "Valor testifical",
 "s": "El Corán pide dos mujeres en lugar de un hombre en los contratos económicos, pero en otro caso el juramento de la esposa puede anular el del marido. La ley judía antigua no aceptaba a la mujer como testigo.",
 "m": 4
 },
 {
-"t": "El adulterio",
+"t": "Adulterio",
 "s": "Las tres religiones condenan el adulterio. En la Biblia todo depende de si la mujer está casada; el Corán aplica la misma norma al hombre casado y a la mujer casada.",
-"m": 2
+"m": 3
 },
 {
-"t": "Los votos",
+"t": "Votos",
 "s": "En la Biblia, el padre o el marido pueden anular el voto de una mujer. En el islam su voto es suyo y la obliga, y ningún hombre de su familia puede hacerlo ni anularlo por ella.",
 "m": 3
 },
 {
-"t": "¿Los bienes de la esposa?",
+"t": "¿La propiedad de la esposa?",
 "s": "La ley judía y, durante siglos, la cristiana daban al marido los bienes y los ingresos de la esposa. El islam los deja en manos de ella, junto con su regalo de matrimonio, su apellido y su personalidad jurídica.",
 "m": 6
 },
 {
-"t": "El divorcio",
+"t": "Divorcio",
 "s": "El cristianismo rechaza el divorcio y la ley judía lo deja en manos del marido. El islam lo permite tanto al marido como a la esposa, pero solo como último recurso, tras intentar todo para reconciliarse.",
 "m": 13
 },
 {
-"t": "Las madres",
+"t": "Madres",
 "s": "El autor encuentra en la Biblia poco honor especial para la madre. El Corán pone la bondad con los padres justo después de la adoración a Dios, y el Profeta nombró tres veces a la madre antes que al padre.",
 "m": 4
 },
 {
-"t": "¿La herencia de la mujer?",
+"t": "La mujer y la herencia",
 "s": "La ley bíblica no daba parte a esposas ni madres, y a las hijas solo si no había hijos varones. El Corán fija una parte para las mujeres de la familia; la parte mayor del hijo conlleva obligaciones mayores.",
 "m": 4
 },
 {
-"t": "El desamparo de las viudas",
+"t": "La situación de las viudas",
 "s": "Según la ley bíblica, la viuda sin hijos no heredaba nada y quedaba ligada al hermano de su marido. El Corán prohíbe heredar a las mujeres como bienes y deja a las viudas libres para volver a casarse.",
 "m": 3
 },
 {
-"t": "La poligamia",
+"t": "Poligamia",
 "s": "La Biblia no pone límite al número de esposas. El Corán permite hasta cuatro, solo con justicia, y el autor sostiene que puede responder a necesidades reales, como la falta de hombres tras una guerra.",
 "m": 13
 },
