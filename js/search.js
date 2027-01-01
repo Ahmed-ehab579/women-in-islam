@@ -2,12 +2,14 @@
    paragraph and quote, and can be narrowed to one of the three faiths the book compares. The words come from js/search-data.json, made by read-build/chapter.py,
    loaded when the panel first opens. A result opens its chapter at that very paragraph (#at-12). */
 import { reader, SMALL, wrong } from './search-words.js?v=2';
-const SMART = ['en', 'es'];                                                     // languages with a list of how people ask: js/search-topics-<language>.json
+const SMART = ['en', 'es', 'de', 'ru', 'it', 'fr'];                                                     // languages with a list of how people ask: js/search-topics-<language>.json
 import { t as tr, site, here as ours, lang } from './words.js';
 const FAITHS = [['', tr('All')], ['i', tr('Islam')], ['c', tr('Christianity')], ['j', tr('Judaism')]];
 const NAME = { q: tr('The Qur’an'), h: tr('Saying of the Prophet Muhammad'), b: tr('The Bible'), t: tr('The Talmud') };
 /* what to try: whole questions where they are understood, single words elsewhere */
-const ASK = { en: ['Can a wife keep her own money?', 'Why do Muslim women wear a veil?', 'What does Islam say about divorce?'], es: ['¿Puede una esposa tener su propio dinero?', '¿Por qué las musulmanas llevan velo?', '¿Qué dice el islam sobre el divorcio?'] }[lang];
+const ASK = { en: ['Can a wife keep her own money?', 'Why do Muslim women wear a veil?', 'What does Islam say about divorce?'], es: ['¿Puede una esposa tener su propio dinero?', '¿Por qué las musulmanas llevan velo?', '¿Qué dice el islam sobre el divorcio?'],
+  de: ['Darf eine Ehefrau ihr eigenes Geld behalten?', 'Warum tragen Musliminnen Kopftuch?', 'Was sagt der Islam über Scheidung?'], ru: ['Может ли жена иметь свои деньги?', 'Почему мусульманки носят хиджаб?', 'Что говорит ислам о разводе?'],
+  it: ['Una moglie può tenere i propri soldi?', 'Perché le musulmane portano il velo?', 'Che cosa dice l’Islam sul divorzio?'], fr: ['Une épouse peut-elle garder son argent ?', 'Pourquoi les musulmanes portent-elles le voile ?', 'Que dit l’islam sur le divorce ?'] }[lang];
 const TRY = ASK || tr('divorce, inheritance, mothers, hijab, education').split(', '), FEW = 3;
 /* the last searches, kept on this device only */
 const PAST = 'wii-searches', MANY = 6;
@@ -47,7 +49,7 @@ export function initSearch({ CHAPTERS, here = 0, goHere, onToggle, phone }) {
       data = raw.map((c, i) => ({ n: i + 1, t: CHAPTERS[i].t, w: read.words(CHAPTERS[i].t, true), s: c.s.map(t => ({ t, w: read.words(t, true) })), b: c.b.map(([id, sec, k, src, t, f = '']) => ({ id, sec, k, src, t, f, w: read.words(t, true), ws: read.words(k === 'a' ? '' : NAME[k] + ' ' + src, true) })) }));
     } catch { failed = true; }
     if (data && SMART.includes(lang)) try {                                 // whole questions (js/search-smart.js); without it the search works as before
-      const [{ smart }, topics] = await Promise.all([import('./search-smart.js?v=2'), fetch(new URL(`search-topics-${lang}.json?v=1`, import.meta.url)).then(r => r.ok ? r.json() : Promise.reject())]);
+      const [{ smart }, topics] = await Promise.all([import('./search-smart.js?v=3'), fetch(new URL(`search-topics-${lang}.json?v=1`, import.meta.url)).then(r => r.ok ? r.json() : Promise.reject())]);
       wise = smart(read, data, topics, rules?.small || SMALL, wrong);
     } catch {}
     draw();

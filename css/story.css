@@ -111,6 +111,10 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 
 /* over the open book: 0,0 is the fold, half way down the page; units are the book's own */
 .spread { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-origin: 0 0; }
+/* the closed book of the first screen opens with a click (js/main.js). There once the 3D book is */
+.open-book { position: absolute; left: -295px; top: -382px; width: 590px; height: 764px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.stage:not(.is-live) .open-book { display: none; }
+.open-book:focus-visible { outline: 3px solid var(--primary); outline-offset: 10px; }
 .toc button { position: absolute; width: 232px; height: 48px; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
 .toc button:focus-visible { outline: 0; }   /* hover and keyboard focus colour the printed words instead */
 .read-chapter { position: absolute; left: 119px; top: 110px; width: 157px; height: 44px; border-bottom: 1px solid #4d4845; color: var(--primary); font: 700 18px/23px var(--serif); text-decoration: none; white-space: nowrap; }
@@ -134,7 +138,12 @@ a.lnk:hover::after, a.lnk:focus-visible::after, button.lnk:hover::after, button.
 .pg .berries { left: 0; top: 0; width: 111.4px; height: 116.46px; opacity: .48; transform-origin: 0 0; transform: matrix(-.058, -.998, -.998, .058, 84.77, 108.76); max-width: none; }
 @keyframes page-sprig { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
 @media (prefers-reduced-motion: reduce) { .pg .leaf, .pg .sprig-sway, .read-chapter svg { animation: none !important; } }
-.skip { position: absolute; right: 16px; bottom: 12px; font-size: 16px; color: #4a4440; padding: 8px 12px; border-radius: 999px; background: rgba(243,241,238,.94); }
+/* Skip: a small button of its own, paper with the red line of "Download PDF", so it stands out from the background and from the page it may lie on */
+.skip { position: absolute; right: 16px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 18px; border: 1.5px solid var(--primary); border-radius: 4px; background: var(--paper); box-shadow: 0 3px 10px rgba(74,42,32,.18); color: var(--primary); font: 600 16px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: background-color .2s, color .2s; }
+.skip svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .skip:hover { background: var(--primary); color: #fcf8f5; } }
+.skip:active { background: var(--primary); color: #fcf8f5; }
+.skip:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .written h2 { position: absolute; left: 110.5px; top: 362px; width: 640px; font: 500 68px/85px var(--serif); color: var(--dark); }
 .written .by, .written .nm { display: block; }
 .written .by { color: var(--primary); font-size: 30.2px; line-height: 43px; }
@@ -168,7 +177,6 @@ html:not(.is-portrait) .written .by { margin-bottom: 18px; }
 .is-portrait .qmark { display: none; }
 .is-portrait .questions ul { position: absolute; left: 28px; width: 337px; top: 372px; display: grid; gap: 14px; }
 .is-portrait .questions li, .is-portrait .questions li.wide { position: static; width: auto; white-space: normal; font-size: 16px; }
-.is-portrait .skip { text-decoration: none; right: 20px; }
 .is-portrait .written h2 { left: 24px; top: 96px; width: 345px; text-align: center; font-size: 36px; line-height: 1.4; }
 .is-portrait .written .by { font-size: 26px; line-height: 1.4; }
 
@@ -331,13 +339,17 @@ html, body { overscroll-behavior: none; }
 .is-portrait .questions li[data-q="6"] { left: 69px; top: 689px; }
 
 /* skip, the chapter counter and the button that opens the index */
-.is-portrait .skip { right: 11px; bottom: 12px; font-size: 16px; padding: 8px 12px; background: rgba(243,241,238,.9); }
-.is-portrait .skip[data-layer="summary"] { right: 14px; }
+.is-portrait .skip { right: 14px; bottom: 12px; }
 .pcount, .pselect { display: none; }
 .is-portrait .pcount { display: block; position: absolute; left: 0; width: 430px; top: 623px; text-align: center; font: 500 14px/18px var(--serif); color: #3b2a24; }
 .is-portrait .pselect { display: flex; align-items: center; gap: 5.75px; position: absolute; left: 50%; top: 684px; translate: -50% 0; height: 48px; padding: 0 18px; border: .3px solid #cbcbcb; border-radius: 3.5px; background: #fdfbf9; box-shadow: 0 1px 1.5px #00000012; font: 500 16px/1 var(--sans); letter-spacing: .3px; white-space: nowrap; color: #5e3d32; cursor: pointer; pointer-events: auto; transition: transform .2s; }
 .is-portrait .pselect svg { width: 23px; height: 23px; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .is-portrait .pselect:active { transform: scale(.97); }
+/* a short phone: no room for Skip under it, so the two stand side by side on one line */
+@media (min-aspect-ratio: 430/830) and (max-aspect-ratio: 13/20) {
+  .is-portrait .pselect { left: 18px; translate: none; }
+  .is-portrait .skip[data-layer="skip"] { bottom: calc(var(--s, 1) * (var(--H, 780) / 2 - 318) * 1px - 22px); }
+}
 .is-portrait .toc, .is-portrait .pg-l { display: none; }
 
 /* the back cover screen */

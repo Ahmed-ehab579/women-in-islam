@@ -95,7 +95,7 @@ const CHANGES = {
   // the camera comes in first, then the photo is uncovered and the words take their ink, slowly
   'back>author': { ms: 4600, calm: true, x: [0, .4], y: [0, .4], scale: [0, .4], ry: [0, .4], rx: [0, .4], author: [.44, 1] },
   // half a turn, spine passing in front, while it draws back and is set down on the left
-  'author>r1': { ms: 1350, scale: [0, .62], y: [.04, .8], ry: [.12, .86], rx: [.12, .86], x: [.3, .95] },
+  'author>r1': { ms: 2600, steady: true, scale: [0, .62], y: [.04, .8], ry: [.12, .86], rx: [.12, .86], x: [.3, .95] },
   'r1>r2': { ms: 700 }, 'r2>r3': { ms: 700 },
   'r3>contact': { ms: 1150 }, 'contact>footer': { ms: 950 },
 };
@@ -104,9 +104,16 @@ let scenes = LAND, portrait = false, view = { w: 0, h: 0, px: 1 }, fit = 1;
 const names = () => scenes.map(s => s[0]);
 const at = name => { const i = names().indexOf(name); return i < 0 && name === 'contents' ? names().indexOf('chapter') : i; };   // on a phone the contents are a sheet over the chapter
 
+/* A click on the book of the first screen opens it where it stands: the same change as from the questions to the open book, but it starts from the first screen's place.
+   The title and the questions are passed over; scrolling back from the open book still shows them. */
+let direct = false, peek = 0, peeking = false;                      // peek: under the mouse the cover lifts a little
+function openBook() {
+  if (direct || now > .5 || target > .5) return;
+  direct = true; glide = false; now = at('q1'); target = at('summary'); syncCues(); headGo(1); wake();
+}
 function poseAt(s) {
   const i = Math.min(Math.floor(s), scenes.length - 2), t = clamp(s - i);
-  const [na, a] = scenes[i], [nb, b] = scenes[i + 1], change = CHANGES[na + '>' + nb];
+  const na = scenes[i][0], a = direct && na === 'q1' ? scenes[0][1] : scenes[i][1], [nb, b] = scenes[i + 1], change = CHANGES[na + '>' + nb];
   const out = {};
   for (const key in a) {
     const [from, to] = change[key] || [0, 1], k = clamp((t - from) / (to - from));
@@ -177,6 +184,7 @@ const questions = [...document.querySelectorAll('[data-q]')];
 const QTOP = [198, 272, 346, 420, 494, 568, 642, 734];   // the questions' own heights in the frame (Figma y + 50)
 /* how visible a scene's own things are when the story stands at s: they leave early and arrive late */
 function presence(name, s) {
+  if (direct) { if (name === 'hero') return clamp(1 - (s - at('q1')) / .28); if (name === 'title' || name === 'tdecor' || name === 'questions') return 0; }
   // the way out of the chapters stays up wherever they are turning
   if (name === 'skip') return Math.max(presence('contents', s), portrait ? presence('chapter', s) : 0);
   if (name === 'reviews') return s > at('r3') + .98 ? 0 : clamp((s - (at('r1') - .42)) / .22);
@@ -201,13 +209,13 @@ function paintLayers(s) {
     el.style.setProperty('--a', a.toFixed(3));
     el.style.setProperty('--v', a > .01 ? 'visible' : 'hidden');
     if (el.classList.contains('q-decor') || el.classList.contains('r-decor') || el.classList.contains('t-decor') || el.classList.contains('a-decor')) el.classList.toggle('is-run', a > .01);
-    if (name === 'hero') { const g = smooth(clamp(s / .5)); el.style.setProperty('--g', g.toFixed(3)); el.style.setProperty('--lift', (-44 * g).toFixed(1) + 'px'); el.style.setProperty('--bl', (4 * g).toFixed(1) + 'px'); }
+    if (name === 'hero') { const g = smooth(clamp(direct ? (s - at('q1')) / .28 : s / .5)); el.style.setProperty('--g', g.toFixed(3)); el.style.setProperty('--lift', (-44 * g).toFixed(1) + 'px'); el.style.setProperty('--bl', (4 * g).toFixed(1) + 'px'); }
   }
   if (s > .6) root.classList.add('moved');                         // they know how to go on: the first screen's "Scroll" has done its work
   paintCards(s);
   paintEnd(s);
   // the title writes itself as the book arrives; each scroll then writes the next question
-  const inScene = s < at('q1') + .12;
+  const inScene = !direct && s < at('q1') + .12;
   paintIntro(s);
   paintWritten(s);
   // seven questions on five stops: some arrive in pairs
@@ -331,7 +339,7 @@ function jumpTo(name) {
   if (i < 0 || reduced.matches || Math.abs(i - now) <= 1.5) return goTo(name);
   stage.classList.add('is-fading', 'is-cut');
   setTimeout(() => {
-    now = target = i; syncCues(); paintLayers(now); draw(poseAt(now)); wake();
+    direct = false; now = target = i; syncCues(); paintLayers(now); draw(poseAt(now)); wake();
     stage.classList.remove('is-cut'); setTimeout(() => stage.classList.remove('is-fading'), 320);
   }, 280);
 }
@@ -616,7 +624,7 @@ const mouse = { x: 0, y: 0, tx: 0, ty: 0 }, flowers = document.querySelector('.h
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mouse.tx = clamp((e.clientX - view.w * .7) / (view.w * .5), -1, 1); mouse.ty = clamp((e.clientY / view.h - .5) * 2, -1, 1); } }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => { mouse.tx = mouse.ty = 0; });
 function lean(p, dt) {
-  const near = portrait ? 0 : 1 - smooth(clamp(now / .8)), k = 1 - Math.exp(-dt / 190);
+  const near = portrait || direct ? 0 : 1 - smooth(clamp(now / .8)), k = 1 - Math.exp(-dt / 190);
   mouse.x += (mouse.tx * near - mouse.x) * k; mouse.y += (mouse.ty * near - mouse.y) * k;
   if (Math.abs(mouse.x) + Math.abs(mouse.y) < .0005 && !near) return;
   p.ry += mouse.x * .15; p.rx += mouse.y * .085; p.x += mouse.x * 7; p.y -= mouse.y * 5;
@@ -639,12 +647,14 @@ function frame(t) {
     vel = 0;
     const dir = Math.sign(target - now), i = dir > 0 ? Math.floor(now + 1e-6) : Math.ceil(now - 1e-6) - 1;
     const change = CHANGES[scenes[i][0] + '>' + scenes[i + 1][0]], ms = change.ms * (glide && scenes[i][0] === 'back' ? .6 : portrait ? .7 : 1);
-    const hurry = glide ? (dir > 0 ? 1 : 1.4) : change.calm ? 1 : 1 + 1.6 * Math.max(0, Math.abs(target - now) - 1);        // stops behind: catch up
+    const hurry = glide ? (dir > 0 ? 1 : 1.4) : change.calm || change.steady ? 1 : 1 + 1.6 * Math.max(0, Math.abs(target - now) - 1);        // stops behind: catch up
     const next = now + dir * dt * hurry / ms;
     const before = now, b = at('back');
     now = reduced.matches ? target : dir > 0 ? Math.min(next, target) : Math.max(next, target);
     if (glide && dir > 0 && before < b && now >= b && target > b && !reduced.matches) { now = b; holdUntil = t + 650; }
   }
+  if (direct && now >= at('summary')) direct = false;
+  else if (direct && now <= at('q1') && target <= at('q1')) { direct = false; now = target = 0; }      // turned back half way: shut again, on the first screen
   paintLayers(now);
   const p = poseAt(now);
   cues(p);
@@ -653,6 +663,10 @@ function frame(t) {
   born ||= t; const rise = smooth(clamp((t - born) / 2400));          // from complete rest: the still picture that stood here before is in that pose
   if (still) { p.y += Math.sin(t / 1300) * 4 * rise; p.ry += Math.sin(t / 2100) * .014 * rise; }
   if (still) lean(p, dt);
+  if (!direct) peek += ((peeking && now < .02 && !reduced.matches ? 1 : 0) - peek) * (1 - Math.exp(-dt / 210));      // after the click it opens on from there, it does not fall shut first
+  if (peek > .002) {                                                 // ajar: the book turns to face the reader, so the pages show behind the cover
+    const k = smooth(peek) * (1 - p.open); p.ry += (-.12 + mouse.x * .04 - p.ry) * k; p.open += .18 * k;
+  }
   draw(p);
   if (now === target) { glide = false; syncHead(); }
   if (now !== target || still) requestAnimationFrame(frame); else { running = false; last = 0; }
@@ -690,7 +704,7 @@ function layout() {
   // a phone keyboard shrinks the window while someone is typing: that must not rearrange the page
   if (w === lastWidth && matchMedia('(pointer: coarse)').matches && document.activeElement?.matches('input, textarea')) return;
   lastWidth = w;
-  const keep = scenes[Math.round(now)][0];
+  const keep = direct ? 'summary' : scenes[Math.round(now)][0]; direct = false;
   portrait = w / h < .9;
   root.classList.toggle('is-portrait', portrait);
   scenes = portrait ? PORT : LAND;
@@ -737,9 +751,13 @@ createBook(canvas).then(async b => {
   stage.addEventListener('scroll', () => { stage.scrollTop = stage.scrollLeft = 0; });   // focusing a field must not nudge the screen
   document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (a.dataset.jump === 'contents') show(0, true); jumpTo(a.dataset.jump); }));
   document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); goTo(a.dataset.go); }));
+  const cover = document.getElementById('open-book');
+  cover.addEventListener('click', openBook);
+  cover.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') peeking = true; }); cover.addEventListener('pointerleave', () => { peeking = false; });
+  cover.addEventListener('focus', () => { if (cover.matches(':focus-visible')) peeking = true; }); cover.addEventListener('blur', () => { peeking = false; });
   // jump straight to a stop (for review and testing): story.show('contents') or story.show(2.5)
   window.story = {
-    show(s) { if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
+    show(s) { direct = false; if (typeof s === 'string') s = at(s); now = target = clamp(s, 0, scenes.length - 1); syncHead(); syncCues(); paintLayers(now); draw(poseAt(now)); },
     get at() { return scenes[Math.round(now)][0]; },
     face,
     wake() { born = 0; last = 0; wake(); },                          // from rest, where the flying book has just landed

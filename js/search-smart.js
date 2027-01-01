@@ -7,7 +7,7 @@ const FAITH = { i: 'islam islamic muslim muslims quran quranic koran prophet muh
 
 /* read: js/search-words.js; data: the chapters as js/search.js holds them */
 export function smart(read, data, topics, small, wrong) {      // another language brings its own words for asking and for the faiths, in its topics file
-  const asking = new Set(topics.filler || ASKING.split(/\s+/)), faithOf = {}; for (const [k, l] of Object.entries(topics.faith || FAITH)) for (const w of l.split(' ')) faithOf[w] = (faithOf[w] || '') + k;
+  const asking = new Set(topics.filler || ASKING.split(/\s+/)), faithOf = {}; for (const [k, l] of Object.entries(topics.faith || FAITH)) for (const w of l.split(' ')) for (const x of topics.faith ? new Set([w, read.words(w)[0][3]]) : [w]) if (!faithOf[x]?.includes(k)) faithOf[x] = (faithOf[x] || '') + k;
   const apart = new Set(topics.apart), key = w => apart.has(w[2]) ? w[2] : w[3],      // "wives" is not only more than one "wife"
     plain = t => read.words(t).filter(w => !small.has(w[2]) && !asking.has(w[2]));
   const same = {}; for (const [w, l] of Object.entries(topics.same)) { const k = key(read.words(w)[0]); same[k] = new Set([...(same[k] || []), ...l.map(x => key(read.words(x)[0]))]); }

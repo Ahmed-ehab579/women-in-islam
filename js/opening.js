@@ -40,9 +40,10 @@ async function play() {
   if (over) return;
 
   // 2. the book is there around the line; both go to the place of the book, and the page comes in
-  const h1 = $('.hero h1'), own = [...h1.childNodes], rows = [[]]; own.forEach(n => n.nodeName === 'BR' ? rows.push([]) : rows.at(-1).push(n));
+  const h1 = $('.hero h1'), own = h1.innerHTML, rows = [[]]; [...h1.childNodes].forEach(n => n.nodeName === 'BR' ? rows.push([]) : rows.at(-1).push(n));
   h1.replaceChildren(...rows.map(r => { const s = document.createElement('span'), i = document.createElement('span'); s.style.cssText = 'display:block;overflow:clip;padding:.04em 0;margin:-.04em 0'; i.style.display = 'block'; i.append(...r); s.append(i); return s; }));
-  pic.style.transformOrigin = `${ox}px ${oy}px`; undo = () => { h1.replaceChildren(...own); pic.style.transformOrigin = ''; };
+  pic.style.transformOrigin = `${ox}px ${oy}px`; undo = () => { h1.innerHTML = own;      /* new words, never the old ones put back: a browser's translator keeps hold of those and later pulls them out again, which left the title empty */
+    pic.style.transformOrigin = ''; };
   const T = 50, up = [{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }];
   A(svg, [{ transform: from }, { transform: 'translate(0, 0) scale(1)' }], T, 1250, MOVE); const landed = A(pic, [{ transform: from }, { transform: 'translate(0, 0) scale(1)' }], T, 1250, MOVE);
   A(pic, [{ opacity: 0 }, { opacity: 1 }], T + 50, 800, 'ease'); A(svg, [{ opacity: 1 }, { opacity: 0 }], T + 1300, 250, 'linear');
